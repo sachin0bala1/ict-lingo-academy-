@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+**/.venv/
+
+# Raw market data (licensing unverified; manifest.json with sha256 is committed)
+backtest/data/raw/*.csv
+backtest/data/raw/*.parquet
+
+# Local tool binaries (e.g. Tailwind standalone CLI)
+tools/bin/
+
+# Test artifacts
+test-results/
+playwright-report/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
