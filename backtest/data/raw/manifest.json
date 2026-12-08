@@ -1,0 +1,139 @@
+{
+  "source": "Yahoo Finance via yfinance",
+  "yfinance_version": "1.8.0",
+  "timestamp_convention": "intraday: bar OPEN time in UTC; daily: exchange session date",
+  "files": [
+    {
+      "symbol": "ES=F",
+      "interval": "5m",
+      "period_requested": "60d",
+      "file": "ES_F_5m.csv",
+      "downloaded_at_utc": "2026-12-08T15:33:44.605938+00:00",
+      "first_bar": "2026-09-29 04:05:00+00:00",
+      "last_bar": "2026-12-08 15:20:00+00:00",
+      "rows": 13421,
+      "sha256": "f0ca9c56cf433ca3dedccef4ef24fb4b39b6469594070a8a60df136a9fde053c"
+    },
+    {
+      "symbol": "ES=F",
+      "interval": "15m",
+      "period_requested": "60d",
+      "file": "ES_F_15m.csv",
+      "downloaded_at_utc": "2026-12-08T15:33:45.720565+00:00",
+      "first_bar": "2026-09-29 04:00:00+00:00",
+      "last_bar": "2026-12-08 15:15:00+00:00",
+      "rows": 4502,
+      "sha256": "d60fea6aa9b353946a63ff47da0be6d494d84a3b5ed555d3909d3f201fc61b34"
+    },
+    {
+      "symbol": "ES=F",
+      "interval": "1h",
+      "period_requested": "730d",
+      "file": "ES_F_1h.csv",
+      "downloaded_at_utc": "2026-12-08T15:33:45.941554+00:00",
+      "first_bar": "2024-07-18 04:00:00+00:00",
+      "last_bar": "2026-12-08 14:00:00+00:00",
+      "rows": 13637,
+      "sha256": "a7414c01ff65ac613312f93a69ec82752b5074f05c0ee53f48de62e57ae137d6"
+    },
+    {
+      "symbol": "ES=F",
+      "interval": "1d",
+      "period_requested": "max",
+      "file": "ES_F_1d.csv",
+      "downloaded_at_utc": "2026-12-08T15:33:46.390941+00:00",
+      "first_bar": "2000-09-18",
+      "last_bar": "2026-12-08",
+      "rows": 6621,
+      "sha256": "26b84085177a5c40677b04ab1fd64445b3689e7d9db8cefe9a059aa3c7f5f37c"
+    },
+    {
+      "symbol": "NQ=F",
+      "interval": "5m",
+      "period_requested": "60d",
+      "file": "NQ_F_5m.csv",
+      "downloaded_at_utc": "2026-12-08T15:33:46.684152+00:00",
+      "first_bar": "2026-09-29 04:05:00+00:00",
+      "last_bar": "2026-12-08 15:20:00+00:00",
+      "rows": 13418,
+      "sha256": "08909a364fdcc88f703e13779bf665b4ccdc037355cab214b36ffa7dbfb96344"
+    },
+    {
+      "symbol": "NQ=F",
+      "interval": "15m",
+      "period_requested": "60d",
+      "file": "NQ_F_15m.csv",
+      "downloaded_at_utc": "2026-12-08T15:33:47.372065+00:00",
+      "first_bar": "2026-09-29 04:00:00+00:00",
+      "last_bar": "2026-12-08 15:15:00+00:00",
+      "rows": 4499,
+      "sha256": "1324c6b34478aa51fee29a0a1f331dd8180746e19e41f8507077f2adbeea7931"
+    },
+    {
+      "symbol": "NQ=F",
+      "interval": "1h",
+      "period_requested": "730d",
+      "file": "NQ_F_1h.csv",
+      "downloaded_at_utc": "2026-12-08T15:33:47.810169+00:00",
+      "first_bar": "2024-07-18 04:00:00+00:00",
+      "last_bar": "2026-12-08 14:00:00+00:00",
+      "rows": 13634,
+      "sha256": "345d0f1cf75ea485b0078010fbc9d91928301ea29bba7f2c22385fa2375d6d87"
+    },
+    {
+      "symbol": "NQ=F",
+      "interval": "1d",
+      "period_requested": "max",
+      "file": "NQ_F_1d.csv",
+      "downloaded_at_utc": "2026-12-08T15:33:48.605474+00:00",
+      "first_bar": "2000-09-18",
+      "last_bar": "2026-12-08",
+      "rows": 6621,
+      "sha256": "a0cdd763964a166c7439214aa2e5939a8516f510a28a660d8c8c909982374ce4"
+    },
+    {
+      "symbol": "EURUSD=X",
+      "interval": "5m",
+      "period_requested": "60d",
+      "file": "EURUSD_X_5m.csv",
+      "downloaded_at_utc": "2026-12-08T15:33:49.141005+00:00",
+      "first_bar": "2026-09-15 23:00:00+00:00",
+      "last_bar": "2026-12-08 15:25:00+00:00",
+      "rows": 16943,
+      "sha256": "58d76c29797d729da35dcbcaac4818443e4ba2d7e992873611797b5327cfae64"
+    },
+    {
+      "symbol": "EURUSD=X",
+      "interval": "15m",
+      "period_requested": "60d",
+      "file": "EURUSD_X_15m.csv",
+      "downloaded_at_utc": "2026-12-08T15:33:50.014340+00:00",
+      "first_bar": "2026-09-15 23:00:00+00:00",
+      "last_bar": "2026-12-08 15:15:00+00:00",
+      "rows": 5649,
+      "sha256": "89e4fa86ed4b98fcb6b91ffa5a5d4f43b99dd2caa3ac59a05aa80b0369396d33"
+    },
+    {
+      "symbol": "EURUSD=X",
+      "interval": "1h",
+      "period_requested": "730d",
+      "file": "EURUSD_X_1h.csv",
+      "downloaded_at_utc": "2026-12-08T15:33:50.637791+00:00",
+      "first_bar": "2024-02-21 00:00:00+00:00",
+      "last_bar": "2026-12-08 14:00:00+00:00",
+      "rows": 17192,
+      "sha256": "eebf1ed7921f98100d05086037abe41e0804cd12f3c70cbfe45af3ff0388bf09"
+    },
+    {
+      "symbol": "EURUSD=X",
+      "interval": "1d",
+      "period_requested": "max",
+      "file": "EURUSD_X_1d.csv",
+      "downloaded_at_utc": "2026-12-08T15:33:51.541760+00:00",
+      "first_bar": "2003-12-01",
+      "last_bar": "2026-12-08",
+      "rows": 5973,
+      "sha256": "08f79c2c03725b07469d8753aef2575ba0bff2030ca12aecf5a083419309e3e2"
+    }
+  ]
+}

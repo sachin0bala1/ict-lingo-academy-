@@ -1,0 +1,134 @@
+{
+  "probed_at_utc": "2026-12-08T15:52:25.799523+00:00",
+  "yfinance_version": "1.8.0",
+  "tests": [
+    {
+      "symbol": "ES=F",
+      "interval": "1m",
+      "request": {
+        "period": "8d"
+      },
+      "rows": 8840,
+      "first": "2026-11-30 00:00:00-05:00",
+      "last": "2026-12-08 10:42:00-05:00"
+    },
+    {
+      "symbol": "ES=F",
+      "interval": "1m",
+      "request": {
+        "period": "1mo"
+      },
+      "rows": 0,
+      "yfinance_messages": [
+        "$ES=F: 1m data not available for startTime=1794066747 and endTime=1796745147. Only 8 days worth of 1m granularity data are allowed to be fetched per request."
+      ]
+    },
+    {
+      "symbol": "ES=F",
+      "interval": "1m",
+      "request": {
+        "start": "2026-11-09 15:52:25.799523+00:00",
+        "end": "2026-11-16 15:52:25.799523+00:00"
+      },
+      "rows": 6827,
+      "first": "2026-11-09 10:53:00-05:00",
+      "last": "2026-11-16 10:51:00-05:00"
+    },
+    {
+      "symbol": "ES=F",
+      "interval": "1m",
+      "request": {
+        "start": "2026-10-29 15:52:25.799523+00:00",
+        "end": "2026-11-04 15:52:25.799523+00:00"
+      },
+      "rows": 0,
+      "yfinance_messages": [
+        "$ES=F: 1m data not available for startTime=1793289145 and endTime=1793807545. The requested range must be within the last 30 days."
+      ]
+    },
+    {
+      "symbol": "ES=F",
+      "interval": "5m",
+      "request": {
+        "period": "60d"
+      },
+      "rows": 13425,
+      "first": "2026-09-29 00:05:00-04:00",
+      "last": "2026-12-08 10:40:00-05:00"
+    },
+    {
+      "symbol": "ES=F",
+      "interval": "5m",
+      "request": {
+        "period": "3mo"
+      },
+      "rows": 0,
+      "yfinance_messages": [
+        "$ES=F: 5m data not available for startTime=1788709948 and endTime=1796745148. The requested range must be within the last 60 days."
+      ]
+    },
+    {
+      "symbol": "ES=F",
+      "interval": "15m",
+      "request": {
+        "period": "60d"
+      },
+      "rows": 4503,
+      "first": "2026-09-29 00:00:00-04:00",
+      "last": "2026-12-08 10:30:00-05:00"
+    },
+    {
+      "symbol": "ES=F",
+      "interval": "15m",
+      "request": {
+        "period": "3mo"
+      },
+      "rows": 0,
+      "yfinance_messages": [
+        "$ES=F: 15m data not available for startTime=1788709949 and endTime=1796745149. The requested range must be within the last 60 days."
+      ]
+    },
+    {
+      "symbol": "ES=F",
+      "interval": "1h",
+      "request": {
+        "period": "730d"
+      },
+      "rows": 13638,
+      "first": "2024-07-18 00:00:00-04:00",
+      "last": "2026-12-08 10:00:00-05:00"
+    },
+    {
+      "symbol": "ES=F",
+      "interval": "1h",
+      "request": {
+        "period": "max"
+      },
+      "rows": 11361,
+      "first": "2024-12-08 18:00:00-05:00",
+      "last": "2026-12-08 10:00:00-05:00"
+    },
+    {
+      "symbol": "ES=F",
+      "interval": "1h",
+      "request": {
+        "start": "2024-11-08 15:52:25.799523+00:00",
+        "end": "2025-01-07 15:52:25.799523+00:00"
+      },
+      "rows": 0,
+      "yfinance_messages": [
+        "$ES=F: 1h data not available for startTime=1731081145 and endTime=1736265145. The requested range must be within the last 730 days."
+      ]
+    },
+    {
+      "symbol": "ES=F",
+      "interval": "1d",
+      "request": {
+        "period": "max"
+      },
+      "rows": 6621,
+      "first": "2000-09-18 00:00:00-04:00",
+      "last": "2026-12-08 00:00:00-05:00"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+ "ES=F": {
+  "days_evaluated": 47,
+  "no_prev_day": 1,
+  "no_dol_both_taken": 2,
+  "no_fvg": 14
+ },
+ "NQ=F": {
+  "days_evaluated": 47,
+  "no_prev_day": 1,
+  "no_dol_both_taken": 3,
+  "no_fvg": 20
+ },
+ "EURUSD=X": {
+  "days_evaluated": 58,
+  "no_prev_day": 1,
+  "no_dol_both_taken": 12,
+  "no_fvg": 8
+ }
+}

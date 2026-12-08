@@ -1,0 +1,5 @@
+# Direct dependencies (pinned). Full transitive lock: requirements.lock.txt
+yfinance==1.8.0
+pandas==3.1.2
+numpy==2.5.5
+scipy==1.18.1

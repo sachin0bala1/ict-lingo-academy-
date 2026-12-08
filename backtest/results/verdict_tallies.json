@@ -1,0 +1,128 @@
+{
+ "1_killzones_vs_mc": {
+  "inconclusive": 119,
+  "not_supported": 5,
+  "supported": 2
+ },
+ "1_killzones_vs_mc_BH": {
+  "inconclusive": 126
+ },
+ "1_killzones_vs_mc_precision": {
+  "underpowered": 88,
+  "excludes_meaningful_edge": 31,
+  "effect_detected": 7
+ },
+ "1_killzones_vs_uniform_time": {
+  "inconclusive": 76,
+  "not_supported": 28,
+  "supported": 22
+ },
+ "2_fvg_hold": {
+  "inconclusive": 6,
+  "supported": 3
+ },
+ "2_fvg_hold_BH": {
+  "inconclusive": 6,
+  "supported": 3
+ },
+ "2_fvg_hold_big_gaps": {
+  "inconclusive": 7,
+  "supported": 2
+ },
+ "2_fvg_hold_big_gaps_BH": {
+  "inconclusive": 7,
+  "supported": 2
+ },
+ "2_fvg_touch": {
+  "inconclusive": 9
+ },
+ "2_fvg_touch_BH": {
+  "inconclusive": 9
+ },
+ "2_fvg_touch_precision": {
+  "excludes_meaningful_edge": 9
+ },
+ "3a_sweeps_daily": {
+  "inconclusive": 34,
+  "not_supported": 2
+ },
+ "3a_sweeps_daily_BH": {
+  "inconclusive": 36
+ },
+ "3a_sweeps_daily_precision": {
+  "underpowered": 22,
+  "excludes_meaningful_edge": 12,
+  "effect_detected": 2
+ },
+ "3b_sweeps_intraday": {
+  "inconclusive": 18
+ },
+ "3b_sweeps_intraday_BH": {
+  "inconclusive": 18
+ },
+ "3b_sweeps_intraday_ambig0": {
+  "inconclusive": 18
+ },
+ "3b_sweeps_intraday_precision": {
+  "underpowered": 18
+ },
+ "4_silver_bullet_SENS_tick_tradethrough_vs_random_entry": {
+  "not_supported": 6,
+  "inconclusive": 6
+ },
+ "4_silver_bullet_expectancy_gt_0": {
+  "not_supported": 6,
+  "inconclusive": 6
+ },
+ "4_silver_bullet_expectancy_gt_0_BH": {
+  "inconclusive": 8,
+  "not_supported": 4
+ },
+ "4_silver_bullet_precision": {
+  "underpowered": 7,
+  "effect_detected": 5
+ },
+ "4_silver_bullet_vs_random_entry": {
+  "inconclusive": 7,
+  "not_supported": 5
+ },
+ "4_silver_bullet_vs_random_entry_BH": {
+  "inconclusive": 8,
+  "not_supported": 4
+ },
+ "5_judas_naive_vs_50pct": {
+  "supported": 9,
+  "not_supported": 8,
+  "inconclusive": 1
+ },
+ "5_judas_precision": {
+  "underpowered": 13,
+  "excludes_meaningful_edge": 5
+ },
+ "5_judas_vs_permute": {
+  "inconclusive": 18
+ },
+ "5_judas_vs_permute_BH": {
+  "inconclusive": 18
+ },
+ "6_ote_band_hold": {
+  "inconclusive": 25,
+  "not_supported": 1,
+  "supported": 1
+ },
+ "6_ote_band_hold_BH": {
+  "inconclusive": 27
+ },
+ "6_ote_continuation": {
+  "inconclusive": 24,
+  "not_supported": 2,
+  "supported": 1
+ },
+ "6_ote_continuation_BH": {
+  "inconclusive": 27
+ },
+ "6_ote_continuation_precision": {
+  "underpowered": 24,
+  "effect_detected": 3
+ }
+}

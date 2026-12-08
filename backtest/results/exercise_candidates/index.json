@@ -1,0 +1,392 @@
+[
+ {
+  "id": "fvg_ESF_5m_20261014T1215",
+  "category": "fvg",
+  "symbol": "ES=F",
+  "interval": "5m",
+  "first_bar": "2026-10-14T10:00:00-04:00",
+  "n_candles": 28,
+  "n_reveal": 20,
+  "outcome": {
+   "ce_touched_within_20_bars": true,
+   "held_to_plus_1R_before_close_beyond_far_edge": true
+  }
+ },
+ {
+  "id": "fvg_ESF_5m_20261104T0705",
+  "category": "fvg",
+  "symbol": "ES=F",
+  "interval": "5m",
+  "first_bar": "2026-11-04T04:50:00-05:00",
+  "n_candles": 28,
+  "n_reveal": 20,
+  "outcome": {
+   "ce_touched_within_20_bars": true,
+   "held_to_plus_1R_before_close_beyond_far_edge": false
+  }
+ },
+ {
+  "id": "fvg_ESF_5m_20261119T1155",
+  "category": "fvg",
+  "symbol": "ES=F",
+  "interval": "5m",
+  "first_bar": "2026-11-19T09:40:00-05:00",
+  "n_candles": 28,
+  "n_reveal": 20,
+  "outcome": {
+   "ce_touched_within_20_bars": false,
+   "held_to_plus_1R_before_close_beyond_far_edge": null
+  }
+ },
+ {
+  "id": "fvg_NQF_5m_20261013T0940",
+  "category": "fvg",
+  "symbol": "NQ=F",
+  "interval": "5m",
+  "first_bar": "2026-10-13T07:25:00-04:00",
+  "n_candles": 28,
+  "n_reveal": 20,
+  "outcome": {
+   "ce_touched_within_20_bars": true,
+   "held_to_plus_1R_before_close_beyond_far_edge": false
+  }
+ },
+ {
+  "id": "fvg_NQF_5m_20261104T0710",
+  "category": "fvg",
+  "symbol": "NQ=F",
+  "interval": "5m",
+  "first_bar": "2026-11-04T04:55:00-05:00",
+  "n_candles": 28,
+  "n_reveal": 20,
+  "outcome": {
+   "ce_touched_within_20_bars": true,
+   "held_to_plus_1R_before_close_beyond_far_edge": true
+  }
+ },
+ {
+  "id": "fvg_NQF_5m_20261118T0915",
+  "category": "fvg",
+  "symbol": "NQ=F",
+  "interval": "5m",
+  "first_bar": "2026-11-18T07:00:00-05:00",
+  "n_candles": 28,
+  "n_reveal": 20,
+  "outcome": {
+   "ce_touched_within_20_bars": true,
+   "held_to_plus_1R_before_close_beyond_far_edge": true
+  }
+ },
+ {
+  "id": "fvg_ESF_15m_20261106T0945",
+  "category": "fvg",
+  "symbol": "ES=F",
+  "interval": "15m",
+  "first_bar": "2026-11-06T03:00:00-05:00",
+  "n_candles": 28,
+  "n_reveal": 20,
+  "outcome": {
+   "ce_touched_within_20_bars": true,
+   "held_to_plus_1R_before_close_beyond_far_edge": true
+  }
+ },
+ {
+  "id": "fvg_NQF_15m_20261104T0945",
+  "category": "fvg",
+  "symbol": "NQ=F",
+  "interval": "15m",
+  "first_bar": "2026-11-04T03:00:00-05:00",
+  "n_candles": 28,
+  "n_reveal": 20,
+  "outcome": {
+   "ce_touched_within_20_bars": true,
+   "held_to_plus_1R_before_close_beyond_far_edge": true
+  }
+ },
+ {
+  "id": "sweep_mss_ESF_15m_20261001T0500",
+  "category": "sweep_mss",
+  "symbol": "ES=F",
+  "interval": "15m",
+  "first_bar": "2026-09-30T22:15:00-04:00",
+  "n_candles": 28,
+  "n_reveal": 20,
+  "outcome": {
+   "expected_direction": "up",
+   "close_change_over_reveal": -33.5,
+   "max_favourable_points": 20.75,
+   "max_adverse_points": 45.75
+  }
+ },
+ {
+  "id": "sweep_mss_ESF_15m_20261020T0945",
+  "category": "sweep_mss",
+  "symbol": "ES=F",
+  "interval": "15m",
+  "first_bar": "2026-10-20T00:45:00-04:00",
+  "n_candles": 37,
+  "n_reveal": 20,
+  "outcome": {
+   "expected_direction": "up",
+   "close_change_over_reveal": 8.25,
+   "max_favourable_points": 43.75,
+   "max_adverse_points": 4.5
+  }
+ },
+ {
+  "id": "sweep_mss_ESF_15m_20261028T1045",
+  "category": "sweep_mss",
+  "symbol": "ES=F",
+  "interval": "15m",
+  "first_bar": "2026-10-28T01:30:00-04:00",
+  "n_candles": 38,
+  "n_reveal": 20,
+  "outcome": {
+   "expected_direction": "down",
+   "close_change_over_reveal": 22.25,
+   "max_favourable_points": 6.0,
+   "max_adverse_points": 32.0
+  }
+ },
+ {
+  "id": "sweep_mss_ESF_15m_20261112T1230",
+  "category": "sweep_mss",
+  "symbol": "ES=F",
+  "interval": "15m",
+  "first_bar": "2026-11-12T05:00:00-05:00",
+  "n_candles": 31,
+  "n_reveal": 20,
+  "outcome": {
+   "expected_direction": "down",
+   "close_change_over_reveal": -13.75,
+   "max_favourable_points": 50.0,
+   "max_adverse_points": 6.0
+  }
+ },
+ {
+  "id": "sweep_mss_NQF_15m_20261020T1000",
+  "category": "sweep_mss",
+  "symbol": "NQ=F",
+  "interval": "15m",
+  "first_bar": "2026-10-20T01:45:00-04:00",
+  "n_candles": 34,
+  "n_reveal": 20,
+  "outcome": {
+   "expected_direction": "up",
+   "close_change_over_reveal": -32.0,
+   "max_favourable_points": 168.75,
+   "max_adverse_points": 63.5
+  }
+ },
+ {
+  "id": "sweep_mss_NQF_15m_20261012T1045",
+  "category": "sweep_mss",
+  "symbol": "NQ=F",
+  "interval": "15m",
+  "first_bar": "2026-10-12T03:15:00-04:00",
+  "n_candles": 31,
+  "n_reveal": 20,
+  "outcome": {
+   "expected_direction": "up",
+   "close_change_over_reveal": -22.5,
+   "max_favourable_points": 61.0,
+   "max_adverse_points": 74.5
+  }
+ },
+ {
+  "id": "silver_bullet_NQF_5m_20261002T1055",
+  "category": "silver_bullet",
+  "symbol": "NQ=F",
+  "interval": "5m",
+  "first_bar": "2026-10-02T09:30:00-04:00",
+  "n_candles": 15,
+  "n_reveal": 15,
+  "outcome": {
+   "R_gross": 2.0,
+   "R_net_after_costs": 1.970408163265306,
+   "result": "win"
+  }
+ },
+ {
+  "id": "silver_bullet_NQF_5m_20261007T1055",
+  "category": "silver_bullet",
+  "symbol": "NQ=F",
+  "interval": "5m",
+  "first_bar": "2026-10-07T09:30:00-04:00",
+  "n_candles": 16,
+  "n_reveal": 14,
+  "outcome": {
+   "R_gross": 2.0,
+   "R_net_after_costs": 1.9771653543307086,
+   "result": "win"
+  }
+ },
+ {
+  "id": "silver_bullet_ESF_5m_20261019T1055",
+  "category": "silver_bullet",
+  "symbol": "ES=F",
+  "interval": "5m",
+  "first_bar": "2026-10-19T09:30:00-04:00",
+  "n_candles": 16,
+  "n_reveal": 14,
+  "outcome": {
+   "R_gross": -1.0,
+   "R_net_after_costs": -1.0704477611940297,
+   "result": "loss"
+  }
+ },
+ {
+  "id": "silver_bullet_ESF_5m_20261029T1055",
+  "category": "silver_bullet",
+  "symbol": "ES=F",
+  "interval": "5m",
+  "first_bar": "2026-10-29T09:30:00-04:00",
+  "n_candles": 12,
+  "n_reveal": 18,
+  "outcome": {
+   "R_gross": -1.0,
+   "R_net_after_costs": -1.0518681318681318,
+   "result": "loss"
+  }
+ },
+ {
+  "id": "silver_bullet_ESF_5m_20261113T1055",
+  "category": "silver_bullet",
+  "symbol": "ES=F",
+  "interval": "5m",
+  "first_bar": "2026-11-13T09:30:00-05:00",
+  "n_candles": 13,
+  "n_reveal": 17,
+  "outcome": {
+   "R_gross": 0.35294117647058826,
+   "R_net_after_costs": 0.3298039215686275,
+   "result": "win"
+  }
+ },
+ {
+  "id": "silver_bullet_NQF_5m_20261125T1055",
+  "category": "silver_bullet",
+  "symbol": "NQ=F",
+  "interval": "5m",
+  "first_bar": "2026-11-25T09:30:00-05:00",
+  "n_candles": 15,
+  "n_reveal": 15,
+  "outcome": {
+   "R_gross": -1.0,
+   "R_net_after_costs": -1.0123142250530786,
+   "result": "loss"
+  }
+ },
+ {
+  "id": "ote_ESF_15m_20261012T0930",
+  "category": "ote",
+  "symbol": "ES=F",
+  "interval": "15m",
+  "first_bar": "2026-10-12T06:00:00-04:00",
+  "n_candles": 15,
+  "n_reveal": 30,
+  "outcome": {
+   "first_event_in_reveal": "leg_end_retested_first"
+  }
+ },
+ {
+  "id": "ote_ESF_15m_20261030T0600",
+  "category": "ote",
+  "symbol": "ES=F",
+  "interval": "15m",
+  "first_bar": "2026-10-30T02:15:00-04:00",
+  "n_candles": 16,
+  "n_reveal": 30,
+  "outcome": {
+   "first_event_in_reveal": "leg_start_broken_first"
+  }
+ },
+ {
+  "id": "ote_ESF_15m_20261124T0300",
+  "category": "ote",
+  "symbol": "ES=F",
+  "interval": "15m",
+  "first_bar": "2026-11-23T23:00:00-05:00",
+  "n_candles": 17,
+  "n_reveal": 30,
+  "outcome": {
+   "first_event_in_reveal": "leg_start_broken_first"
+  }
+ },
+ {
+  "id": "ote_NQF_15m_20261012T1300",
+  "category": "ote",
+  "symbol": "NQ=F",
+  "interval": "15m",
+  "first_bar": "2026-10-12T08:15:00-04:00",
+  "n_candles": 20,
+  "n_reveal": 30,
+  "outcome": {
+   "first_event_in_reveal": "leg_start_broken_first"
+  }
+ },
+ {
+  "id": "ote_NQF_15m_20261102T0645",
+  "category": "ote",
+  "symbol": "NQ=F",
+  "interval": "15m",
+  "first_bar": "2026-11-02T00:45:00-05:00",
+  "n_candles": 25,
+  "n_reveal": 30,
+  "outcome": {
+   "first_event_in_reveal": "leg_start_broken_first"
+  }
+ },
+ {
+  "id": "ote_NQF_15m_20261124T1100",
+  "category": "ote",
+  "symbol": "NQ=F",
+  "interval": "15m",
+  "first_bar": "2026-11-24T06:15:00-05:00",
+  "n_candles": 20,
+  "n_reveal": 30,
+  "outcome": {
+   "first_event_in_reveal": "leg_start_broken_first"
+  }
+ },
+ {
+  "id": "killzone_day_ESF_15m_20261015T1645",
+  "category": "killzone_day",
+  "symbol": "ES=F",
+  "interval": "15m",
+  "first_bar": "2026-10-14T18:00:00-04:00",
+  "n_candles": 92,
+  "n_reveal": 0,
+  "outcome": {}
+ },
+ {
+  "id": "killzone_day_ESF_15m_20261118T1645",
+  "category": "killzone_day",
+  "symbol": "ES=F",
+  "interval": "15m",
+  "first_bar": "2026-11-17T18:00:00-05:00",
+  "n_candles": 92,
+  "n_reveal": 0,
+  "outcome": {}
+ },
+ {
+  "id": "killzone_day_NQF_15m_20261015T1645",
+  "category": "killzone_day",
+  "symbol": "NQ=F",
+  "interval": "15m",
+  "first_bar": "2026-10-14T18:00:00-04:00",
+  "n_candles": 92,
+  "n_reveal": 0,
+  "outcome": {}
+ },
+ {
+  "id": "killzone_day_NQF_15m_20261118T1645",
+  "category": "killzone_day",
+  "symbol": "NQ=F",
+  "interval": "15m",
+  "first_bar": "2026-11-17T18:00:00-05:00",
+  "n_candles": 92,
+  "n_reveal": 0,
+  "outcome": {}
+ }
+]
