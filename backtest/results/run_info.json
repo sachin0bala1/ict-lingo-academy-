@@ -1,5 +1,5 @@
 {
- "generated_at_utc": "2026-12-08T16:17:18.339151+00:00",
+ "generated_at_utc": "2026-12-08T16:54:34.583130+00:00",
  "seed": 20261208,
  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
  "platform": "Windows-11-10.0.26200-SP0",
@@ -57,5 +57,5 @@
   }
  ],
  "exercise_candidates": 30,
- "runtime_seconds": 19.4
+ "runtime_seconds": 38.0
 }
