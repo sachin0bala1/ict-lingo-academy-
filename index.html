@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Content Security Policy (CA-M12, PLAN P2-11): scripts, styles, fonts and workers only from this site; no script blocks in the page and no style attributes; network access only to this site and the public market-data feed. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://data-api.binance.vision https://api.binance.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <title>ICT Lingo — Smart Money Concepts &amp; Trading Academy</title>
   <link rel="stylesheet" href="assets/css/app.css" />
 </head>
@@ -53,6 +55,8 @@
 
   <!-- MAIN CONTENT CONTAINER -->
   <main id="app-main" class="flex-1 w-full max-w-6xl mx-auto px-4 py-6"></main>
+  <!-- Disclaimer footer (P2-19): app.js fills it from content/legacy/notices.json notices.footer.text. -->
+  <footer id="site-footer" role="contentinfo" class="w-full max-w-6xl mx-auto px-4 pb-3 text-[11px] leading-relaxed text-gray-500"></footer>
 
   <!-- LESSON PLAYER OVERLAY (100dvh distraction-free) -->
   <div id="lesson-overlay" class="hidden fixed inset-0 z-50 bg-[#0B0E14] flex flex-col">
@@ -60,7 +64,7 @@
     <div class="max-w-4xl w-full mx-auto px-4 pt-4 pb-3 flex items-center gap-4">
       <button id="lesson-close-btn" type="button" class="w-10 h-10 rounded-xl bg-[#131822] border border-[#262F40] hover:bg-[#1C2331] flex items-center justify-center text-gray-300 font-bold text-lg" aria-label="Exit lesson">✕</button>
       <div class="flex-1 h-3.5 bg-[#1C2331] rounded-full overflow-hidden border border-[#262F40]">
-        <div id="lesson-progress-bar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+        <div id="lesson-progress-bar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full"></div>
       </div>
       <div id="lesson-combo-pill" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold tabular-nums">
         1.5x COMBO
@@ -72,7 +76,7 @@
     </div>
 
     <!-- Lesson Stage -->
-    <div id="lesson-stage" class="flex-1 overflow-y-auto max-w-4xl w-full mx-auto px-4 py-2 pb-36"></div>
+    <div id="lesson-stage" tabindex="-1" class="flex-1 overflow-y-auto max-w-4xl w-full mx-auto px-4 py-2 pb-36"></div>
 
     <!-- Bottom Feedback / Action Bar -->
     <div id="lesson-footer" class="fixed bottom-0 inset-x-0 border-t border-[#262F40] bg-[#131822]/95 backdrop-blur px-4 py-4 z-50">

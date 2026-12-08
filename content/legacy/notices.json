@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "status": "interim",
+  "task": "P2-19 (content part); illustrative-chart label for P2-16",
+  "last_reviewed": "2026-12-08",
+  "description": "User-facing honesty, disclaimer and labelling copy. Interim until Unit 0 'Honest Odds' and the per-concept evidence cards land (later phases). Rules: every factual claim cites an id from content/sources.json; text inside quotation marks attributed to a source is copied verbatim from that source's entry; the project's own backtests are described qualitatively only (no numbers) until backtest/REPORT.md is verified; EURUSD is not mentioned as evidence. Render as text (escape it), never as raw HTML.",
+  "notices": {
+    "onboarding_honesty": {
+      "placement": "First-run screen shown before the learning path, acknowledged once; reachable again from the Vault ('About this app').",
+      "title": "Before you start: what this app is, and what it is not",
+      "points": [
+        {
+          "id": "not_advice",
+          "heading": "Education, not financial advice",
+          "text": "ICT Lingo teaches trading vocabulary and risk arithmetic. Nothing in it is financial, investment or trading advice, and no example or setup is a recommendation to trade.",
+          "sources": []
+        },
+        {
+          "id": "not_affiliated",
+          "heading": "Not affiliated with ICT",
+          "text": "ICT Lingo is an independent project. It is not affiliated with, endorsed by or connected to Michael J. Huddleston or The Inner Circle Trader. The ICT websites we cite are third-party sites run by other people.",
+          "sources": []
+        },
+        {
+          "id": "not_proven",
+          "heading": "ICT and Smart Money Concepts are not proven",
+          "text": "ICT and Smart Money Concepts (SMC) are retail trading-education ideas spread mainly through videos and social media. They are not peer-reviewed, and educators define the same terms and times differently. The only systematic study we found is a preprint that has not been peer-reviewed; it tested ICT/SMC rules on major currency pairs and reports: \"We find no evidence that ICT/SMC concepts work as literally taught.\"",
+          "sources": ["S15"]
+        },
+        {
+          "id": "most_lose",
+          "heading": "Most day traders lose money",
+          "text": "A study of Brazilian futures day traders (Chague, De-Losso & Giovannetti, a working paper) found that almost everyone who kept day trading for a long time lost money. In the authors' words: \"We find that 97% of all individuals who persisted for more than 300 days lost money.\"",
+          "sources": ["S16"]
+        },
+        {
+          "id": "own_backtests",
+          "heading": "Our own tests found no edge",
+          "text": "We tested several ICT ideas (killzone timing, the Silver Bullet window, fair value gaps, liquidity sweeps, OTE and the Judas swing) on real ES and NQ futures data. None showed a measurable edge once compared with a fair baseline (random entries or randomly reshuffled data). Some samples were too small to rule an edge in or out, so read this as 'no evidence of an edge', not as proof that none exists. Detailed results will appear in the app once the report has been checked.",
+          "sources": []
+        },
+        {
+          "id": "how_we_teach",
+          "heading": "How to use this app",
+          "text": "We teach ICT as a vocabulary for describing charts ('in ICT terms, this candle is a sweep'), not as a method that makes money. The risk maths (position sizing, expectancy, drawdowns) is standard arithmetic and is taught as such. Lesson charts are hand-made illustrations unless labelled otherwise. Only ever risk money you can afford to lose.",
+          "sources": []
+        }
+      ],
+      "acknowledge_button": "I understand"
+    },
+    "vault_banner": {
+      "placement": "Top of the ICT Vault, under the page title.",
+      "title": "Reference, not proof",
+      "text": "These are ICT conventions as commonly taught by third-party educators; definitions and times vary between sources. ICT/SMC is not peer-reviewed, the only systematic study we found (a preprint) found no evidence that it works as taught, and our own ES/NQ backtests found no measurable edge. Not financial advice. Not affiliated with Michael J. Huddleston / The Inner Circle Trader.",
+      "sources": ["S15"]
+    },
+    "vault_subtitle": {
+      "placement": "Replaces the legacy Vault subtitle (overclaim and time-label fix, CU #23 / CU #2).",
+      "text": "ICT conventions as commonly taught (definitions and times vary between sources). All times are ET (New York), adjusted for daylight saving time.",
+      "sources": []
+    },
+    "risk_calculator": {
+      "placement": "Replaces the legacy Vault calculator kicker (CU #23); the warning sits under the calculator outputs.",
+      "kicker": "Risk calculator (arithmetic only)",
+      "warning": "Ignores commissions, fees and slippage, so real losses can be larger. Contracts are rounded down: 0 means even one contract would exceed your risk budget, so use a micro contract or skip the trade. ES, MES, NQ and MNQ move in 0.25-point ticks.",
+      "sources": ["S12"]
+    },
+    "footer": {
+      "placement": "Site footer on every view.",
+      "text": "Education only, not financial advice. Not affiliated with Michael J. Huddleston / The Inner Circle Trader. ICT/SMC is not peer-reviewed, and our own tests found no measurable edge. Most day traders lose money.",
+      "sources": ["S15", "S16"]
+    },
+    "illustrative_chart_label": {
+      "placement": "On every lesson chart whose exercise has dataProvenance = 'illustrative' (all hand-authored candles), and on the Chart Detective default bars.",
+      "text": "Illustrative chart: hand-made for teaching, not real market data.",
+      "sources": []
+    },
+    "time_label": {
+      "placement": "Wherever session or window times are listed (Vault tables, lesson time hints).",
+      "text": "All times ET (New York), adjusted for daylight saving time.",
+      "sources": ["S23", "S24"]
+    }
+  }
+}

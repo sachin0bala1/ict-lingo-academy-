@@ -5,9 +5,13 @@ lands, the test XPASSes, strict mode turns that into a failure, and the fixer
 removes the ``@known_bug`` decorator in the same change. ``raises=AssertionError``
 means a broken test (timeout, missing selector) shows up as FAILED, not XFAIL.
 
-Phase 2 scope: B1, B2, B3, B4, B5, M1-M6, M11, M13.
-``deferred=True`` marks extra repros for bugs scheduled after Phase 2
-(M7, M8, M10, m14); select them with ``-m deferred``.
+Phase 2 scope: B1, B2, B3, B4, B5, M1-M6, M13, all fixed (now regular tests, still
+tagged with their ``ca`` marker): B1 (P2-12), B2 (P2-13), B3 and M4 (P2-10), B4 and M13
+(P2-06), B5 and M6 (P2-15), M1, M2, M3, M5 (P2-14; M2 hardened in Fixes Gate round 1, see
+test_qa_gate_findings.py). The M3 runtime shuffle is fixed here; the stored answer positions
+(tests/content/test_invariants.py::test_mc_answer_position_balance) stay an xfail for P3-10.
+``deferred=True`` marks repros for bugs scheduled after Phase 2: M11 (header overflow on a
+390 px phone, PLAN P3-06), M7, M8, M10, m14; select them with ``-m deferred``.
 """
 import datetime as dt
 import json
@@ -33,7 +37,8 @@ def finish_modal_or_none(app):
 
 
 # =========================================================================== B1
-@known_bug("B1", "a boss cleared at 0% accuracy unlocks the next unit and awards boss_slayer")
+# Fixed in P2-12 (was a strict xfail: a boss cleared at 0% accuracy unlocks the next unit and awards boss_slayer).
+@pytest.mark.ca("B1")
 def test_b1_failed_boss_does_not_unlock_next_unit(app):
     app.goto(UNIT1_DONE_STATE)
     app.open_lesson("u1_boss")
@@ -46,7 +51,8 @@ def test_b1_failed_boss_does_not_unlock_next_unit(app):
     assert "u1_boss" not in s["progression"]["completedLessons"]
 
 
-@known_bug("B1", "a boss at 67% (below the 80% boss threshold) still counts as cleared")
+# Fixed in P2-12 (was a strict xfail: a boss at 67% (below the 80% boss threshold) still counts as cleared).
+@pytest.mark.ca("B1")
 def test_b1_boss_below_80_percent_does_not_clear(app):
     app.goto(UNIT1_DONE_STATE)
     app.open_lesson("u1_boss")
@@ -57,7 +63,8 @@ def test_b1_boss_below_80_percent_does_not_clear(app):
     assert "boss_slayer" not in s["badges"]
 
 
-@known_bug("B1", "a standard lesson at 33% (below the 60% threshold) completes and pays lesson XP")
+# Fixed in P2-12 (was a strict xfail: a standard lesson at 33% (below the 60% threshold) completes and pays lesson XP).
+@pytest.mark.ca("B1")
 def test_b1_standard_lesson_below_60_percent_not_completed(app):
     app.goto()
     app.open_lesson("u1_l1")
@@ -70,19 +77,24 @@ def test_b1_standard_lesson_below_60_percent_not_completed(app):
 
 
 # =========================================================================== B2
-@known_bug("B2", "(a) Enter after a mouse-clicked lesson node re-activates the node and restarts the lesson")
+# Fixed in P2-13 (was a strict xfail: (a) Enter after a mouse-clicked lesson node re-activates the node and restarts the lesson).
+@pytest.mark.ca("B2")
 def test_b2a_enter_after_mouse_click_does_not_restart_lesson(app):
     app.goto()
-    app.open_lesson("u1_l1")          # focus stays on the node behind the overlay
-    app.page.keyboard.press("2")      # select option b (wrong)
-    app.page.keyboard.press("Enter")  # submit
+    app.open_lesson("u1_l1")          # legacy: focus stayed on the node behind the overlay
+    # Options are shuffled per attempt (M3 fix), so press the digit of a wrong option.
+    wrong_key = app.page.eval_on_selector_all(
+        ".mc-opt-btn", "els => String(els.findIndex(e => e.dataset.optId !== 'a') + 1)")
+    app.page.keyboard.press(wrong_key)  # select a wrong option
+    app.page.keyboard.press("Enter")    # submit
     app.page.wait_for_timeout(200)
     assert app.state()["profile"]["hearts"] == 4
     assert app.page.locator("#lesson-continue-btn").is_visible(), "answer feedback vanished: lesson restarted"
     assert app.page.locator("#lesson-feedback-box").is_visible()
 
 
-@known_bug("B2", "(b) Enter on a focused Continue button advances twice and skips an exercise")
+# Fixed in P2-13 (was a strict xfail: (b) Enter on a focused Continue button advances twice and skips an exercise).
+@pytest.mark.ca("B2")
 def test_b2b_enter_on_focused_continue_advances_once(app):
     app.goto()
     app.open_lesson("u1_l1")
@@ -96,7 +108,8 @@ def test_b2b_enter_on_focused_continue_advances_once(app):
     assert app.question_label() == "2/3"
 
 
-@known_bug("B2", "(b) finishing via Enter on a focused Continue runs finishLesson twice (double XP, attempts 2)")
+# Fixed in P2-13 (was a strict xfail: (b) finishing via Enter on a focused Continue runs finishLesson twice (double XP, attempts 2)).
+@pytest.mark.ca("B2")
 def test_b2b_finish_via_keyboard_awards_xp_once(app):
     app.goto()
     app.open_lesson("u1_l1")
@@ -112,7 +125,8 @@ def test_b2b_finish_via_keyboard_awards_xp_once(app):
     assert s["progression"]["completedLessons"]["u1_l1"]["attempts"] == 1
 
 
-@known_bug("B2", "(c) a keypress while the completion modal is open throws a TypeError")
+# Fixed in P2-13 (was a strict xfail: (c) a keypress while the completion modal is open throws a TypeError).
+@pytest.mark.ca("B2")
 def test_b2c_keypress_with_completion_modal_open_throws_nothing(app):
     app.goto()
     app.open_lesson("u1_l1")
@@ -129,7 +143,8 @@ def test_b2c_keypress_with_completion_modal_open_throws_nothing(app):
 XSS = '<img src=x onerror="window.__xss=1">'
 
 
-@known_bug("B3", "(a) stored XSS: profile.xp from localStorage is rendered with innerHTML")
+# Fixed in P2-10 (was a strict xfail: (a) stored XSS: profile.xp from localStorage is rendered with innerHTML).
+@pytest.mark.ca("B3")
 def test_b3a_saved_state_xss_does_not_execute(app):
     app.goto({"profile": {"xp": XSS}, "progression": {}})
     app.tab("badges")
@@ -137,7 +152,8 @@ def test_b3a_saved_state_xss_does_not_execute(app):
     assert app.page.evaluate("window.__xss") is None
 
 
-@known_bug("B3", "(a) stored XSS through Import Save (only truthiness is checked)")
+# Fixed in P2-10 (was a strict xfail: (a) stored XSS through Import Save (only truthiness is checked)).
+@pytest.mark.ca("B3")
 def test_b3a_imported_save_xss_does_not_execute(app, tmp_path):
     evil = tmp_path / "evil-save.json"
     evil.write_text(json.dumps({"profile": {"xp": XSS}, "progression": {}}), encoding="utf-8")
@@ -150,7 +166,8 @@ def test_b3a_imported_save_xss_does_not_execute(app, tmp_path):
     assert app.page.evaluate("window.__xss") is None
 
 
-@known_bug("B3", "(b) progression.unlockedUnitIds:null bricks the app on every boot")
+# Fixed in P2-10 (was a strict xfail: (b) progression.unlockedUnitIds:null bricks the app on every boot).
+@pytest.mark.ca("B3")
 def test_b3b_null_unlocked_units_does_not_brick_the_app(app):
     app.goto({"profile": {}, "progression": {"unlockedUnitIds": None}})
     app.page.wait_for_timeout(200)
@@ -158,7 +175,8 @@ def test_b3b_null_unlocked_units_does_not_brick_the_app(app):
     assert app.page.locator("[data-lesson-id]").count() == 24
 
 
-@known_bug("B3", '(c) xp saved as the string "100" concatenates to "10065"')
+# Fixed in P2-10 (was a strict xfail: (c) xp saved as the string "100" concatenates to "10065").
+@pytest.mark.ca("B3")
 def test_b3c_string_xp_is_coerced_to_a_number(app):
     app.goto({"profile": {"xp": "100"}, "progression": {}})
     app.open_lesson("u1_l1")
@@ -167,8 +185,8 @@ def test_b3c_string_xp_is_coerced_to_a_number(app):
     assert app.state()["profile"]["xp"] == 100 + U1_L1_XP_PERFECT
 
 
-@known_bug("B3", "(e) Import Save has no size limit: a 6 MB file is reported as restored although it "
-                 "cannot even be persisted (code_audit.md table row 'Save import validation')")
+# Fixed in P2-10 (was a strict xfail: (e) Import Save has no size limit: a 6 MB file is reported as restored although it cannot even be persisted (code_audit.md table row 'Save import validation')).
+@pytest.mark.ca("B3")
 def test_b3e_oversized_import_is_rejected(app, tmp_path):
     # 6 MB: far above any sane save size and above the usual ~5 MB localStorage quota.
     # No exact limit is asserted here; P2-10 picks it.
@@ -214,7 +232,8 @@ def test_b4_app_is_usable_with_third_party_hosts_blocked(app):
 
 
 # =========================================================================== B5
-@known_bug("B5", "Fetch Live calls api.binance.com (HTTP 451 here, no CORS); data-api.binance.vision works")
+# Fixed in P2-15 (was a strict xfail: Fetch Live calls api.binance.com (HTTP 451 here, no CORS); data-api.binance.vision works).
+@pytest.mark.ca("B5")
 def test_b5_live_feed_uses_data_api_binance_vision(app):
     app.goto()
     app.tab("detective")
@@ -226,7 +245,8 @@ def test_b5_live_feed_uses_data_api_binance_vision(app):
 
 
 # =========================================================================== M1
-@known_bug("M1", "the refill drill restores a heart and pays XP with every answer wrong")
+# Fixed in P2-14 (was a strict xfail: the refill drill restores a heart and pays XP with every answer wrong).
+@pytest.mark.ca("M1")
 def test_m1_refill_drill_cannot_be_passed_with_wrong_answers(app):
     app.goto({"profile": {"hearts": 2, "xp": 0}, "progression": {}})
     app.page.locator("#hud-hearts-btn").click()
@@ -237,7 +257,8 @@ def test_m1_refill_drill_cannot_be_passed_with_wrong_answers(app):
     assert s["profile"]["xp"] == 0
 
 
-@known_bug("M1", "the refill drill can be farmed for +15 XP at full hearts")
+# Fixed in P2-14 (was a strict xfail: the refill drill can be farmed for +15 XP at full hearts).
+@pytest.mark.ca("M1")
 def test_m1_refill_drill_pays_no_xp_at_full_hearts(app):
     app.goto({"profile": {"hearts": 5, "xp": 0}, "progression": {}})
     app.page.locator("#hud-hearts-btn").click()
@@ -249,7 +270,8 @@ def test_m1_refill_drill_pays_no_xp_at_full_hearts(app):
 
 
 # =========================================================================== M2
-@known_bug("M2", "Detective quiz XP can be farmed by re-clicking the correct option")
+# Fixed in P2-14 (was a strict xfail: Detective quiz XP can be farmed by re-clicking the correct option).
+@pytest.mark.ca("M2")
 def test_m2_detective_quiz_pays_xp_at_most_once(app):
     app.goto()
     app.tab("detective")
@@ -265,7 +287,8 @@ def test_m2_detective_quiz_pays_xp_at_most_once(app):
 
 
 # =========================================================================== M3
-@known_bug("M3", "MC options are never shuffled; always picking option 1 passes almost every question")
+# Fixed in P2-14 (was a strict xfail: MC options are never shuffled; always picking option 1 passes almost every question).
+@pytest.mark.ca("M3")
 def test_m3_always_pressing_option_one_does_not_pass(app):
     """Opens every lesson whose first exercise is multiple choice (all 4-option,
     19 of 24 lessons), always picks the FIRST rendered option, and counts how
@@ -292,7 +315,8 @@ def _lesson_ids(app):
 
 
 # =========================================================================== M4
-@known_bug("M4", "Reset does not reset when the save lacked progression arrays (DEFAULT_STATE mutated)")
+# Fixed in P2-10 (was a strict xfail: Reset does not reset when the save lacked progression arrays (DEFAULT_STATE mutated)).
+@pytest.mark.ca("M4")
 def test_m4_reset_really_resets_after_partial_save(app):
     app.goto({"profile": {}, "progression": {}})
     app.open_lesson("u1_l1")
@@ -308,7 +332,8 @@ def test_m4_reset_really_resets_after_partial_save(app):
 
 
 # =========================================================================== M5
-@known_bug("M5", "(a) a new user's streak starts at 1 on boot, so a first lesson the next day makes it 2")
+# Fixed in P2-14 (was a strict xfail: (a) a new user's streak starts at 1 on boot, so a first lesson the next day makes it 2).
+@pytest.mark.ca("M5")
 def test_m5_first_lesson_the_day_after_install_gives_streak_1(app):
     app.page.clock.set_fixed_time(dt.datetime(2026, 12, 7, 10, 0, 0))
     app.goto()
@@ -322,7 +347,8 @@ def test_m5_first_lesson_the_day_after_install_gives_streak_1(app):
     assert app.state()["profile"]["streakDays"] == 1
 
 
-@known_bug("M5", "(b) the HUD shows a long-dead streak (12 days after two months idle)")
+# Fixed in P2-14 (was a strict xfail: (b) the HUD shows a long-dead streak (12 days after two months idle)).
+@pytest.mark.ca("M5")
 def test_m5_stale_streak_is_not_displayed(app):
     app.page.clock.set_fixed_time(dt.datetime(2026, 12, 8, 10, 0, 0))
     app.goto({"profile": {"streakDays": 12, "lastActiveDate": "2026-10-01"}, "progression": {}})
@@ -344,7 +370,8 @@ def _wait_for(app, cond, ms=3000):
     return cond()
 
 
-@known_bug("M6", "a slow Fetch Live response re-renders Detective over the tab the user switched to")
+# Fixed in P2-15 (was a strict xfail: a slow Fetch Live response re-renders Detective over the tab the user switched to).
+@pytest.mark.ca("M6")
 def test_m6_late_feed_response_does_not_overwrite_other_tab(app):
     pending = _hold_feed(app)
     app.goto()
@@ -360,7 +387,8 @@ def test_m6_late_feed_response_does_not_overwrite_other_tab(app):
     assert app.page.locator("#app-main [data-lesson-id]").count() == 24
 
 
-@known_bug("M6", "an empty kline array crashes the Detective render (selBar undefined)")
+# Fixed in P2-15 (was a strict xfail: an empty kline array crashes the Detective render (selBar undefined)).
+@pytest.mark.ca("M6")
 def test_m6_empty_feed_response_does_not_crash(app):
     app.net.feed_handler = lambda route: route.fulfill(status=200, content_type="application/json",
                                                        headers=app.net.CORS, body="[]")
@@ -373,7 +401,8 @@ def test_m6_empty_feed_response_does_not_crash(app):
 
 
 # =========================================================================== M11
-@known_bug("M11", "the header overflows a 390 px phone (document ~657 px wide)")
+# Fix scheduled in P3-06 (mobile layout), so this stays a strict xfail through Phase 2.
+@known_bug("M11", "the header overflows a 390 px phone (document ~657 px wide)", deferred=True)
 def test_m11_no_horizontal_overflow_on_390px_phone(make_app):
     app = make_app(viewport={"width": 390, "height": 844}, device_scale_factor=2,
                    is_mobile=True, has_touch=True)

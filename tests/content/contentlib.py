@@ -20,6 +20,7 @@ SCHEMAS = CONTENT / "schemas"
 LEDGER = REPO / "docs" / "ledger" / "issues.json"
 APP_JS = REPO / "src" / "legacy" / "app.js"
 INDEX_HTML = REPO / "index.html"
+SCHEMA_JS = REPO / "src" / "core" / "schema.js"
 
 
 def read_json(path: Path):
@@ -41,6 +42,14 @@ def guides():
 
 def badges():
     return _cached(str(LEGACY / "badges.json"))
+
+
+def notices():
+    return _cached(str(LEGACY / "notices.json"))
+
+
+def policy():
+    return _cached(str(LEGACY / "policy.json"))
 
 
 def sources():
@@ -131,9 +140,13 @@ def legacy_app_links() -> set[str]:
 # --------------------------------------------------------------------------- legacy app facts
 
 def default_stats_keys() -> set[str]:
-    """Keys of DEFAULT_STATE.stats in src/legacy/app.js (first ``stats: {`` block)."""
-    m = re.search(r"stats:\s*\{([^}]*)\}", app_js())
-    assert m, "DEFAULT_STATE.stats block not found in src/legacy/app.js"
+    """Keys of DEFAULT_STATE.stats in src/core/schema.js (P2-10 moved the default state
+    there from src/legacy/app.js)."""
+    text = SCHEMA_JS.read_text(encoding="utf-8")
+    block = re.search(r"DEFAULT_STATE\s*=.*?^\}\);", text, re.S | re.M)
+    assert block, "DEFAULT_STATE not found in src/core/schema.js"
+    m = re.search(r"stats:\s*\{([^}]*)\}", block.group(0))
+    assert m, "DEFAULT_STATE.stats block not found in src/core/schema.js"
     return set(re.findall(r"(\w+)\s*:", m.group(1)))
 
 

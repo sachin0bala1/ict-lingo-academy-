@@ -8,8 +8,10 @@
   2 trade_setup);
 * the running app renders the lessons from the JSON.
 
-When content fixes land in content/legacy/ (P2-18), the deep-equality test is expected
-to fail for the changed entries: replace it then with a list of intended differences.
+Since the P2-18 content fixes, the deep-equality test is an intended-differences test:
+the JSON must keep v0-legacy's ids and order, and may differ from v0-legacy only in the
+entries listed in INTENDED (each traced to a CU / CA issue in tests/content and the
+ledger). Any other change, or an intended change that was reverted, fails.
 """
 import collections
 import json
@@ -43,15 +45,55 @@ def legacy(browser):
         page.close()
 
 
+# Entries P2-18 changed on purpose (CU #1-#13, #18, #20, #23, #24; P2-16 dataProvenance).
+# "*" = every entry may differ (every guide gained registered source ids, CU #24).
+INTENDED = {
+    "units": {
+        "unit:unit_3", "unit:unit_5", "lesson:u5_boss",
+        "u1_l1_e2", "u1_l2_e2", "u1_l3_e2", "u1_l4_e2", "u1_b1",
+        "u2_l1_e2", "u2_l2_e2", "u2_b1",
+        "u3_l1_e1", "u3_l1_e2", "u3_l2_e1", "u3_l2_e2", "u3_l3_e1", "u3_l3_e2", "u3_b1", "u3_b2",
+        "u4_l3_e2", "u4_b1", "u4_b2",
+        "u5_b1", "u5_b2", "u5_l2_e1", "u5_l2_e2", "u5_l3_e2", "u5_l4_e1",
+    },
+    "guides": "*",
+    "badges": {"precision_rr"},
+}
+# Badge checks that changed on purpose: precision_rr uses policy.json risk.min_rr (CU #6c, #7e).
+INTENDED_CHECK_CHANGES = {"precision_rr"}
+
+
+def _entries(name, doc):
+    """Flatten a content document into {entry id: entry} for a per-entry comparison."""
+    if name == "units":
+        out = {}
+        for unit in doc:
+            out["unit:" + unit["id"]] = {k: v for k, v in unit.items() if k != "lessons"}
+            for lesson in unit["lessons"]:
+                out["lesson:" + lesson["id"]] = {k: v for k, v in lesson.items() if k != "exercises"}
+                for ex in lesson["exercises"]:
+                    out[ex["id"]] = ex
+        return out
+    if name == "guides":
+        return dict(doc)
+    return {b["id"]: b for b in doc}
+
+
 @pytest.mark.parametrize("name", ["units", "guides", "badges"])
-def test_json_equals_v0_legacy_literal(legacy, name):
-    assert load(name) == legacy["data"][name]
+def test_json_differs_from_v0_legacy_only_where_intended(legacy, name):
+    new, old = _entries(name, load(name)), _entries(name, legacy["data"][name])
+    assert list(new) == list(old), "ids or order changed"
+    changed = {k for k in new if new[k] != old[k]}
+    expected = set(new) if INTENDED[name] == "*" else INTENDED[name]
+    assert changed == expected, (
+        f"unexpected changes: {sorted(changed - expected)}; intended but unchanged: {sorted(expected - changed)}")
 
 
 def test_badge_check_functions_copied_verbatim(legacy):
     app_js = (REPO / "src" / "legacy" / "app.js").read_text(encoding="utf-8")
     assert [bid for bid, _ in legacy["checks"]] == [b["id"] for b in load("badges")]
-    assert extract_content.missing_checks(legacy["checks"], app_js) == []
+    missing = extract_content.missing_checks(legacy["checks"], app_js)
+    assert sorted(missing) == sorted(INTENDED_CHECK_CHANGES)
 
 
 def test_lesson_and_exercise_counts():

@@ -84,6 +84,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 class _Server(http.server.ThreadingHTTPServer):
     daemon_threads = True
+    # socketserver's default listen backlog is 5. The app loads ~20 ES modules and 7 JSON
+    # files in parallel over HTTP/1.0 (one connection each); on Windows connections beyond
+    # the backlog are dropped and the browser retries the SYN after 3, 6, 12 s ... That was
+    # the intermittent 7-30 s "boot/click hang" seen in the E2E runs. A deep backlog fixes it.
+    request_queue_size = 128
     # Windows: SO_REUSEADDR lets a second process bind the same port, which
     # hides "port in use" errors. Use exclusive binding instead.
     allow_reuse_address = False

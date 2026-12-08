@@ -49,10 +49,10 @@
       "minor": 3
     },
     "by_status": {
-      "open": 70,
+      "open": 34,
       "in_progress": 0,
-      "fixed-unverified": 11,
-      "verified": 0,
+      "fixed-unverified": 12,
+      "verified": 35,
       "wontfix": 0
     }
   },
@@ -64,12 +64,12 @@
       "severity": "blocker",
       "title": "Lesson or boss counts as completed at any accuracy; 0% boss unlocks the next unit and awards boss_slayer",
       "location": "index.html L3379–3407, 1532–1538 (Lesson engine / unlocks)",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-12",
       "related": [],
       "audit_evidence": "VERIFIED",
-      "regression_test": null,
-      "notes": "User decision U2: thresholds 80% boss / 60% standard, kept in a config module; below threshold no completion, unlock, badge or lesson-completion XP."
+      "regression_test": "tests/e2e/test_known_bugs.py::test_b1_failed_boss_does_not_unlock_next_unit; test_b1_boss_below_80_percent_does_not_clear; test_b1_standard_lesson_below_60_percent_not_completed; tests/unit/progression.test.js",
+      "notes": "User decision U2: thresholds 80% boss / 60% standard, kept in a config module; below threshold no completion, unlock, badge or lesson-completion XP. Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CA-B2",
@@ -78,15 +78,15 @@
       "severity": "blocker",
       "title": "Enter-key handling restarts lessons, skips exercises and runs finishLesson twice (double XP); keypress after finish throws TypeError",
       "location": "index.html L3478–3492, 3333–3353, 1917–1929, 185 (Keyboard handling)",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-13",
       "related": [
         "CA-m4",
         "CA-M10"
       ],
       "audit_evidence": "VERIFIED",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/e2e/test_known_bugs.py::test_b2a_enter_after_mouse_click_does_not_restart_lesson; test_b2b_enter_on_focused_continue_advances_once; test_b2b_finish_via_keyboard_awards_xp_once; test_b2c_keypress_with_completion_modal_open_throws_nothing; tests/e2e/test_phase2_fixes.py::test_keyboard_only_lesson_from_node_to_path",
+      "notes": "Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CA-B3",
@@ -95,15 +95,15 @@
       "severity": "blocker",
       "title": "Saved state never validated: stored XSS, permanent brick via null arrays, XP string concatenation, shared github.io origin",
       "location": "index.html L280–295, 2868–2891, 2819–2831, 1878 (Persistence / security)",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-10",
       "related": [
         "CA-M4",
         "CA-M12"
       ],
       "audit_evidence": "VERIFIED",
-      "regression_test": null,
-      "notes": "Also P2-11 (escaping helper, CSP). Part (d) shared origin is architectural; mitigated by validation, fully only by a custom domain (PLAN Q13)."
+      "regression_test": "tests/e2e/test_known_bugs.py::test_b3a_saved_state_xss_does_not_execute; test_b3a_imported_save_xss_does_not_execute; test_b3b_null_unlocked_units_does_not_brick_the_app; test_b3c_string_xp_is_coerced_to_a_number; test_b3e_oversized_import_is_rejected; tests/unit/schema.test.js; tests/unit/persistence.test.js",
+      "notes": "Also P2-11 (escaping helper, CSP). Part (d) shared origin is architectural; mitigated by validation, fully only by a custom domain (PLAN Q13). Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CA-B4",
@@ -112,14 +112,14 @@
       "severity": "blocker",
       "title": "App requires the dev-only Tailwind Play CDN and third-party fonts/confetti; unusable offline",
       "location": "index.html L7, 12–32, 8, 11 (Production / offline)",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-06",
       "related": [
         "CA-m15"
       ],
       "audit_evidence": "VERIFIED",
-      "regression_test": null,
-      "notes": "Offline shell completed by P4-02 (service worker). Tailwind stays v3.4.17 (user decision)."
+      "regression_test": "tests/e2e/test_known_bugs.py::test_b4_no_third_party_requests; test_b4_app_is_usable_with_third_party_hosts_blocked",
+      "notes": "Offline shell completed by P4-02 (service worker). Tailwind stays v3.4.17 (user decision). Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CA-B5",
@@ -128,15 +128,15 @@
       "severity": "blocker",
       "title": "Live feed uses api.binance.com, which returns HTTP 451 from this machine",
       "location": "index.html L2128 (Chart Detective live feed)",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-15",
       "related": [
         "CA-M6",
         "CA-m11"
       ],
       "audit_evidence": "VERIFIED",
-      "regression_test": null,
-      "notes": "User decision: data-api.binance.vision first, api.binance.com second."
+      "regression_test": "tests/e2e/test_known_bugs.py::test_b5_live_feed_uses_data_api_binance_vision; tests/e2e/test_phase2_fixes.py::test_feed_falls_back_to_api_binance_com; tests/unit/market-feed.test.js",
+      "notes": "User decision: data-api.binance.vision first, api.binance.com second. Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CA-M1",
@@ -145,12 +145,12 @@
       "severity": "major",
       "title": "Heart-refill drill cannot be failed and can be farmed for XP at full hearts",
       "location": "index.html L3436–3448, 2932, 3360–3376, 170 (Hearts / XP)",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-14",
       "related": [],
       "audit_evidence": "VERIFIED",
-      "regression_test": null,
-      "notes": "Spaced-review replacement later in P6-02."
+      "regression_test": "tests/e2e/test_known_bugs.py::test_m1_refill_drill_cannot_be_passed_with_wrong_answers; test_m1_refill_drill_pays_no_xp_at_full_hearts; tests/unit/hearts-quiz.test.js",
+      "notes": "Spaced-review replacement later in P6-02. Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CA-M2",
@@ -159,12 +159,12 @@
       "severity": "major",
       "title": "Detective quiz: unlimited XP farming by re-clicking the correct option",
       "location": "index.html L2303–2328 (Detective quiz)",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-14",
       "related": [],
       "audit_evidence": "VERIFIED",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/e2e/test_known_bugs.py::test_m2_detective_quiz_pays_xp_at_most_once; tests/e2e/test_phase2_fixes.py::test_detective_quiz_locks_after_one_answer_and_next_rerolls; tests/e2e/test_qa_gate_findings.py::test_m2_reselecting_the_answered_bar_does_not_unlock_the_question; tests/e2e/test_qa_gate_findings.py::test_m2_refetching_the_same_bars_does_not_pay_quiz_xp_again; tests/unit/hearts-quiz.test.js",
+      "notes": "Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently. QA Fixes Gate round 1 found two bypasses (re-selecting the answered bar unlocked it; every Fetch Live started a new XP ledger), so the status went back to fixed-unverified. Developer fix round 1: the first answer to each question, right or wrong, is recorded and locks the question; question keys come from the bar content (source + time + OHLC), not a load counter; both QA xfails flipped. Needs Validator re-check. Validator (Fixes Gate round 2, 2026-12-08): re-checked; quiz.js ledger records the first answer per content-derived key, re-selecting/Next/tab switch/toggle/Fetch Live/CSV re-import of the same bars stays locked and pays at most once (own Playwright probes + both QA tests green; run_all_tests.sh exit 0). Residual: the ledger is in memory, so a page reload resets it (lessons are replayable for XP anyway; persistence or a daily cap is a Phase 3 decision)."
     },
     {
       "id": "CA-M3",
@@ -173,12 +173,12 @@
       "severity": "major",
       "title": "MC options never shuffled; nearly all correct answers are option 'a'",
       "location": "index.html L3011–3028, curriculum (MC grading)",
-      "status": "open",
+      "status": "fixed-unverified",
       "phase": "P2-14",
       "related": [],
       "audit_evidence": "VERIFIED",
-      "regression_test": null,
-      "notes": "Content-test position check in P2-09 (expected failure mapped to this ID until fixed)."
+      "regression_test": "tests/e2e/test_known_bugs.py::test_m3_always_pressing_option_one_does_not_pass; tests/e2e/test_phase2_fixes.py::test_option_order_is_stable_within_an_attempt; tests/unit/shuffle.test.js",
+      "notes": "Content-test position check in P2-09 (expected failure mapped to this ID until fixed). Validator (Fixes Gate round 1): runtime seeded shuffle graded by id confirmed (exploit fixed). Kept fixed-unverified, not verified, because tests/content known_violations still expects mc_answer_position_balance to fail under CA-M3 (stored answer positions; E2E helpers depend on them)."
     },
     {
       "id": "CA-M4",
@@ -187,14 +187,14 @@
       "severity": "major",
       "title": "Reset Progress does not reset: shallow merge shares and mutates DEFAULT_STATE arrays",
       "location": "index.html L286–290, 2879–2881, 2904 (Persistence)",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-10",
       "related": [
         "CA-B3"
       ],
       "audit_evidence": "VERIFIED",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/e2e/test_known_bugs.py::test_m4_reset_really_resets_after_partial_save; tests/unit/schema.test.js",
+      "notes": "Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CA-M5",
@@ -203,12 +203,12 @@
       "severity": "major",
       "title": "Streak off-by-one for new users and stale streak shown in the header",
       "location": "index.html L254–259, 1583–1596, 1598–1600 (Streak (date logic))",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-14",
       "related": [],
       "audit_evidence": "VERIFIED",
-      "regression_test": null,
-      "notes": "DST date handling itself is correct; unit tests on 2026-03-08 and 2026-11-01."
+      "regression_test": "tests/e2e/test_known_bugs.py::test_m5_first_lesson_the_day_after_install_gives_streak_1; test_m5_stale_streak_is_not_displayed; tests/unit/streak.test.js",
+      "notes": "DST date handling itself is correct; unit tests on 2026-03-08 and 2026-11-01. Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CA-M6",
@@ -217,14 +217,14 @@
       "severity": "major",
       "title": "Detective live-fetch race overwrites the active tab; empty kline array crashes render",
       "location": "index.html L2123–2149 (Detective async)",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-15",
       "related": [
         "CA-B5"
       ],
       "audit_evidence": "VERIFIED (parts code-read)",
-      "regression_test": null,
-      "notes": "Empty-array crash is code-read only."
+      "regression_test": "tests/e2e/test_known_bugs.py::test_m6_late_feed_response_does_not_overwrite_other_tab; test_m6_empty_feed_response_does_not_crash",
+      "notes": "Empty-array crash is code-read only. Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CA-M7",
@@ -265,14 +265,14 @@
       "severity": "major",
       "title": "Hard-coded CME snapshot labelled 'Live'; hand-authored Detective bars labelled as a real ES session; BTCUSDT/ES mismatch",
       "location": "index.html L2501–2523, 1962, 2366 (Data honesty)",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-16",
       "related": [
         "CU-25"
       ],
       "audit_evidence": "VERIFIED",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/e2e/test_phase2_fixes.py::test_static_data_is_not_called_live_and_hand_made_charts_say_so; tests/e2e/test_content_wiring.py::test_lesson_chart_has_the_illustrative_provenance_label_above_it",
+      "notes": "Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CA-M10",
@@ -311,14 +311,14 @@
       "severity": "major",
       "title": "innerHTML used everywhere; untrusted CSV file names, cells, error messages and saved state interpolated",
       "location": "index.html L2191/2341, 2529/2657, 2114, 2205, 2223, 2461, 2540, 1669, 1821, 3033, 3025 (XSS hygiene (innerHTML everywhere))",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-11",
       "related": [
         "CA-B3"
       ],
       "audit_evidence": "VERIFIED (parts code-read)",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/content/test_lint.py; tests/e2e/test_phase2_fixes.py::test_csv_file_name_and_cells_render_as_text_in_detective_and_lab; test_csp_meta_is_present_and_nothing_violates_it; tests/unit/dom.test.js",
+      "notes": "Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CA-M13",
@@ -327,12 +327,12 @@
       "severity": "major",
       "title": "Invalid Tailwind class bg-[#131822]/98 leaves the lesson footer transparent",
       "location": "index.html L205 (Styling bug)",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-06",
       "related": [],
       "audit_evidence": "VERIFIED",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/e2e/test_known_bugs.py::test_m13_lesson_footer_background_is_opaque",
+      "notes": "Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CA-M14",
@@ -401,14 +401,14 @@
       "severity": "minor",
       "title": "Keypresses after a lesson finishes throw TypeErrors",
       "location": "index.html L3478–3481",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-13",
       "related": [
         "CA-B2"
       ],
       "audit_evidence": "VERIFIED",
-      "regression_test": null,
-      "notes": "Covered by the B2 fix (B2c)."
+      "regression_test": "tests/e2e/test_known_bugs.py::test_b2c_keypress_with_completion_modal_open_throws_nothing",
+      "notes": "Covered by the B2 fix (B2c). Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CA-m5",
@@ -503,15 +503,15 @@
       "severity": "minor",
       "title": "Forming Binance candle treated as complete; times shown browser-local while the Vault says 'EST'",
       "location": "index.html L2132–2139",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-15",
       "related": [
         "CA-B5",
         "CU-02"
       ],
       "audit_evidence": "code-read",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/e2e/test_phase2_fixes.py::test_feed_drops_the_forming_candle_and_labels_times_in_new_york; test_feed_keeps_all_candles_once_they_have_closed",
+      "notes": "Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CA-m12",
@@ -534,7 +534,7 @@
       "severity": "minor",
       "title": "Content/grading inconsistencies handed to the content audit (u2_b1 stop above origin, u4_l3_e2 target, u1_l2_e2 swing low)",
       "location": "index.html L805, 1068/1082",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-18",
       "related": [
         "CU-03",
@@ -542,8 +542,8 @@
         "CU-06"
       ],
       "audit_evidence": "code-read",
-      "regression_test": null,
-      "notes": "Same defects as CU-03/04/06; close together. Fixture test proposed in P5-01."
+      "regression_test": "tests/content/test_invariants.py::test_trade_stop_beyond_stated_level[u2_b1]; tests/content/test_content_fixes.py::test_u4_l3_e2_target_delivers_the_mss_close_and_is_the_middle_of_the_unique_sibi; test_u1_l2_e2_inducement_is_a_real_swing_low_just_above_the_ob_zone",
+      "notes": "Same defects as CU-03/04/06; close together. Fixture test proposed in P5-01. Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CA-m14",
@@ -566,14 +566,14 @@
       "severity": "minor",
       "title": "Google Fonts leaks visitor IPs and is render-blocking",
       "location": "index.html L11",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-06",
       "related": [
         "CA-B4"
       ],
       "audit_evidence": "code-read",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/e2e/test_known_bugs.py::test_b4_no_third_party_requests",
+      "notes": "Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CA-m16",
@@ -614,14 +614,14 @@
       "severity": "E",
       "title": "Macro windows taught as hourly XX:50-XX:10 (wrong answer in u3_l3_e2)",
       "location": "`u3_l3_e2` L929–936; guide `u3_l3` L1425; Vault L2693",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-18",
       "related": [
         "CU-02"
       ],
       "audit_evidence": "Sources: S1, S8",
-      "regression_test": null,
-      "notes": "Canonical list now in content/windows.json (P2-17, 'commonly taught list' from S1 with S8 variant). Note: S1's own prose also states an hourly rule that contradicts its table."
+      "regression_test": "tests/content/test_content_fixes.py::test_macro_question_has_exactly_one_listed_window_and_it_is_the_answer; tests/e2e/test_content_wiring.py::test_app_js_hard_codes_no_clock_window",
+      "notes": "Canonical list now in content/windows.json (P2-17, 'commonly taught list' from S1 with S8 variant). Note: S1's own prose also states an hourly rule that contradicts its table. Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CU-02",
@@ -631,7 +631,7 @@
       "severity_raw": "E (systemic)",
       "title": "All times labelled 'EST' with no EDT; ICT windows are New York local time",
       "location": "Every \"EST\" label: `u3_l1_e1` L847–852, `u3_l1_e2` L858–860, `u3_l2_e1` L880, `u3_l3_e1` L919–921, `u3_b1` L950–954, `u3_b2` L966, `u4_l3_e2`/`u4_b1` symbols L1067/L1130, guides L1411–1436, L1467, Vault L2671–2693",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-18",
       "related": [
         "CA-m11",
@@ -639,8 +639,8 @@
         "CU-21"
       ],
       "audit_evidence": "Sources: S7 (\"EST in winter = UTC-5, EDT in summer = UTC-4\"), S1 (DST note)",
-      "regression_test": null,
-      "notes": "Label 'ET (New York)', compute with America/New_York (content/windows.json time_basis). Code-side display in P2-15/P3-04."
+      "regression_test": "tests/content/test_content_fixes.py::test_no_est_or_edt_labels_anywhere_in_content; tests/e2e/test_content_wiring.py::test_vault_has_no_est_label_hourly_rule_or_overclaims",
+      "notes": "Label 'ET (New York)', compute with America/New_York (content/windows.json time_basis). Code-side display in P2-15/P3-04. Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CU-03",
@@ -649,14 +649,14 @@
       "severity": "I",
       "title": "u4_l3_e2 marks C4 as the MSS-close candle; C3 delivers the MSS close",
       "location": "`u4_l3_e2` L1065–1084 (prompt L1068, target L1082)",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-18",
       "related": [
         "CA-m13"
       ],
       "audit_evidence": "Sources: Recomputed from the candle data",
-      "regression_test": null,
-      "notes": "Wrong target. Regression fixture planned in P5-01."
+      "regression_test": "tests/content/test_content_fixes.py::test_u4_l3_e2_target_delivers_the_mss_close_and_is_the_middle_of_the_unique_sibi",
+      "notes": "Wrong target. Regression fixture planned in P5-01. Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CU-04",
@@ -665,14 +665,14 @@
       "severity": "I",
       "title": "u1_l2_e2 'inducement swing low' is not a 3-bar swing low; sweep never reaches the drawn line",
       "location": "`u1_l2_e2` L437–455 (target L452)",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-18",
       "related": [
         "CA-m13"
       ],
       "audit_evidence": "Sources: Recomputed; app rule L2386",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/content/test_content_fixes.py::test_u1_l2_e2_inducement_is_a_real_swing_low_just_above_the_ob_zone",
+      "notes": "Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CU-05",
@@ -681,12 +681,12 @@
       "severity": "I",
       "title": "u3_l2_e2 'sweep' candle closes beyond the level (a BOS by the app's own rule); bars not consecutive 15M",
       "location": "`u3_l2_e2` L887–905",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-18",
       "related": [],
       "audit_evidence": "Sources: App's own definition L1355–1356",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/content/test_content_fixes.py::test_sweep_target_wicks_beyond_and_closes_back_inside_uniquely[u3_l2_e2]",
+      "notes": "Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CU-06",
@@ -695,7 +695,7 @@
       "severity": "I",
       "title": "u2_b1 trade setup accepts stops above the OB origin, entries outside the stated zone, minRR 1.8 vs prompt 1:2, unreachable R:R promise",
       "location": "`u2_b1` L785–811 (prompt L789, validRanges L803–808, explanation L810)",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-18",
       "related": [
         "CA-m13",
@@ -703,8 +703,8 @@
         "CU-26"
       ],
       "audit_evidence": "Sources: Recomputed; S12 (NQ tick 0.25)",
-      "regression_test": null,
-      "notes": "One min-R:R policy value (curriculum config); tick vs uiStep."
+      "regression_test": "tests/content/test_invariants.py::test_trade_min_rr_reachable_across_entry_range[u2_b1]; tests/content/test_content_fixes.py::test_trade_setup_explanation_admits_when_the_worst_entry_misses_the_minimum",
+      "notes": "One min-R:R policy value (curriculum config); tick vs uiStep. Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CU-07",
@@ -713,14 +713,14 @@
       "severity": "I",
       "title": "u4_b1 trade setup accepts stops below the sweep high and TP above target; 1.31R accepted vs 1:2+ checklist and 1.5R badge",
       "location": "`u4_b1` L1127–1152 (validRanges L1145–1149, explanation L1152)",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-18",
       "related": [
         "CU-06"
       ],
       "audit_evidence": "Sources: Recomputed; S12",
-      "regression_test": null,
-      "notes": "Badge precision_rr rename/alignment ('Setup Builder' proposed)."
+      "regression_test": "tests/content/test_invariants.py::test_trade_stop_beyond_stated_level[u4_b1]; tests/content/test_content_fixes.py::test_badge_copy_follows_the_policy; tests/e2e/test_content_wiring.py::test_precision_rr_badge_threshold_follows_policy",
+      "notes": "Badge precision_rr rename/alignment ('Setup Builder' proposed). Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CU-08",
@@ -729,12 +729,12 @@
       "severity": "E",
       "title": "u5_l2_e1 says expectancy turns negative at 1.3R avg loss; it is still positive",
       "location": "`u5_l2_e1` option a why, L1222",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-18",
       "related": [],
       "audit_evidence": "Sources: Recomputed",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/content/test_content_fixes.py::test_u5_l2_e1_break_even_loss_is_derived_from_trader_a",
+      "notes": "Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CU-09",
@@ -743,12 +743,12 @@
       "severity": "O",
       "title": "'Van Tharp pro range 0.2R-0.8R' misattributed; source calls it a rule of thumb",
       "location": "`u5_b2` L1327; guide `u5_l2` L1481",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-18",
       "related": [],
       "audit_evidence": "Sources: S14",
-      "regression_test": null,
-      "notes": "Source S14 re-checked 2026-12-08."
+      "regression_test": "tests/content/test_content_fixes.py::test_no_van_tharp_attribution_and_benchmark_is_a_sourced_rule_of_thumb",
+      "notes": "Source S14 re-checked 2026-12-08. Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CU-10",
@@ -758,12 +758,12 @@
       "severity_raw": "O/E",
       "title": "'30-50 trades is the minimum sample to evaluate expectancy reliably' overstated",
       "location": "`u5_l2_e2` L1233, L1236; guide `u5_l2` L1483; `u5_b2` L1327 (\"strong positive edge\")",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-18",
       "related": [],
       "audit_evidence": "Sources: Recomputed; S14",
-      "regression_test": null,
-      "notes": "Teach confidence intervals; numbers must come from a generator, not hand-typed."
+      "regression_test": "tests/content/test_content_fixes.py::test_u5_b2_states_the_recomputed_confidence_interval; test_u5_l2_e2_sample_size_claim_is_recomputed",
+      "notes": "Teach confidence intervals; numbers must come from a generator, not hand-typed. Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CU-11",
@@ -772,12 +772,12 @@
       "severity": "O",
       "title": "'Will hit a 10-loss streak over a few hundred trades' overstated",
       "location": "`u5_l3_e2` prompt L1262; guide `u5_l3` L1488",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-18",
       "related": [],
       "audit_evidence": "Sources: Recomputed",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/content/test_content_fixes.py::test_streak_probabilities_are_exact",
+      "notes": "Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CU-12",
@@ -786,12 +786,12 @@
       "severity": "O",
       "title": "Invented 'Time filters out 80% of false intraday FVGs' (no source)",
       "location": "Guide `u3_boss` L1433",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-18",
       "related": [],
       "audit_evidence": "Sources: None found",
-      "regression_test": null,
-      "notes": "Delete or replace with backtest evidence (claim T16)."
+      "regression_test": "tests/content/test_content_fixes.py::test_no_invented_time_filter_statistic",
+      "notes": "Delete or replace with backtest evidence (claim T16). Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CU-13",
@@ -800,12 +800,12 @@
       "severity": "I",
       "title": "u4_b2 asks for 4 journal elements; the answer lists 5",
       "location": "`u4_b2` L1157–1159",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-18",
       "related": [],
       "audit_evidence": "Sources: Count",
-      "regression_test": null,
-      "notes": "Wrong answer count."
+      "regression_test": "tests/content/test_content_fixes.py::test_stated_counts_match_the_answer",
+      "notes": "Wrong answer count. Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CU-14",
@@ -870,12 +870,12 @@
       "severity": "O",
       "title": "Turtle rule misquoted as 'cut 1% to 0.5%-0.8%' and labelled 'Institutional'",
       "location": "`u5_b1` L1314–1316; guide `u5_boss` L1502–1503",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-18",
       "related": [],
       "audit_evidence": "Sources: S13",
-      "regression_test": null,
-      "notes": "S13 re-checked 2026-12-08."
+      "regression_test": "tests/content/test_content_fixes.py::test_turtle_rule_is_applied_as_documented",
+      "notes": "S13 re-checked 2026-12-08. Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CU-19",
@@ -899,12 +899,12 @@
       "severity": "O",
       "title": "'Price without Time has dramatically lower follow-through' is an untested claim",
       "location": "`u3_l1_e2` why, L860",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-18",
       "related": [],
       "audit_evidence": "Sources: S18; S15",
-      "regression_test": null,
-      "notes": "Claim T8; reword as 'ICT teaches that...'."
+      "regression_test": "tests/content/test_content_fixes.py::test_no_overclaim_phrases_in_content",
+      "notes": "Claim T8; reword as 'ICT teaches that...'. Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CU-21",
@@ -944,14 +944,14 @@
       "severity": "O",
       "title": "'AUTHENTIC', 'Verified institutional definitions', 'Trusted Risk Tool', 'Institutional Risk Desk' overclaims",
       "location": "L354 comment; Vault subtitle L2671; Vault L2724; unit 5 title",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-18",
       "related": [
         "CA-m3"
       ],
       "audit_evidence": "Sources: §0",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/content/test_content_fixes.py::test_no_overclaim_phrases_in_content; tests/e2e/test_content_wiring.py::test_vault_has_no_est_label_hourly_rule_or_overclaims",
+      "notes": "Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CU-24",
@@ -960,14 +960,14 @@
       "severity": "O",
       "title": "Low-quality listicle used as a source; third-party ICT sites not labelled 'not affiliated'",
       "location": "Guide sources `u1_l2` L1352, `u1_l3` L1359",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-18",
       "related": [
         "CU-23"
       ],
       "audit_evidence": "Sources: S8 disclaimer",
-      "regression_test": null,
-      "notes": "Registry content/sources.json (P2-17) labels every third-party site."
+      "regression_test": "tests/content/test_content_fixes.py::test_guide_links_registered_sources_and_labels_third_party_sites",
+      "notes": "Registry content/sources.json (P2-17) labels every third-party site. Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CU-25",
@@ -976,14 +976,14 @@
       "severity": "I",
       "title": "Hand-made Detective candles labelled as a real ES session on a Sunday with a BTCUSDT symbol",
       "location": "Chart Detective default data, L1962–1963",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-16",
       "related": [
         "CA-M9"
       ],
       "audit_evidence": "Sources: S20; calendar",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/e2e/test_phase2_fixes.py::test_static_data_is_not_called_live_and_hand_made_charts_say_so",
+      "notes": "Validator (Fixes Gate round 1, 2026-12-08): fix confirmed in the working tree; regression tests run green (run_all_tests.sh exit 0); content numbers re-derived independently."
     },
     {
       "id": "CU-26",

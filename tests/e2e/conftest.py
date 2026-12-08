@@ -17,7 +17,8 @@
       200 with ``fixtures/klines_btcusdt_15m.json``;
     - any other host is aborted and recorded in ``app.unexpected_requests``.
 * ``app`` fixture: one fresh browser context per test (isolated localStorage)
-  plus helpers. Console errors and page errors are collected.
+  plus helpers. Console errors and page errors are collected. The first-run honesty
+  notice is pre-acknowledged (``make_app(first_run=True)`` keeps it).
 """
 from __future__ import annotations
 
@@ -46,6 +47,15 @@ from playwright.sync_api import Page, Route, sync_playwright  # noqa: E402
 
 LEGACY_KEY = "ict_lingo_v1"
 V2_KEY = "ictlingo:v2:state"  # planned key (PLAN §3.5); helpers read it first if present
+# P2-19 first-run honesty notice: acknowledged under its own key (src/config.js
+# HONESTY_NOTICE). Contexts made by ``make_app`` pre-acknowledge it on every navigation
+# so the notice does not cover the app in tests about other things; pass
+# ``make_app(first_run=True)`` to see the real first-run behaviour.
+HONESTY_ACK_KEY = "ictlingo:v2:honesty-ack"
+HONESTY_ACK_SCRIPT = (
+    "try { if (!localStorage.getItem('%s')) localStorage.setItem('%s', '999'); } catch (e) {}"
+    % (HONESTY_ACK_KEY, HONESTY_ACK_KEY)
+)
 
 TAILWIND_CDN = "https://cdn.tailwindcss.com/3.4.17"
 # sha256 of the file served on 2026-12-08 (last-modified 2026-11-24). The CDN may
@@ -293,10 +303,12 @@ def make_app(browser, app_url):
     """Factory: ``make_app(**context_kwargs)`` -> App with its own context."""
     contexts = []
 
-    def _make(**ctx_kwargs) -> App:
+    def _make(first_run: bool = False, **ctx_kwargs) -> App:
         net = NetworkMock(app_url)
         ctx = browser.new_context(**ctx_kwargs)
         ctx.set_default_timeout(DEFAULT_TIMEOUT_MS)
+        if not first_run:
+            ctx.add_init_script(HONESTY_ACK_SCRIPT)
         ctx.route(lambda url: not net.is_local(url), net.handle)
         contexts.append(ctx)
         return App(ctx.new_page(), app_url, net)

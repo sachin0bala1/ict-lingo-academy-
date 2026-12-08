@@ -131,6 +131,7 @@
             "index": {"type": "integer", "minimum": 0}
           }
         },
+        "dataProvenance": {"enum": ["illustrative", "real"], "description": "P2-16: 'illustrative' = hand-authored candles (UI shows notices.json illustrative_chart_label); 'real' reserved for Phase 5 episodes with a provenance block."},
         "statKey": {"$ref": "#/$defs/statKey"},
         "explanation": {"$ref": "#/$defs/nonEmpty"}
       }
@@ -169,6 +170,7 @@
             "minRR": {"type": "number", "exclusiveMinimum": 0}
           }
         },
+        "dataProvenance": {"enum": ["illustrative", "real"], "description": "P2-16: 'illustrative' = hand-authored candles (UI shows notices.json illustrative_chart_label); 'real' reserved for Phase 5 episodes with a provenance block."},
         "statKey": {"$ref": "#/$defs/statKey"},
         "explanation": {"$ref": "#/$defs/nonEmpty"}
       }

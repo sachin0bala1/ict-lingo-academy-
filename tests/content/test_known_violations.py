@@ -18,6 +18,8 @@ ITEMS = {
     "trade_min_rr_reachable_across_entry_range": {ex["id"] for ex in C.exercises("trade_setup")},
     "guide_source_url_registered": set(C.guides()),
     "source_cited_by_app_flag": C.source_ids(),
+    "content_file_matches_schema": {"legacy/units.json", "legacy/guides.json", "legacy/badges.json",
+                                    "windows.json", "sources.json"},
 }
 
 

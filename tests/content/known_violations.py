@@ -29,52 +29,23 @@ class Known:
     reason: str
 
 
-_INN = "theinnercircletraders.com guide link not in the registry, so it carries no 'not affiliated' label (CU #24)"
-_UNREG = "guide cites a URL that is not registered in content/sources.json"
-
 KNOWN: dict[tuple[str, str], Known] = {
     # ---- multiple choice -------------------------------------------------------------
     ("mc_answer_position_balance", "*"): Known(
         ("CA-M3",), "almost every correct MC option is option 'a'; one position is correct far above 40% of the time"),
 
-    # ---- trade setups (u2_b1 = CU #6, u4_b1 = CU #7) ---------------------------------
-    ("trade_stop_beyond_stated_level", "u2_b1"): Known(
-        ("CU-06", "CA-m13"), "accepted SL range reaches above the OB origin the prompt says to stop below (CU #6a)"),
-    ("trade_stop_beyond_stated_level", "u4_b1"): Known(
-        ("CU-07",), "accepted SL range starts below the C2 sweep high the prompt says to stop above (CU #7a)"),
-    ("trade_entry_inside_stated_zone", "u2_b1"): Known(
-        ("CU-06",), "accepted entry range extends below and above the stated BISI/OTE zone (CU #6b)"),
-    ("trade_entry_inside_stated_zone", "u4_b1"): Known(
-        ("CU-07",), "accepted entry range extends above the stated SIBI top (same item as CU #7; not itemised in the audit row)"),
-    ("trade_target_at_or_beyond_stated_level", "u2_b1"): Known(
-        ("CU-06",), "accepted TP range starts below the swing high the prompt says to target at/above (same item as CU #6; not itemised in the audit row)"),
-    ("trade_target_at_or_beyond_stated_level", "u4_b1"): Known(
-        ("CU-07",), "accepted TP range reaches above the SSL the prompt says to target at/below (CU #7b)"),
-    ("trade_minrr_matches_prompt", "u2_b1"): Known(
-        ("CU-06",), "graded minRR differs from the minimum R:R written in the prompt (CU #6c)"),
-    ("trade_min_rr_reachable_across_entry_range", "u2_b1"): Known(
-        ("CU-06",), "part of the accepted entry range cannot reach the required R:R with a rule-abiding stop and target (CU #6d)"),
-    ("trade_single_min_rr_policy", "*"): Known(
-        ("CU-06", "CU-07"), "trade setups grade different minRR values and neither equals the precision_rr badge threshold (CU #6c, #7e)"),
+    # ---- trade setups -----------------------------------------------------------------
+    # u2_b1 (CU #6) and u4_b1 (CU #7) ranges were fixed in P2-18; the precision_rr badge
+    # check in src/legacy/app.js now uses policy.json risk.min_rr (2) as well (P2-18 patch
+    # applied in the integration step). Entries removed; cases pass as regressions.
 
-    # ---- guide sources -----------------------------------------------------------------
-    ("guide_source_url_registered", "u1_l2"): Known(("CU-24",), "Medium listicle cited as the guide source; not registered or labelled (CU #24)"),
-    ("guide_source_url_registered", "u1_l3"): Known(("CU-24",), "Medium listicle cited as the guide source; not registered or labelled (CU #24)"),
-    ("guide_source_url_registered", "u1_l1"): Known(("CU-24",), _INN),
-    ("guide_source_url_registered", "u1_boss"): Known(("CU-24",), _INN),
-    ("guide_source_url_registered", "u2_l3"): Known(("CU-24",), _INN),
-    ("guide_source_url_registered", "u4_l1"): Known(("CU-24",), _INN),
-    ("guide_source_url_registered", "u4_l2"): Known(("CU-24",), _INN),
-    ("guide_source_url_registered", "u1_l4"): Known((), _UNREG + " (fundingpips.com)"),
-    ("guide_source_url_registered", "u4_l3"): Known((), _UNREG + " (fundingpips.com)"),
-    ("guide_source_url_registered", "u4_boss"): Known((), _UNREG + " (fundingpips.com)"),
-    ("guide_source_url_registered", "u5_l1"): Known((), _UNREG + " (takeprofittrader.com)"),
-    ("guide_source_url_registered", "u5_l3"): Known((), _UNREG + " (tmgm.com)"),
-    ("guide_source_url_registered", "u5_l4"): Known((), _UNREG + " (cmegroup.com)"),
+    # ---- guide sources / source registry ------------------------------------------------
+    # CU #24: every guide link is registered in content/sources.json since P2-18 (S25-S34
+    # added; S11's cited_by_app flag corrected). Entries removed; cases pass as regressions.
 
-    # ---- source registry ---------------------------------------------------------------
-    ("source_cited_by_app_flag", "S11"): Known(
-        (), "cited_by_app is false, but the u3_l2 guide in the legacy app links this exact URL"),
+    # ---- schema lag (P2-16) ------------------------------------------------------------
+    # dataProvenance is in content/schemas/legacy-units.schema.json since the integration
+    # step. Entry removed; legacy/units.json validates again.
 }
 
 

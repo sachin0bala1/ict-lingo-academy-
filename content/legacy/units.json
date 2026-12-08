@@ -108,7 +108,8 @@
               "index": 3
             },
             "statKey": "liquiditySpotted",
-            "explanation": "The 08:45 candle wicks down to 1.0811, sweeping the Equal Lows at 1.0820 (triggering sell-stops) before closing back inside at 1.0828."
+            "explanation": "The 08:45 candle wicks down to 1.0811, sweeping the Equal Lows at 1.0820 (triggering sell-stops) before closing back inside at 1.0828.",
+            "dataProvenance": "illustrative"
           },
           {
             "id": "u1_l1_e3",
@@ -185,20 +186,20 @@
             "id": "u1_l2_e2",
             "type": "chart_spotter",
             "symbol": "GBP/USD · 15M",
-            "prompt": "Price is bullish. Tap the internal Swing Low acting as Inducement (IDM) sitting just above the true Bullish Order Block at 1.2640.",
+            "prompt": "Price is bullish. The true Bullish Order Block zone (1.2640–1.2652) formed before this window. Tap the internal Swing Low acting as Inducement (IDM) just above that zone.",
             "candles": [
               {
                 "t": "07:00",
-                "o": 1.2652,
-                "h": 1.2655,
-                "l": 1.2638,
-                "c": 1.264
+                "o": 1.2654,
+                "h": 1.266,
+                "l": 1.2653,
+                "c": 1.2658
               },
               {
                 "t": "07:15",
-                "o": 1.264,
+                "o": 1.2658,
                 "h": 1.2665,
-                "l": 1.2639,
+                "l": 1.2656,
                 "c": 1.2662
               },
               {
@@ -232,7 +233,12 @@
             ],
             "overlays": [
               {
-                "label": "True Bullish OB (1.2640)",
+                "label": "Bullish OB zone top (1.2652)",
+                "price": 1.2652,
+                "style": "ob"
+              },
+              {
+                "label": "Bullish OB zone bottom (1.2640)",
                 "price": 1.264,
                 "style": "ob"
               }
@@ -242,7 +248,8 @@
               "index": 2
             },
             "statKey": "liquiditySpotted",
-            "explanation": "The 07:30 candle forms an internal pullback low at 1.2654 (Inducement). The 08:00 candle sweeps those stops before tapping the 1.2640 Order Block and rallying."
+            "explanation": "The 07:30 candle's low (1.2654) is below both neighbouring lows (07:15: 1.2656; 07:45: 1.2666), so it is a 3-bar swing low sitting just above the Order Block zone: the Inducement. The 08:00 candle runs those stops (low 1.2642) into the OB zone (1.2640–1.2652) and closes back above the IDM low at 1.2658 before the 08:15 rally.",
+            "dataProvenance": "illustrative"
           },
           {
             "id": "u1_l2_e3",
@@ -356,7 +363,8 @@
               "kind": "candle",
               "index": 4
             },
-            "explanation": "Notice 09:35 only wicked above 20,050 (20,053) and closed back at 20,038. The 09:50 candle closed its body at 20,064 > 20,050, confirming the BOS."
+            "explanation": "Notice 09:35 only wicked above 20,050 (20,053) and closed back at 20,038. The 09:50 candle closed its body at 20,064 > 20,050, confirming the BOS.",
+            "dataProvenance": "illustrative"
           }
         ]
       },
@@ -463,7 +471,8 @@
               "kind": "candle",
               "index": 4
             },
-            "explanation": "C5 is a large-bodied bullish displacement candle closing at 1.0868 above C2's high (1.0850), confirming the Bullish MSS."
+            "explanation": "C5 is a large-bodied bullish displacement candle closing at 1.0868 above C2's high (1.0850), confirming the Bullish MSS.",
+            "dataProvenance": "illustrative"
           },
           {
             "id": "u1_l4_e3",
@@ -540,7 +549,8 @@
               "index": 2
             },
             "statKey": "liquiditySpotted",
-            "explanation": "The 02:30 candle dips to 5874 below 5880 SSL and closes back at 5883, trapping breakout sellers."
+            "explanation": "The 02:30 candle dips to 5874 below 5880 SSL and closes back at 5883, trapping breakout sellers.",
+            "dataProvenance": "illustrative"
           },
           {
             "id": "u1_b2",
@@ -727,7 +737,8 @@
               "index": 2
             },
             "statKey": "fvgsSpotted",
-            "explanation": "C3 creates the 40-point BISI between C2 High (20,020) and C4 Low (20,060). Its 50% Consequent Encroachment (CE) is 20,040, which C5 respects by closing at 20,042."
+            "explanation": "C3 creates the 40-point BISI between C2 High (20,020) and C4 Low (20,060). Its 50% Consequent Encroachment (CE) is 20,040, which C5 respects by closing at 20,042.",
+            "dataProvenance": "illustrative"
           },
           {
             "id": "u2_l1_e3",
@@ -866,7 +877,8 @@
               "index": 3
             },
             "statKey": "fvgsSpotted",
-            "explanation": "The 09:15 candle displaces and closes at 1.0856 (above 1.0850), converting the SIBI into a Bullish IFVG that 09:20 retests before rallying."
+            "explanation": "The 09:15 candle displaces and closes at 1.0856 (above 1.0850), converting the SIBI into a Bullish IFVG that 09:20 retests before rallying.",
+            "dataProvenance": "illustrative"
           }
         ]
       },
@@ -1024,7 +1036,7 @@
             "type": "trade_setup",
             "direction": "long",
             "symbol": "NQ · 5M (BISI + OTE Confluence)",
-            "prompt": "Place a LONG Trade Setup: 1) Entry inside the BISI / OTE zone (20,020–20,040), 2) Stop-Loss below the 20,000 Bullish OB origin, 3) Take Profit at/above the 20,100 Swing High (min 1:2 R:R).",
+            "prompt": "Place a LONG Trade Setup: 1) Entry inside the BISI, from its edge up to its 50% CE (20,020–20,040); the OTE band (0.618–0.786 of the 20,000→20,100 leg) is 20,038.2 down to 20,021.4, so entries at 20,038.2 or lower sit in both, 2) Stop-Loss below the 20,000 Bullish OB origin, 3) Take Profit at/above the 20,100 Swing High (min 1:2 R:R).",
             "candles": [
               {
                 "t": "C1",
@@ -1069,7 +1081,7 @@
                 "style": "bsl"
               },
               {
-                "label": "50% CE / OTE (20,040)",
+                "label": "50% CE (20,040)",
                 "price": 20040,
                 "style": "fvg"
               },
@@ -1079,24 +1091,25 @@
                 "style": "ob"
               }
             ],
-            "tickSize": 5,
+            "tickSize": 0.25,
             "validRanges": {
               "entry": [
-                20018,
-                20045
+                20020,
+                20040
               ],
               "sl": [
-                19985,
-                20005
+                19980,
+                19999.75
               ],
               "tp": [
-                20095,
+                20100,
                 20130
               ],
-              "minRR": 1.8
+              "minRR": 2
             },
             "statKey": "setupsCompleted",
-            "explanation": "Textbook confluence! Entering around 20,030–20,040 (50% CE & 0.705 OTE) with SL below the 20,000 OB origin and TP at 20,100+ BSL yields ~2.0R–2.5R."
+            "explanation": "Example: entry 20,030 (a 0.70 retracement of the 20,000→20,100 leg), stop 19,999.75 (one 0.25 tick below the OB origin), target 20,100: reward / risk = 70 / 30.25 = 2.31R. Entering at the CE (20,040) with the same stop risks 40.25 points, so a 20,100 target gives only 60 / 40.25 = 1.49R: you need a target of at least 20,120.50 for 1:2, or an entry at 20,033 or lower. A deeper entry improves R:R but is filled less often.",
+            "dataProvenance": "illustrative"
           },
           {
             "id": "u2_b2",
@@ -1141,7 +1154,7 @@
     "color": "amber",
     "bannerBg": "from-amber-600/25 to-amber-900/10 border-amber-500/40",
     "badgeColor": "text-amber-400",
-    "description": "Time comes before price. Anchor every chart to New York EST Killzones, trade the Power of 3 (AMD) Judas Swing, and execute inside Macro & Silver Bullet windows.",
+    "description": "Learn ICT's time vocabulary: killzones, macro and Silver Bullet windows in ET (New York), and the Power of 3 (AMD) / Judas swing. These are teaching conventions, not proven edges.",
     "lessons": [
       {
         "id": "u3_l1",
@@ -1153,50 +1166,50 @@
           {
             "id": "u3_l1_e1",
             "type": "multiple_choice",
-            "prompt": "All ICT Killzones are anchored to New York Local Time (EST/EDT). Which window is the NY AM Killzone?",
+            "prompt": "In this app's killzone convention (all times ET (New York); other sources list variants), which window is the NY AM Killzone?",
             "options": [
               {
                 "id": "a",
-                "text": "07:00 – 11:00 EST (covering 08:30 news & 09:30 equities open)",
+                "text": "07:00–11:00 ET (New York) (includes the 09:30 NYSE open)",
                 "isCorrect": true,
-                "why": "Correct! 07:00–11:00 EST is the peak institutional volume window for NY AM setups."
+                "why": "Correct for this app's convention (S7). Some sources use 07:00–10:00 instead (S2, S11), so treat the exact edges as convention."
               },
               {
                 "id": "b",
-                "text": "12:00 – 13:30 EST",
+                "text": "12:00–13:30 ET (New York)",
                 "isCorrect": false,
-                "why": "12:00–13:30 EST is the New York Lunch lull—a classic low-probability dead zone."
+                "why": "That is the New York lunch period, which many ICT educators avoid. No source was located for these exact times; it is not a killzone."
               },
               {
                 "id": "c",
-                "text": "20:00 – 00:00 EST",
+                "text": "20:00–00:00 ET (New York)",
                 "isCorrect": false,
-                "why": "20:00–00:00 EST is the Asian Range / Killzone."
+                "why": "That is the Asian Range / Asian Killzone in this app's convention."
               },
               {
                 "id": "d",
-                "text": "02:00 – 05:00 EST",
+                "text": "02:00–05:00 ET (New York)",
                 "isCorrect": false,
-                "why": "02:00–05:00 EST is the London Open Killzone."
+                "why": "That is the London Open Killzone."
               }
             ]
           },
           {
             "id": "u3_l1_e2",
             "type": "multiple_choice",
-            "prompt": "You spot a textbook FVG + MSS on ES at 12:35 EST (New York Lunch). What does the Time-First Rule dictate?",
+            "prompt": "You spot a textbook FVG + MSS on ES at 12:35 ET (New York), during the New York lunch period. What does ICT's time-first convention say?",
             "options": [
               {
                 "id": "a",
-                "text": "Skip the trade—setups forming during the NY Lunch lull (12:00–13:30 EST) are low-probability consolidation traps",
+                "text": "Skip it: the convention treats the NY lunch period (12:00–13:30 ET (New York) in this app) as a no-trade window",
                 "isCorrect": true,
-                "why": "Disciplined! Price without Time (an active Killzone or Macro) has dramatically lower follow-through."
+                "why": "That is what the convention says, but it is a teaching rule, not a tested fact. Intraday volume and volatility do follow time-of-day patterns (S18), yet this app's own ES/NQ backtests of killzone timing found no measurable edge."
               },
               {
                 "id": "b",
                 "text": "Double your risk because nobody else is watching",
                 "isCorrect": false,
-                "why": "Low institutional participation during lunch increases whipsaw risk."
+                "why": "Doubling risk on a setup your own rules reject is the opposite of discipline."
               },
               {
                 "id": "c",
@@ -1226,7 +1239,7 @@
             "type": "sequence",
             "prompt": "Order the 3 phases of a Bullish Power of 3 (OLHC) daily candle:",
             "correctOrder": [
-              "Accumulation: Tight Asian Range consolidation (20:00–00:00 EST)",
+              "Accumulation: Tight Asian Range consolidation (20:00–00:00 ET (New York))",
               "Manipulation (Judas Swing): London Open sweeps Asian Low (SSL)",
               "Distribution: NY expansion rallies above Asian High (BSL)"
             ],
@@ -1235,8 +1248,8 @@
           {
             "id": "u3_l2_e2",
             "type": "chart_spotter",
-            "symbol": "GBP/USD · 15M (PO3 Session)",
-            "prompt": "Asian Range is 1.2700–1.2720. Tap the London Open Judas Swing candle that sweeps Asian SSL before the NY Distribution.",
+            "symbol": "GBP/USD · 15M session summary (selected bars, not consecutive)",
+            "prompt": "Asian Range is 1.2700–1.2720. Tap the London Open Judas Swing candle that sweeps Asian SSL (wick below 1.2700, body closes back inside the range) before the NY Distribution.",
             "candles": [
               {
                 "t": "Asia 1",
@@ -1257,13 +1270,13 @@
                 "o": 1.271,
                 "h": 1.2712,
                 "l": 1.2682,
-                "c": 1.2696
+                "c": 1.2704
               },
               {
                 "t": "Lon 03:30",
-                "o": 1.2696,
+                "o": 1.2704,
                 "h": 1.2726,
-                "l": 1.2694,
+                "l": 1.2702,
                 "c": 1.2724
               },
               {
@@ -1298,7 +1311,8 @@
               "index": 2
             },
             "statKey": "liquiditySpotted",
-            "explanation": "The 03:00 London candle is the Judas Swing—sweeping Asian Low (1.2700) down to 1.2682 to trap breakout shorts before reversing through 1.2720."
+            "explanation": "The 03:00 London candle is the Judas Swing: its wick runs the Asian Low (1.2700) down to 1.2682 and its body closes back inside the range at 1.2704, so by the Unit 1 rule it is a sweep, not a bearish BOS. The 03:30 candle then closes at 1.2724, above the Asian High (1.2720). These six candles are a session summary (selected 15M bars), not consecutive bars.",
+            "dataProvenance": "illustrative"
           }
         ]
       },
@@ -1312,13 +1326,13 @@
           {
             "id": "u3_l3_e1",
             "type": "multiple_choice",
-            "prompt": "Which three 60-minute windows (EST) are the official ICT Silver Bullet sessions?",
+            "prompt": "Which three one-hour windows (ET (New York)) are commonly taught as the ICT Silver Bullet windows?",
             "options": [
               {
                 "id": "a",
                 "text": "03:00–04:00 (London), 10:00–11:00 (NY AM), and 14:00–15:00 (NY PM)",
                 "isCorrect": true,
-                "why": "Correct! Those three exact 60-minute EST windows define the Silver Bullet model."
+                "why": "Correct. Third-party ICT sources agree on these three windows in New York time (S3, S7). They are a convention: this app's own backtest of the NY AM window on ES/NQ found no measurable edge."
               },
               {
                 "id": "b",
@@ -1330,7 +1344,7 @@
                 "id": "c",
                 "text": "12:00–13:00 (NY Lunch) only",
                 "isCorrect": false,
-                "why": "NY Lunch is avoided, not a Silver Bullet window."
+                "why": "12:00–13:00 is not one of the three commonly taught Silver Bullet windows."
               },
               {
                 "id": "d",
@@ -1343,31 +1357,31 @@
           {
             "id": "u3_l3_e2",
             "type": "multiple_choice",
-            "prompt": "How do standard ICT hourly Macro windows operate around the top of the hour?",
+            "prompt": "Which of these windows appears in the commonly taught ICT macro list (times in ET (New York))? Lists differ between sources.",
             "options": [
               {
                 "id": "a",
-                "text": "20-minute algorithmic repricing windows spanning XX:50 to XX:10 (e.g., 09:50–10:10 EST)",
+                "text": "09:50–10:10",
                 "isCorrect": true,
-                "why": "Spot on! Algorithms routinely initiate liquidity sweeps or FVG deliveries inside XX:50–XX:10 Macro windows."
+                "why": "Correct. The commonly taught list (S1) has eight windows: 02:33–03:00, 04:03–04:30, 08:50–09:10, 09:50–10:10, 10:50–11:10, 11:50–12:10, 13:10–13:40, 15:15–15:45. They are not hourly: the London windows start at :33 and :03 and the two afternoon windows last 30 minutes. Another site lists different times (S8), so treat this as convention, not fact."
               },
               {
                 "id": "b",
-                "text": "5-second scalps at XX:25 only",
+                "text": "12:30–12:50",
                 "isCorrect": false,
-                "why": "Macros are 20-minute windows from XX:50 to XX:10."
+                "why": "Not in the commonly taught list; the nearest listed window is 11:50–12:10."
               },
               {
                 "id": "c",
-                "text": "Only during Federal Reserve rate-decision days",
+                "text": "06:50–07:10",
                 "isCorrect": false,
-                "why": "Macros repeat every trading day."
+                "why": "Not in the list. Macros are not an every-hour rule at ten to and ten past; there is no listed window between 04:30 and 08:50."
               },
               {
                 "id": "d",
-                "text": "They only apply to Japanese Yen pairs",
+                "text": "21:50–22:10",
                 "isCorrect": false,
-                "why": "Macros govern index futures, FX, and commodities."
+                "why": "Not in the list. The commonly taught macros run from 02:33 to 15:45; none is listed in the evening."
               }
             ]
           }
@@ -1383,25 +1397,25 @@
           {
             "id": "u3_b1",
             "type": "multiple_choice",
-            "prompt": "Boss Challenge 1/2: You are waiting for a NY AM Silver Bullet (10:00–11:00 EST). An FVG forms at 11:18 EST. What do you do?",
+            "prompt": "Boss Challenge 1/2: You are waiting for a NY AM Silver Bullet (10:00–11:00 ET (New York)). An FVG forms at 11:18 ET (New York). What do you do?",
             "options": [
               {
                 "id": "a",
-                "text": "Pass on the setup—it formed outside the 10:00–11:00 EST Silver Bullet window",
+                "text": "Pass on the setup: it formed outside the 10:00–11:00 ET (New York) Silver Bullet window",
                 "isCorrect": true,
-                "why": "Correct! Strict time discipline prevents forcing trades after the algorithmic window closes."
+                "why": "Correct by the model's own rule: 11:18 is outside the window, so it is not a Silver Bullet setup."
               },
               {
                 "id": "b",
                 "text": "Enter anyway and call it a Silver Bullet",
                 "isCorrect": false,
-                "why": "If it is outside 10:00–11:00 EST, it is not a NY AM Silver Bullet."
+                "why": "If it is outside 10:00–11:00 ET (New York), it is not a NY AM Silver Bullet."
               },
               {
                 "id": "c",
                 "text": "Move your chart to UTC to make it fit",
                 "isCorrect": false,
-                "why": "Changing display timezone does not change New York EST time."
+                "why": "Changing the chart's display time zone does not change the New York time of the bar: 11:18 ET stays 11:18 ET."
               },
               {
                 "id": "d",
@@ -1430,7 +1444,7 @@
               },
               {
                 "id": "c",
-                "text": "Stay completely flat until 16:00 EST",
+                "text": "Stay completely flat until 16:00 ET (New York)",
                 "isCorrect": false,
                 "why": "London Open is the primary Manipulation window."
               },
@@ -1438,7 +1452,7 @@
                 "id": "d",
                 "text": "Close the market for European lunch",
                 "isCorrect": false,
-                "why": "London Open is 02:00–05:00 EST."
+                "why": "The London Open killzone is 02:00–05:00 ET (New York) in this app's convention; there is no 'European lunch' close."
               }
             ]
           }
@@ -1620,8 +1634,8 @@
           {
             "id": "u4_l3_e2",
             "type": "chart_spotter",
-            "symbol": "ES · 5M (10:05 EST Silver Bullet)",
-            "prompt": "C2 swept 5900.00 PDH. Tap the candle that delivers the Bearish MSS close below C1 Low (5892.00) and completes the SIBI.",
+            "symbol": "ES · 5M · 10:05 ET (New York), Silver Bullet window",
+            "prompt": "C2 swept the 5900.00 PDH. Tap the displacement candle that delivers the Bearish MSS: the first body close below C1's low (5892.00). It is also the middle candle of the SIBI.",
             "candles": [
               {
                 "t": "C1",
@@ -1685,10 +1699,11 @@
             ],
             "target": {
               "kind": "candle",
-              "index": 3
+              "index": 2
             },
             "statKey": "fvgsSpotted",
-            "explanation": "C3 breaks below 5892.00, and C4 (high 5889.00) locks in the 6-point Bearish SIBI between C2 Low (5895.00) and C4 High (5889.00)."
+            "explanation": "C3 opens at 5896.00 and closes at 5886.00, the first body close below C1's low (5892.00), so C3 delivers the Bearish MSS. It is also the middle (displacement) candle of the SIBI: once C4 prints, C2's low (5895.00) stays above C4's high (5889.00), leaving a 6-point SIBI from 5889.00 to 5895.00.",
+            "dataProvenance": "illustrative"
           }
         ]
       },
@@ -1774,8 +1789,8 @@
             "id": "u4_b1",
             "type": "trade_setup",
             "direction": "short",
-            "symbol": "ES · 5M (10:05 EST Silver Bullet)",
-            "prompt": "Final Boss: C2 swept 5900 BSL to 5904, and C3–C4 left a SIBI (5889–5895). Place a SHORT Limit Setup: 1) Entry at SIBI 50% CE (5892), 2) Stop-Loss above C2 sweep high (5904+), 3) Take Profit at/below 5875 SSL.",
+            "symbol": "ES · 5M · 10:05 ET (New York), Silver Bullet window",
+            "prompt": "Final Boss: C2 swept the 5900 PDH (BSL) to 5904, and C3–C4 left a SIBI (5889–5895). Place a SHORT limit setup: 1) Entry in the upper half of the SIBI, from its 50% CE (5892) to its top (5895); 2) Stop-Loss above the C2 sweep high (5904); 3) Take Profit at/below the 5866 Previous Day Low (SSL). Minimum 1:2 R:R.",
             "candles": [
               {
                 "t": "C1",
@@ -1825,40 +1840,41 @@
                 "style": "fvg"
               },
               {
-                "label": "SSL Target (5875)",
-                "price": 5875,
+                "label": "PDL / SSL Target (5866)",
+                "price": 5866,
                 "style": "ssl"
               }
             ],
-            "tickSize": 1,
+            "tickSize": 0.25,
             "validRanges": {
               "entry": [
-                5889,
-                5896
+                5892,
+                5895
               ],
               "sl": [
-                5903,
-                5912
+                5904.25,
+                5908
               ],
               "tp": [
-                5864,
-                5878
+                5860,
+                5866
               ],
-              "minRR": 1.3
+              "minRR": 2
             },
             "statKey": "setupsCompleted",
-            "explanation": "Master-level execution! Shorting 5892 (SIBI CE) with SL at 5904.50–5905 and TP at 5875 SSL (or 5867 for 2R) follows every rule of the 2022 Model."
+            "explanation": "Short 5892 (SIBI CE) with the stop one 0.25 tick above the sweep high (5904.25) and the target at the 5866 PDL: reward / risk = 26 / 12.25 = 2.12R. A fill at the SIBI top (5895) with the same stop gives 29 / 9.25 = 3.14R. Note: the SIBI CE (5892) is also the equilibrium of the 5904–5880 dealing range, so only fills above 5892 are in premium.",
+            "dataProvenance": "illustrative"
           },
           {
             "id": "u4_b2",
             "type": "multiple_choice",
-            "prompt": "Final Check: What 4 elements must be logged in every post-trade journal entry?",
+            "prompt": "Final Check: Which list belongs in every post-trade journal entry?",
             "options": [
               {
                 "id": "a",
                 "text": "HTF Bias, Session/Killzone, PD Array used, R-multiple & annotated chart screenshots",
                 "isCorrect": true,
-                "why": "Congratulations! Disciplined journaling turns discretionary observations into repeatable statistical edge."
+                "why": "Correct. A consistent record of bias, session, PD array, R-multiple and an annotated screenshot lets you measure whether you have an edge; journaling does not create one."
               },
               {
                 "id": "b",
@@ -1887,12 +1903,12 @@
   {
     "id": "unit_5",
     "number": 5,
-    "title": "Institutional Risk Management & Expectancy",
+    "title": "Risk Management & Expectancy",
     "level": "All Levels · Essential",
     "color": "rose",
     "bannerBg": "from-rose-600/25 to-rose-900/10 border-rose-500/40",
     "badgeColor": "text-rose-400",
-    "description": "Protect capital first. Master fixed-fractional futures sizing (ES/NQ/MES/MNQ), Van Tharp R-Multiple Expectancy, drawdown recovery math, and correlation limits.",
+    "description": "Protect capital first. Master fixed-fractional futures sizing (ES/NQ/MES/MNQ), R-multiple expectancy and its sampling error, drawdown recovery maths, and correlation limits.",
     "lessons": [
       {
         "id": "u5_l1",
@@ -1975,13 +1991,13 @@
           {
             "id": "u5_l2_e1",
             "type": "multiple_choice",
-            "prompt": "Using Van Tharp's formula E = (Win% × Avg Win R) − (Loss% × Avg Loss R), which trader actually makes more money over 100 trades?",
+            "prompt": "Using the expectancy formula E = (Win% × Avg Win R) − (Loss% × Avg Loss R), which trader actually makes more money over 100 trades?",
             "options": [
               {
                 "id": "a",
                 "text": "Trader B: 40% Win Rate, 2.5R Avg Win, 1.0R Avg Loss (+0.40R expectancy)",
                 "isCorrect": true,
-                "why": "Math wins! Trader B: (0.40 × 2.5) − (0.60 × 1.0) = +0.40R per trade. A 65% win rate with 0.8R avg win yields (0.65×0.8)−(0.35×1) = +0.17R (or negative if losses slip to 1.3R)."
+                "why": "Math wins! Trader B: (0.40 × 2.5) − (0.60 × 1.0) = +0.40R per trade. Trader A: (0.65 × 0.8) − (0.35 × 1.2) = +0.10R. Trader A would only fall to break-even if the average loss grew to about 1.49R (0.52 / 0.35)."
               },
               {
                 "id": "b",
@@ -2010,7 +2026,7 @@
             "options": [
               {
                 "id": "a",
-                "text": "R-multiples normalize performance independent of account size, making 30–50+ trade samples directly comparable",
+                "text": "R-multiples normalize performance independent of account size, so results from different accounts and position sizes are directly comparable",
                 "isCorrect": true,
                 "why": "Spot on! +0.40R means earning $0.40 for every $1.00 risked whether your account is $10,000 or $500,000."
               },
@@ -2030,7 +2046,7 @@
                 "id": "d",
                 "text": "You only need 3 trades to confirm positive expectancy",
                 "isCorrect": false,
-                "why": "30–50+ trades is the minimum sample to evaluate expectancy reliably."
+                "why": "Three trades say almost nothing, and even 50 is not much: for a 40%-win, +2.5R/−1R system the 95% confidence interval for expectancy at 50 trades is about −0.08R to +0.88R, which still includes zero; about 71 trades are needed before the lower bound clears zero. One guide treats anything under 100 trades as preliminary (S14)."
               }
             ]
           }
@@ -2077,7 +2093,7 @@
           {
             "id": "u5_l3_e2",
             "type": "multiple_choice",
-            "prompt": "Even a profitable 45% win-rate strategy will hit a 10-loss streak over a few hundred trades. Compare 10 consecutive losses at 1% risk vs. 5% risk:",
+            "prompt": "A 45% win-rate strategy has about a 29% chance of at least one 10-loss streak within 300 trades, and about 68% within 1,000 trades. Compare 10 consecutive losses at 1% risk vs. 5% risk:",
             "options": [
               {
                 "id": "a",
@@ -2095,7 +2111,7 @@
                 "id": "c",
                 "text": "10-loss streaks never happen to ICT strategies",
                 "isCorrect": false,
-                "why": "Statistically, 10-loss streaks happen to every strategy over large samples."
+                "why": "Long streaks are likely over large samples: at a 55% loss rate there is about a 68% chance of a 10-loss streak within 1,000 trades, whatever the strategy is called."
               },
               {
                 "id": "d",
@@ -2117,7 +2133,7 @@
           {
             "id": "u5_l4_e1",
             "type": "multiple_choice",
-            "prompt": "Your max risk per trade is 1%. You see a Bullish 2022 Model on ES and an identical setup on NQ at 10:05 EST. If you put 1% risk on ES AND 1% risk on NQ simultaneously, what is your true portfolio risk?",
+            "prompt": "Your max risk per trade is 1%. You see a Bullish 2022 Model on ES and an identical setup on NQ at 10:05 ET (New York). If you put 1% risk on ES AND 1% risk on NQ simultaneously, what is your true portfolio risk?",
             "options": [
               {
                 "id": "a",
@@ -2161,7 +2177,7 @@
       },
       {
         "id": "u5_boss",
-        "title": "Unit 5 Boss: Institutional Risk Desk Mastery",
+        "title": "Unit 5 Boss: Risk Management Mastery",
         "icon": "👑",
         "type": "boss",
         "xpReward": 80,
@@ -2169,13 +2185,13 @@
           {
             "id": "u5_b1",
             "type": "multiple_choice",
-            "prompt": "Boss Challenge 1/2: You enter a 15% drawdown. Following the Turtle Trader / Institutional protocol, how should you adjust risk per trade?",
+            "prompt": "Boss Challenge 1/2: You risk 1% per trade and are now in a 15% drawdown. The Turtle traders reportedly cut their trading unit by 20% for every 10% of drawdown. What does that rule suggest?",
             "options": [
               {
                 "id": "a",
-                "text": "Scale down unit risk (e.g., cut 1% risk to 0.5%–0.8%) until equity recovers toward highs",
+                "text": "Scale risk down to about 0.8% per trade (one 20% cut after the first 10% of drawdown) until equity recovers",
                 "isCorrect": true,
-                "why": "Correct! Reducing risk during drawdowns slows capital erosion and preserves your mental capital for the recovery."
+                "why": "Correct. A 15% drawdown completes one 10% step, so 1% × (1 − 0.20) = 0.8%. This is a documented heuristic (S13), not an institutional standard; cutting further is a more conservative personal choice."
               },
               {
                 "id": "b",
@@ -2204,15 +2220,15 @@
             "options": [
               {
                 "id": "a",
-                "text": "+0.408R per trade — strong positive edge (Van Tharp pro range is 0.2R–0.8R)",
+                "text": "+0.408R per trade: positive in this sample, but 50 trades cannot yet rule out zero",
                 "isCorrect": true,
-                "why": "Exact! Win% = 22/50 = 0.44; Loss% = 0.56. E = (0.44 × 2.2) − (0.56 × 1.0) = 0.968 − 0.56 = +0.408R."
+                "why": "Exact! Win% = 22/50 = 0.44; Loss% = 0.56. E = (0.44 × 2.2) − (0.56 × 1.0) = 0.968 − 0.56 = +0.408R. The 95% confidence interval is about −0.04R to +0.85R, so this sample cannot yet tell the edge apart from zero. There is no official benchmark; one guide calls +0.2R to +0.8R per trade a common rule of thumb (S14)."
               },
               {
                 "id": "b",
                 "text": "-0.12R — losing strategy because win rate is below 50%",
                 "isCorrect": false,
-                "why": "With 2.2R winners, a 44% win rate is highly profitable (+0.408R)."
+                "why": "A win rate below 50% does not make a system lose: with +2.2R winners the sample expectancy is +0.408R."
               },
               {
                 "id": "c",

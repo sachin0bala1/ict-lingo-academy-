@@ -16,6 +16,7 @@ import pytest
 from referencing import Registry, Resource
 
 import contentlib as C
+from known_violations import param
 
 SCHEMA_FILES = ["legacy-units.schema.json", "windows.schema.json", "sources.schema.json"]
 
@@ -47,7 +48,7 @@ CASES = {
 }
 
 
-@pytest.mark.parametrize("name", list(CASES))
+@pytest.mark.parametrize("name", [param("content_file_matches_schema", n, n) for n in CASES])
 def test_content_file_matches_schema(name):
     load, schema_name, pointer = CASES[name]
     assert errors(validator(schema_name, pointer), load()) == []
