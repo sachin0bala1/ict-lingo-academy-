@@ -1,0 +1,115 @@
+/* Source for assets/css/app.css. Build: bash tools/build-css.sh (Tailwind CLI v3.4.17).
+ *
+ * Order matters and mirrors the legacy page: Google Fonts <link>, then the inline
+ * <style> block, then the Play CDN's generated stylesheet, which the CDN appended
+ * at the end of <head> (base, components, utilities). So utilities still win over
+ * the custom rules below exactly as before.
+ */
+@import "./fonts.css";
+
+/* ---- custom CSS: verbatim copy of the legacy inline <style> block ---- */
+:root {
+  --bg-canvas: #0B0E14;
+  --bg-surface: #131822;
+  --bg-elevated: #1C2331;
+  --border-subtle: #262F40;
+  --candle-bull: #10B981;
+  --candle-bear: #F43F5E;
+  --accent-xp: #38BDF8;
+  --accent-streak: #F97316;
+  --accent-gold: #F59E0B;
+  --state-success: #22C55E;
+  --state-error: #EF4444;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg-canvas);
+  color: #F3F4F6;
+  font-family: 'Inter', system-ui, sans-serif;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* Tactile Duolingo-style 3D buttons */
+.btn-3d {
+  transition: transform 80ms ease, border-bottom-width 80ms ease, filter 120ms ease;
+  border-bottom-width: 4px;
+  border-bottom-style: solid;
+}
+.btn-3d:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+.btn-3d:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background-color: #10B981;
+  border-color: #059669;
+  border-bottom-color: #047857;
+  color: #052e16;
+}
+.btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+
+.btn-sky {
+  background-color: #38BDF8;
+  border-color: #0284C7;
+  border-bottom-color: #0369A1;
+  color: #082F49;
+}
+.btn-sky:hover:not(:disabled) { filter: brightness(1.08); }
+
+.btn-danger {
+  background-color: #EF4444;
+  border-color: #DC2626;
+  border-bottom-color: #991B1B;
+  color: #FFFFFF;
+}
+
+.btn-neutral {
+  background-color: #1C2331;
+  border: 1px solid #262F40;
+  border-bottom: 4px solid #0F141D;
+  color: #E5E7EB;
+}
+.btn-neutral:hover:not(:disabled) { background-color: #232C3D; }
+
+@keyframes pulseHalo {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+  50% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+}
+.node-active-halo {
+  animation: pulseHalo 2.1s infinite;
+}
+
+@keyframes floatBounce {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+.float-pill {
+  animation: floatBounce 1.8s ease-in-out infinite;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.animate-slide-up {
+  animation: slideUp 0.2s ease-out forwards;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0B0E14; }
+::-webkit-scrollbar-thumb { background: #262F40; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #374357; }
+
+/* ---- Tailwind (was generated at runtime by cdn.tailwindcss.com/3.4.17) ---- */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

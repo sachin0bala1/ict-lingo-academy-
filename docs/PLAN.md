@@ -457,6 +457,17 @@ Same pattern as Phase 6: research pack → spec → implementation → per-lesso
 | D13 | Split curriculum by unit with guides embedded in lessons | Adopted | §3.6 |
 | D14 | Phase 2 changes behaviour only to fix logged bugs and facts; everything else is a refactor with characterization tests green | Adopted | CA §4.2 |
 
+### 7.1a User decisions (2026-12-08)
+
+| # | Decision | Resolves |
+|---|---|---|
+| U1 | Git baseline approved: local repo, raw Yahoo CSVs **excluded** (manifest + sha256 committed). Author `sachin1bala1`. Remote: **private** GitHub repo `sachin1bala1/ict-lingo-academy`. P2-01 done (`v0-legacy` = 5311cf3). | Q14 (partly) |
+| U2 | Pass thresholds: **80% for boss lessons, 60% for standard lessons.** Below threshold: no completion, no unlock, no badge; XP scales with accuracy (no full lesson XP). | Q1 |
+| U3 | **Full transparency:** Unit 0 "Honest Odds", per-concept evidence badges, and "Does it really work?" cards that show real backtest stats even when null or negative. D6 moves from Proposed to Adopted. | Q7 |
+| U4 | Time windows: **interim table + variants** (commonly taught macro list; one killzone set labelled "app convention" with known variants; all in ET / America/New_York, DST-aware). | Q4 |
+
+Still open (not blocking Phase 2): Q2 hearts regen, Q3 streak scope, Q5 data licensing/primary market, Q6 scope, Q8 EURUSD (default: excluded per D8), Q9 edge thresholds, Q10 prop firms, Q11 Tailwind (default v3.4.17), Q12 branding (default: keep name + non-affiliation notice), Q13 domain, Q15 probe scripts (default: rewrite), Q16 feed (default: binance.vision first), Q17 human device/screen-reader pass.
+
 ### 7.2 Assumptions
 
 - The GitHub repository will be public and served as a Pages project site (relative paths everywhere).

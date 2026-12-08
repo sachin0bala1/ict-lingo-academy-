@@ -1,0 +1,17 @@
+{
+  "description": "Third-party runtime code served from this repo (replaces CDN loads, CA-B4). Do not edit these files; replace them with a new pinned version and update the hashes.",
+  "packages": {
+    "canvas-confetti": {
+      "version": "1.9.3",
+      "license": "ISC",
+      "license_file": "canvas-confetti-1.9.3.LICENSE",
+      "file": "canvas-confetti-1.9.3.mjs",
+      "file_source": "dist/confetti.module.mjs inside the npm tarball (byte-identical copy)",
+      "tarball": "https://registry.npmjs.org/canvas-confetti/-/canvas-confetti-1.9.3.tgz",
+      "tarball_integrity": "sha512-rFfTURMvmVEX1gyXFgn5QMn81bYk70qa0HLzcIOSVEyl57n6o9ItHeBtUSWdvKAPY0xlvBHno4/v3QPrT83q9g==",
+      "sha256": "b2ab129d4c41b087ffef9dccb0e7b92e8b47df5871d3e0c1bd2d23d9b8c0cdbe",
+      "retrieved": "2026-12-08",
+      "notes": "The default confetti() export renders in a Web Worker created from a blob: URL (useWorker: true). A future CSP needs worker-src blob: (or call confetti.create(canvas, {useWorker: false}))."
+    }
+  }
+}

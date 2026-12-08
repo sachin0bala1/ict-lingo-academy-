@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "content/schemas/sources.schema.json",
+  "title": "ICT Lingo citation registry (content/sources.json)",
+  "type": "object",
+  "required": ["schemaVersion", "kinds", "last_reviewed", "sources"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "description": {"type": "string"},
+    "kinds": {
+      "type": "object",
+      "required": ["primary", "secondary", "third-party", "standard"],
+      "additionalProperties": false,
+      "properties": {
+        "primary": {"type": "string"},
+        "secondary": {"type": "string"},
+        "third-party": {"type": "string"},
+        "standard": {"type": "string"}
+      }
+    },
+    "generated_by": {"type": "string"},
+    "last_reviewed": {"$ref": "#/$defs/date"},
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/source"}
+    }
+  },
+  "$defs": {
+    "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "httpsUrl": {"type": "string", "pattern": "^https://[^\\s]+$"},
+    "source": {
+      "type": "object",
+      "required": ["id", "title", "publisher", "url", "kind", "category", "peer_review", "affiliation_note", "used_for", "cited_by_app", "accessed", "recheck"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^S[0-9]+$"},
+        "title": {"type": "string", "minLength": 3},
+        "publisher": {"type": "string", "minLength": 2},
+        "url": {"$ref": "#/$defs/httpsUrl"},
+        "alt_urls": {"type": "array", "items": {"$ref": "#/$defs/httpsUrl"}},
+        "redirects_to": {"$ref": "#/$defs/httpsUrl"},
+        "kind": {"enum": ["primary", "secondary", "third-party", "standard"]},
+        "category": {"enum": ["ict_education", "trading_education", "reference", "academic", "exchange", "market_data", "time_standard"]},
+        "peer_review": {"enum": ["peer_reviewed", "preprint", "not_applicable"]},
+        "affiliation_note": {"type": "string", "minLength": 10},
+        "reliability_note": {"type": "string"},
+        "used_for": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "cited_by_app": {"type": "boolean", "description": "True if the legacy app (index.html at v0-legacy) links this source."},
+        "added_in": {"type": "string", "pattern": "^P[0-9]+-[0-9]{2}$", "description": "Task that added the source; absent for the CU audit's S1-S21."},
+        "accessed": {"$ref": "#/$defs/date"},
+        "recheck": {
+          "type": "object",
+          "required": ["date", "result", "method", "detail"],
+          "additionalProperties": false,
+          "properties": {
+            "date": {"$ref": "#/$defs/date"},
+            "result": {"enum": ["resolved", "resolved_metadata_only", "blocked", "unreachable", "not_checked"]},
+            "method": {"type": "string"},
+            "detail": {"type": "string"}
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"const": "third-party"}}},
+          "then": {"properties": {"affiliation_note": {"pattern": "(?i)not affiliated"}}}
+        },
+        {
+          "if": {"properties": {"peer_review": {"const": "preprint"}}},
+          "then": {"properties": {"affiliation_note": {"pattern": "(?i)(not peer-reviewed|preprint|working paper)"}}}
+        },
+        {
+          "if": {"properties": {"category": {"const": "academic"}}},
+          "then": {"properties": {"peer_review": {"enum": ["peer_reviewed", "preprint"]}}}
+        }
+      ]
+    }
+  }
+}

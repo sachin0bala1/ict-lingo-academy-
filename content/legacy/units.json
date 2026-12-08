@@ -1,0 +1,2235 @@
+[
+  {
+    "id": "unit_1",
+    "number": 1,
+    "title": "Foundations: Liquidity & Market Structure",
+    "level": "Beginner",
+    "color": "emerald",
+    "bannerBg": "from-emerald-600/25 to-emerald-900/10 border-emerald-500/40",
+    "badgeColor": "text-emerald-400",
+    "description": "Learn where institutional orders rest (BSL/SSL), how inducement traps retail traders, and how to separate a wick sweep from a real BOS or MSS.",
+    "lessons": [
+      {
+        "id": "u1_l1",
+        "title": "Where Stops Hide (BSL & SSL)",
+        "icon": "💧",
+        "type": "standard",
+        "xpReward": 20,
+        "exercises": [
+          {
+            "id": "u1_l1_e1",
+            "type": "multiple_choice",
+            "prompt": "In ICT methodology, what does \"Liquidity\" actually refer to?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Resting stop-loss orders and pending breakout orders clustered at obvious highs and lows",
+                "isCorrect": true,
+                "why": "Correct! Institutions need counterparties to fill large positions, so algorithms seek resting buy-stops (BSL) and sell-stops (SSL)."
+              },
+              {
+                "id": "b",
+                "text": "High MACD histogram volume bars during consolidation",
+                "isCorrect": false,
+                "why": "Retail indicators like MACD do not define ICT liquidity. Liquidity is resting order pools above highs and below lows."
+              },
+              {
+                "id": "c",
+                "text": "The bid-ask spread charged by a retail broker",
+                "isCorrect": false,
+                "why": "Spread is transaction cost, whereas ICT liquidity refers to pools of resting stop and breakout orders."
+              },
+              {
+                "id": "d",
+                "text": "Moving average crossovers on the 1-hour chart",
+                "isCorrect": false,
+                "why": "Moving averages are lagging indicators; ICT focuses on raw price levels where stops cluster (EQH, EQL, PDH, PDL)."
+              }
+            ]
+          },
+          {
+            "id": "u1_l1_e2",
+            "type": "chart_spotter",
+            "symbol": "EUR/USD · 15M",
+            "prompt": "Tap the candle that sweeps Sell-Side Liquidity (SSL) resting below the Equal Lows (1.0820).",
+            "candles": [
+              {
+                "t": "08:00",
+                "o": 1.0834,
+                "h": 1.0838,
+                "l": 1.082,
+                "c": 1.0826
+              },
+              {
+                "t": "08:15",
+                "o": 1.0826,
+                "h": 1.0844,
+                "l": 1.0824,
+                "c": 1.084
+              },
+              {
+                "t": "08:30",
+                "o": 1.084,
+                "h": 1.0842,
+                "l": 1.082,
+                "c": 1.083
+              },
+              {
+                "t": "08:45",
+                "o": 1.083,
+                "h": 1.0836,
+                "l": 1.0811,
+                "c": 1.0828
+              },
+              {
+                "t": "09:00",
+                "o": 1.0828,
+                "h": 1.0852,
+                "l": 1.0827,
+                "c": 1.085
+              },
+              {
+                "t": "09:15",
+                "o": 1.085,
+                "h": 1.0864,
+                "l": 1.0846,
+                "c": 1.086
+              }
+            ],
+            "overlays": [
+              {
+                "label": "SSL / EQL (1.0820)",
+                "price": 1.082,
+                "style": "ssl"
+              }
+            ],
+            "target": {
+              "kind": "candle",
+              "index": 3
+            },
+            "statKey": "liquiditySpotted",
+            "explanation": "The 08:45 candle wicks down to 1.0811, sweeping the Equal Lows at 1.0820 (triggering sell-stops) before closing back inside at 1.0828."
+          },
+          {
+            "id": "u1_l1_e3",
+            "type": "multiple_choice",
+            "prompt": "Where does Buy-Side Liquidity (BSL) rest on a price chart?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Below Swing Lows and Previous Day Low (PDL)",
+                "isCorrect": false,
+                "why": "Sell-Side Liquidity (SSL) rests below lows. Buy-Side Liquidity rests above highs."
+              },
+              {
+                "id": "b",
+                "text": "Above Swing Highs, Equal Highs (EQH), and Previous Day High (PDH)",
+                "isCorrect": true,
+                "why": "Spot on! Short sellers place buy-stop losses above highs, and breakout buyers place buy-stop entries there."
+              },
+              {
+                "id": "c",
+                "text": "Strictly at the 50% midpoint of an Asian range",
+                "isCorrect": false,
+                "why": "The 50% midpoint is Equilibrium; liquidity pools sit at the range extremes (highs and lows)."
+              },
+              {
+                "id": "d",
+                "text": "Only at round psychological numbers ending in .00",
+                "isCorrect": false,
+                "why": "While round numbers can attract orders, BSL specifically clusters above structural highs (EQH, PDH, PWH)."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "u1_l2",
+        "title": "Inducement vs. True POI",
+        "icon": "🪤",
+        "type": "standard",
+        "xpReward": 20,
+        "exercises": [
+          {
+            "id": "u1_l2_e1",
+            "type": "multiple_choice",
+            "prompt": "What is the purpose of Inducement (IDM) in Smart Money Concepts?",
+            "options": [
+              {
+                "id": "a",
+                "text": "An obvious internal swing engineered to entice early retail entries before sweeping their stops into the true institutional POI",
+                "isCorrect": true,
+                "why": "Exactly. Inducement baits impatient traders to enter early, creating fresh liquidity just ahead of the real Order Block or FVG."
+              },
+              {
+                "id": "b",
+                "text": "A signal to double your position size on the first pullback",
+                "isCorrect": false,
+                "why": "Entering aggressively on the first pullback before inducement is swept is how traders become the liquidity."
+              },
+              {
+                "id": "c",
+                "text": "A broker fee applied during high-volatility news releases",
+                "isCorrect": false,
+                "why": "Inducement is a price-action liquidity concept, not a fee."
+              },
+              {
+                "id": "d",
+                "text": "A guaranteed reversal pattern that never gets swept",
+                "isCorrect": false,
+                "why": "By definition, inducement is meant to be swept before the true move begins."
+              }
+            ]
+          },
+          {
+            "id": "u1_l2_e2",
+            "type": "chart_spotter",
+            "symbol": "GBP/USD · 15M",
+            "prompt": "Price is bullish. Tap the internal Swing Low acting as Inducement (IDM) sitting just above the true Bullish Order Block at 1.2640.",
+            "candles": [
+              {
+                "t": "07:00",
+                "o": 1.2652,
+                "h": 1.2655,
+                "l": 1.2638,
+                "c": 1.264
+              },
+              {
+                "t": "07:15",
+                "o": 1.264,
+                "h": 1.2665,
+                "l": 1.2639,
+                "c": 1.2662
+              },
+              {
+                "t": "07:30",
+                "o": 1.2662,
+                "h": 1.2672,
+                "l": 1.2654,
+                "c": 1.2668
+              },
+              {
+                "t": "07:45",
+                "o": 1.2668,
+                "h": 1.2688,
+                "l": 1.2666,
+                "c": 1.2685
+              },
+              {
+                "t": "08:00",
+                "o": 1.2685,
+                "h": 1.2686,
+                "l": 1.2642,
+                "c": 1.2658
+              },
+              {
+                "t": "08:15",
+                "o": 1.2658,
+                "h": 1.2696,
+                "l": 1.2656,
+                "c": 1.2692
+              }
+            ],
+            "overlays": [
+              {
+                "label": "True Bullish OB (1.2640)",
+                "price": 1.264,
+                "style": "ob"
+              }
+            ],
+            "target": {
+              "kind": "candle",
+              "index": 2
+            },
+            "statKey": "liquiditySpotted",
+            "explanation": "The 07:30 candle forms an internal pullback low at 1.2654 (Inducement). The 08:00 candle sweeps those stops before tapping the 1.2640 Order Block and rallying."
+          },
+          {
+            "id": "u1_l2_e3",
+            "type": "sequence",
+            "prompt": "Order the institutional inducement sequence from start to finish:",
+            "correctOrder": [
+              "Price forms an obvious internal swing low (Inducement)",
+              "Early retail buyers place stops below the internal low",
+              "Price sweeps Inducement into the deeper Bullish POI",
+              "Price displaces upward toward opposing BSL"
+            ],
+            "explanation": "Institutions engineer an internal swing (IDM), allow retail stops to build below it, sweep that liquidity into the true POI, and then expand."
+          }
+        ]
+      },
+      {
+        "id": "u1_l3",
+        "title": "BOS vs. Liquidity Sweep",
+        "icon": "📐",
+        "type": "standard",
+        "xpReward": 20,
+        "exercises": [
+          {
+            "id": "u1_l3_e1",
+            "type": "multiple_choice",
+            "prompt": "How do you distinguish a valid Break of Structure (BOS) from a Liquidity Sweep?",
+            "options": [
+              {
+                "id": "a",
+                "text": "A valid BOS requires a candle body close beyond the prior swing; a wick-only breach closing back inside is a sweep",
+                "isCorrect": true,
+                "why": "Correct! Body closes show acceptance and continuation; wick rejections closing back inside the range signal a stop-run (sweep)."
+              },
+              {
+                "id": "b",
+                "text": "Any 1-pip wick above a swing high counts as a confirmed BOS",
+                "isCorrect": false,
+                "why": "Treating wick-only pokes as BOS is a classic retail trap that leads to buying tops and selling bottoms."
+              },
+              {
+                "id": "c",
+                "text": "A BOS only occurs on the Weekly timeframe",
+                "isCorrect": false,
+                "why": "BOS and sweeps occur fractally across all timeframes (1M to Monthly)."
+              },
+              {
+                "id": "d",
+                "text": "A sweep always has higher volume than a BOS",
+                "isCorrect": false,
+                "why": "Volume is not the defining rule in ICT; candle body close vs. wick rejection is the structural criterion."
+              }
+            ]
+          },
+          {
+            "id": "u1_l3_e2",
+            "type": "chart_spotter",
+            "symbol": "NAS100 · 5M",
+            "prompt": "Tap the exact candle that confirms a valid Bullish BOS with a body close above the 20,050 Swing High.",
+            "candles": [
+              {
+                "t": "09:30",
+                "o": 20030,
+                "h": 20050,
+                "l": 20026,
+                "c": 20046
+              },
+              {
+                "t": "09:35",
+                "o": 20046,
+                "h": 20053,
+                "l": 20034,
+                "c": 20038
+              },
+              {
+                "t": "09:40",
+                "o": 20038,
+                "h": 20044,
+                "l": 20028,
+                "c": 20032
+              },
+              {
+                "t": "09:45",
+                "o": 20032,
+                "h": 20048,
+                "l": 20030,
+                "c": 20045
+              },
+              {
+                "t": "09:50",
+                "o": 20045,
+                "h": 20068,
+                "l": 20044,
+                "c": 20064
+              },
+              {
+                "t": "09:55",
+                "o": 20064,
+                "h": 20076,
+                "l": 20058,
+                "c": 20072
+              }
+            ],
+            "overlays": [
+              {
+                "label": "Swing High (20,050)",
+                "price": 20050,
+                "style": "bsl"
+              }
+            ],
+            "target": {
+              "kind": "candle",
+              "index": 4
+            },
+            "explanation": "Notice 09:35 only wicked above 20,050 (20,053) and closed back at 20,038. The 09:50 candle closed its body at 20,064 > 20,050, confirming the BOS."
+          }
+        ]
+      },
+      {
+        "id": "u1_l4",
+        "title": "MSS & Displacement",
+        "icon": "⚡",
+        "type": "standard",
+        "xpReward": 25,
+        "exercises": [
+          {
+            "id": "u1_l4_e1",
+            "type": "multiple_choice",
+            "prompt": "What separates a high-probability Market Structure Shift (MSS) from a weak counter-trend break?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Energetic Displacement candles that close beyond the opposing swing and leave a Fair Value Gap (FVG)",
+                "isCorrect": true,
+                "why": "Yes! Displacement proves institutional sponsorship. Slow, overlapping candles without an FVG fail the displacement test."
+              },
+              {
+                "id": "b",
+                "text": "A slow 10-candle grind with overlapping wicks",
+                "isCorrect": false,
+                "why": "Slow overlapping price action indicates low conviction and consolidation, not institutional displacement."
+              },
+              {
+                "id": "c",
+                "text": "A single Doji candle at the swing high",
+                "isCorrect": false,
+                "why": "A Doji shows indecision, not energetic institutional displacement."
+              },
+              {
+                "id": "d",
+                "text": "Breaking structure during the Asian lunch dead zone",
+                "isCorrect": false,
+                "why": "Dead-zone breaks frequently fail; displacement after a liquidity sweep is key."
+              }
+            ]
+          },
+          {
+            "id": "u1_l4_e2",
+            "type": "chart_spotter",
+            "symbol": "EUR/USD · 5M",
+            "prompt": "C3 swept SSL below 1.0820. Tap the displacement candle that closes above C2's Swing High (1.0850) to confirm the Bullish MSS.",
+            "candles": [
+              {
+                "t": "C1",
+                "o": 1.083,
+                "h": 1.0836,
+                "l": 1.082,
+                "c": 1.0824
+              },
+              {
+                "t": "C2",
+                "o": 1.0824,
+                "h": 1.085,
+                "l": 1.0822,
+                "c": 1.0842
+              },
+              {
+                "t": "C3",
+                "o": 1.0842,
+                "h": 1.0844,
+                "l": 1.0812,
+                "c": 1.0828
+              },
+              {
+                "t": "C4",
+                "o": 1.0828,
+                "h": 1.0848,
+                "l": 1.0826,
+                "c": 1.0846
+              },
+              {
+                "t": "C5",
+                "o": 1.0846,
+                "h": 1.0872,
+                "l": 1.0845,
+                "c": 1.0868
+              },
+              {
+                "t": "C6",
+                "o": 1.0868,
+                "h": 1.088,
+                "l": 1.0862,
+                "c": 1.0876
+              }
+            ],
+            "overlays": [
+              {
+                "label": "Swing High / MSS Level (1.0850)",
+                "price": 1.085,
+                "style": "bsl"
+              },
+              {
+                "label": "SSL (1.0820)",
+                "price": 1.082,
+                "style": "ssl"
+              }
+            ],
+            "target": {
+              "kind": "candle",
+              "index": 4
+            },
+            "explanation": "C5 is a large-bodied bullish displacement candle closing at 1.0868 above C2's high (1.0850), confirming the Bullish MSS."
+          },
+          {
+            "id": "u1_l4_e3",
+            "type": "sequence",
+            "prompt": "Arrange the 4 steps of a confirmed Market Structure Shift:",
+            "correctOrder": [
+              "Liquidity Sweep of an obvious Swing High or Low",
+              "Energetic Displacement candle(s) in the opposite direction",
+              "Body close beyond the opposing structural swing (MSS)",
+              "Creation of a Fair Value Gap (FVG) for retracement entry"
+            ],
+            "explanation": "A textbook ICT reversal flows: Sweep → Displacement → Body-Close MSS → FVG creation."
+          }
+        ]
+      },
+      {
+        "id": "u1_boss",
+        "title": "Unit 1 Boss: Structure & Liquidity Mastery",
+        "icon": "👑",
+        "type": "boss",
+        "xpReward": 60,
+        "exercises": [
+          {
+            "id": "u1_b1",
+            "type": "chart_spotter",
+            "symbol": "ES · 15M (London Open)",
+            "prompt": "Boss Challenge 1/3: Tap the candle that executes the Sell-Side Liquidity Sweep below 5880.00.",
+            "candles": [
+              {
+                "t": "02:00",
+                "o": 5886,
+                "h": 5894,
+                "l": 5880,
+                "c": 5890
+              },
+              {
+                "t": "02:15",
+                "o": 5890,
+                "h": 5896,
+                "l": 5884,
+                "c": 5888
+              },
+              {
+                "t": "02:30",
+                "o": 5888,
+                "h": 5890,
+                "l": 5874,
+                "c": 5883
+              },
+              {
+                "t": "02:45",
+                "o": 5883,
+                "h": 5898,
+                "l": 5882,
+                "c": 5897
+              },
+              {
+                "t": "03:00",
+                "o": 5897,
+                "h": 5908,
+                "l": 5896,
+                "c": 5906
+              }
+            ],
+            "overlays": [
+              {
+                "label": "SSL (5880)",
+                "price": 5880,
+                "style": "ssl"
+              }
+            ],
+            "target": {
+              "kind": "candle",
+              "index": 2
+            },
+            "statKey": "liquiditySpotted",
+            "explanation": "The 02:30 candle dips to 5874 below 5880 SSL and closes back at 5883, trapping breakout sellers."
+          },
+          {
+            "id": "u1_b2",
+            "type": "multiple_choice",
+            "prompt": "Boss Challenge 2/3: Price wicks 4 pips above a Daily High and immediately closes back below it. What happened?",
+            "options": [
+              {
+                "id": "a",
+                "text": "A Buy-Side Liquidity Sweep (not a confirmed BOS)",
+                "isCorrect": true,
+                "why": "Correct! Without a body close above the Daily High, it is a liquidity sweep."
+              },
+              {
+                "id": "b",
+                "text": "A confirmed Bullish BOS",
+                "isCorrect": false,
+                "why": "A BOS requires a candle body close beyond the level."
+              },
+              {
+                "id": "c",
+                "text": "A Mitigation Block",
+                "isCorrect": false,
+                "why": "Mitigation blocks are failed order blocks without a sweep."
+              },
+              {
+                "id": "d",
+                "text": "Equilibrium balance",
+                "isCorrect": false,
+                "why": "Daily Highs are external liquidity, not equilibrium."
+              }
+            ]
+          },
+          {
+            "id": "u1_b3",
+            "type": "multiple_choice",
+            "prompt": "Boss Challenge 3/3: When is a Bullish BOS invalidated?",
+            "options": [
+              {
+                "id": "a",
+                "text": "When price retraces 30% into the impulse leg",
+                "isCorrect": false,
+                "why": "Retracements are normal price delivery."
+              },
+              {
+                "id": "b",
+                "text": "When price closes its body below the protected Higher Low that created the BOS",
+                "isCorrect": true,
+                "why": "Correct! Losing the protected structural swing invalidates the bullish continuation leg."
+              },
+              {
+                "id": "c",
+                "text": "When a single bearish candle forms on the 1M chart",
+                "isCorrect": false,
+                "why": "Minor pullbacks do not invalidate structural swings."
+              },
+              {
+                "id": "d",
+                "text": "During the London Close",
+                "isCorrect": false,
+                "why": "Session close alone does not invalidate structure."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unit_2",
+    "number": 2,
+    "title": "PD Arrays & Institutional Price Delivery",
+    "level": "Intermediate",
+    "color": "sky",
+    "bannerBg": "from-sky-600/25 to-sky-900/10 border-sky-500/40",
+    "badgeColor": "text-sky-400",
+    "description": "Master Fair Value Gaps (BISI/SIBI), 50% Consequent Encroachment, Inversion FVGs, Order vs. Breaker Blocks, and the 0.618–0.786 OTE zone.",
+    "lessons": [
+      {
+        "id": "u2_l1",
+        "title": "FVGs, BISI, SIBI & 50% CE",
+        "icon": "📊",
+        "type": "standard",
+        "xpReward": 25,
+        "exercises": [
+          {
+            "id": "u2_l1_e1",
+            "type": "multiple_choice",
+            "prompt": "How is a Bullish Fair Value Gap (BISI) defined across a 3-candle sequence?",
+            "options": [
+              {
+                "id": "a",
+                "text": "The empty price gap between Candle 1's High and Candle 3's Low (no wick overlap)",
+                "isCorrect": true,
+                "why": "Correct! BISI = Buy-Side Imbalance, Sell-Side Inefficiency, bounded by C1 High and C3 Low."
+              },
+              {
+                "id": "b",
+                "text": "The distance from Candle 2's Low to Candle 2's High",
+                "isCorrect": false,
+                "why": "That is simply the range of Candle 2; you must check for non-overlapping wicks between C1 and C3."
+              },
+              {
+                "id": "c",
+                "text": "Any two consecutive green candles",
+                "isCorrect": false,
+                "why": "If C1 High and C3 Low overlap, there is no Fair Value Gap."
+              },
+              {
+                "id": "d",
+                "text": "The gap between Friday's close and Sunday's open only",
+                "isCorrect": false,
+                "why": "That is a New Week Opening Gap (NWOG), not a standard 3-candle FVG."
+              }
+            ]
+          },
+          {
+            "id": "u2_l1_e2",
+            "type": "chart_spotter",
+            "symbol": "NQ · 5M",
+            "prompt": "Tap the middle displacement candle (C3) that creates the BISI between C2 High (20,020) and C4 Low (20,060).",
+            "candles": [
+              {
+                "t": "C1",
+                "o": 20018,
+                "h": 20020,
+                "l": 20000,
+                "c": 20006
+              },
+              {
+                "t": "C2",
+                "o": 20006,
+                "h": 20020,
+                "l": 20004,
+                "c": 20018
+              },
+              {
+                "t": "C3",
+                "o": 20018,
+                "h": 20068,
+                "l": 20016,
+                "c": 20064
+              },
+              {
+                "t": "C4",
+                "o": 20064,
+                "h": 20100,
+                "l": 20060,
+                "c": 20094
+              },
+              {
+                "t": "C5",
+                "o": 20094,
+                "h": 20096,
+                "l": 20028,
+                "c": 20042
+              },
+              {
+                "t": "C6",
+                "o": 20042,
+                "h": 20088,
+                "l": 20040,
+                "c": 20084
+              }
+            ],
+            "overlays": [
+              {
+                "label": "BISI Top (20,060)",
+                "price": 20060,
+                "style": "fvg"
+              },
+              {
+                "label": "50% CE (20,040)",
+                "price": 20040,
+                "style": "eqh"
+              },
+              {
+                "label": "BISI Bottom (20,020)",
+                "price": 20020,
+                "style": "fvg"
+              }
+            ],
+            "target": {
+              "kind": "candle",
+              "index": 2
+            },
+            "statKey": "fvgsSpotted",
+            "explanation": "C3 creates the 40-point BISI between C2 High (20,020) and C4 Low (20,060). Its 50% Consequent Encroachment (CE) is 20,040, which C5 respects by closing at 20,042."
+          },
+          {
+            "id": "u2_l1_e3",
+            "type": "multiple_choice",
+            "prompt": "If a BISI spans from 20,020 to 20,060, what is its Consequent Encroachment (CE), and what invalidates it?",
+            "options": [
+              {
+                "id": "a",
+                "text": "20,040; invalidated when a candle body closes decisively below 20,040 / 20,020",
+                "isCorrect": true,
+                "why": "Spot on! CE is the exact 50% midpoint ((20,060 + 20,020)/2 = 20,040). A body close through CE signals weakness."
+              },
+              {
+                "id": "b",
+                "text": "20,050; invalidated by any single wick touch",
+                "isCorrect": false,
+                "why": "Wick touches into CE are normal entries; body closes through the zone invalidate it."
+              },
+              {
+                "id": "c",
+                "text": "20,030; never invalidated",
+                "isCorrect": false,
+                "why": "20,030 is 25%, not 50% CE."
+              },
+              {
+                "id": "d",
+                "text": "20,060; invalidated only on Friday close",
+                "isCorrect": false,
+                "why": "20,060 is the FVG high, not the 50% CE."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "u2_l2",
+        "title": "Inversion FVGs (IFVG)",
+        "icon": "🔄",
+        "type": "standard",
+        "xpReward": 25,
+        "exercises": [
+          {
+            "id": "u2_l2_e1",
+            "type": "multiple_choice",
+            "prompt": "When does a Bearish FVG (SIBI) transform into a Bullish Inversion FVG (IFVG)?",
+            "options": [
+              {
+                "id": "a",
+                "text": "When price closes a candle body decisively above the SIBI, flipping it from resistance to support",
+                "isCorrect": true,
+                "why": "Correct! A failed SIBI that gets closed above acts as a bullish IFVG on the retest."
+              },
+              {
+                "id": "b",
+                "text": "When a wick pokes 1 tick into the SIBI and rejects downward",
+                "isCorrect": false,
+                "why": "A wick rejection respects the SIBI as bearish resistance; it does not invert it."
+              },
+              {
+                "id": "c",
+                "text": "When the Asian session opens",
+                "isCorrect": false,
+                "why": "Session opens do not invert FVGs; a decisive body close through the gap does."
+              },
+              {
+                "id": "d",
+                "text": "Whenever two Dojis form side-by-side",
+                "isCorrect": false,
+                "why": "Dojis do not create or invert FVGs."
+              }
+            ]
+          },
+          {
+            "id": "u2_l2_e2",
+            "type": "chart_spotter",
+            "symbol": "EUR/USD · 5M",
+            "prompt": "A Bearish SIBI sits between 1.0840 and 1.0850. Tap the candle that invalidates the SIBI and converts it into a Bullish IFVG.",
+            "candles": [
+              {
+                "t": "09:00",
+                "o": 1.0858,
+                "h": 1.086,
+                "l": 1.085,
+                "c": 1.0851
+              },
+              {
+                "t": "09:05",
+                "o": 1.0851,
+                "h": 1.0852,
+                "l": 1.0836,
+                "c": 1.0838
+              },
+              {
+                "t": "09:10",
+                "o": 1.0838,
+                "h": 1.084,
+                "l": 1.0828,
+                "c": 1.0832
+              },
+              {
+                "t": "09:15",
+                "o": 1.0832,
+                "h": 1.0858,
+                "l": 1.0831,
+                "c": 1.0856
+              },
+              {
+                "t": "09:20",
+                "o": 1.0856,
+                "h": 1.0857,
+                "l": 1.0844,
+                "c": 1.0853
+              },
+              {
+                "t": "09:25",
+                "o": 1.0853,
+                "h": 1.0872,
+                "l": 1.0852,
+                "c": 1.087
+              }
+            ],
+            "overlays": [
+              {
+                "label": "SIBI Top (1.0850)",
+                "price": 1.085,
+                "style": "fvg"
+              },
+              {
+                "label": "SIBI Bottom (1.0840)",
+                "price": 1.084,
+                "style": "fvg"
+              }
+            ],
+            "target": {
+              "kind": "candle",
+              "index": 3
+            },
+            "statKey": "fvgsSpotted",
+            "explanation": "The 09:15 candle displaces and closes at 1.0856 (above 1.0850), converting the SIBI into a Bullish IFVG that 09:20 retests before rallying."
+          }
+        ]
+      },
+      {
+        "id": "u2_l3",
+        "title": "Order Blocks, Breakers & Mitigation",
+        "icon": "🧱",
+        "type": "standard",
+        "xpReward": 25,
+        "exercises": [
+          {
+            "id": "u2_l3_e1",
+            "type": "multiple_choice",
+            "prompt": "Which candle defines a Bullish Order Block (OB)?",
+            "options": [
+              {
+                "id": "a",
+                "text": "The final down-close (bearish) candle before an energetic bullish displacement that breaks structure",
+                "isCorrect": true,
+                "why": "Correct! Institutions accumulate/mitigate on that last opposing down-close candle before driving price up."
+              },
+              {
+                "id": "b",
+                "text": "The largest green candle in the middle of an uptrend",
+                "isCorrect": false,
+                "why": "Large green candles are displacement/expansion, not the Order Block itself."
+              },
+              {
+                "id": "c",
+                "text": "Any candle with a long upper wick",
+                "isCorrect": false,
+                "why": "Upper wicks at highs are often rejection/sweeps, not bullish OBs."
+              },
+              {
+                "id": "d",
+                "text": "The first candle after market close",
+                "isCorrect": false,
+                "why": "Order blocks are defined by opposing close + displacement + BOS/MSS."
+              }
+            ]
+          },
+          {
+            "id": "u2_l3_e2",
+            "type": "multiple_choice",
+            "prompt": "What is the critical difference between a Breaker Block and a Mitigation Block?",
+            "options": [
+              {
+                "id": "a",
+                "text": "A Breaker Block sweeps liquidity first before failing and shifting structure; a Mitigation Block fails without sweeping liquidity",
+                "isCorrect": true,
+                "why": "Spot on! Because a Breaker sweeps stops first, it carries significantly higher institutional probability than a Mitigation Block."
+              },
+              {
+                "id": "b",
+                "text": "Breaker Blocks only work on Crypto; Mitigation Blocks only work on Forex",
+                "isCorrect": false,
+                "why": "Both apply across indices, FX, futures, and crypto."
+              },
+              {
+                "id": "c",
+                "text": "Mitigation Blocks are higher probability than Breaker Blocks",
+                "isCorrect": false,
+                "why": "Breaker Blocks are higher probability because they include a liquidity sweep."
+              },
+              {
+                "id": "d",
+                "text": "They are identical terms for the same pattern",
+                "isCorrect": false,
+                "why": "The presence or absence of a liquidity sweep distinguishes them."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "u2_l4",
+        "title": "Premium, Discount & OTE (0.618–0.786)",
+        "icon": "📏",
+        "type": "standard",
+        "xpReward": 25,
+        "exercises": [
+          {
+            "id": "u2_l4_e1",
+            "type": "multiple_choice",
+            "prompt": "In a bullish dealing range, where should you look for longs and what is the Optimal Trade Entry (OTE) zone?",
+            "options": [
+              {
+                "id": "a",
+                "text": "In Discount (below 50% Equilibrium), specifically inside the 0.618–0.786 retracement (sweet spot 0.705)",
+                "isCorrect": true,
+                "why": "Correct! Smart Money buys in Discount (<50%), with OTE concentrated between 0.618 and 0.786."
+              },
+              {
+                "id": "b",
+                "text": "In Premium (above 50% Equilibrium) near the 0.236 retracement",
+                "isCorrect": false,
+                "why": "Buying in Premium is chasing price; institutions sell in Premium and buy in Discount."
+              },
+              {
+                "id": "c",
+                "text": "Exactly at the 0.500 Equilibrium with stop-loss at 0.55",
+                "isCorrect": false,
+                "why": "0.500 is the boundary of Discount/Premium; OTE is deeper at 0.618–0.786, and SL belongs beyond 1.0."
+              },
+              {
+                "id": "d",
+                "text": "Above the 100% swing high on a breakout",
+                "isCorrect": false,
+                "why": "Chasing breakouts above 100% exposes you to Buy-Side Liquidity sweeps."
+              }
+            ]
+          },
+          {
+            "id": "u2_l4_e2",
+            "type": "multiple_choice",
+            "prompt": "For a bullish impulse leg from 1.0800 (1.0 origin) to 1.0900 (0.0 high), what is the 0.705 OTE sweet-spot price, and where does the structural Stop-Loss belong?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Entry: 1.08295 | Stop-Loss: below 1.0800 (the 1.0 swing origin)",
+                "isCorrect": true,
+                "why": "Exact math! 1.0900 - (0.705 × 0.0100) = 1.08295, and SL sits beyond the 1.0 origin at 1.0800."
+              },
+              {
+                "id": "b",
+                "text": "Entry: 1.08705 | Stop-Loss: at 1.0850",
+                "isCorrect": false,
+                "why": "1.08705 is in Premium (29.5% retracement), not Discount OTE."
+              },
+              {
+                "id": "c",
+                "text": "Entry: 1.08500 | Stop-Loss: at 1.0845",
+                "isCorrect": false,
+                "why": "1.08500 is 50% Equilibrium, and a 5-pip stop above the origin is easily wicked."
+              },
+              {
+                "id": "d",
+                "text": "Entry: 1.08295 | Stop-Loss: at 1.0825",
+                "isCorrect": false,
+                "why": "Placing SL inside the 0.786 OTE zone (1.08214) cuts the trade short before full mitigation."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "u2_boss",
+        "title": "Unit 2 Boss: OB + BISI + OTE Trade Setup",
+        "icon": "👑",
+        "type": "boss",
+        "xpReward": 65,
+        "exercises": [
+          {
+            "id": "u2_b1",
+            "type": "trade_setup",
+            "direction": "long",
+            "symbol": "NQ · 5M (BISI + OTE Confluence)",
+            "prompt": "Place a LONG Trade Setup: 1) Entry inside the BISI / OTE zone (20,020–20,040), 2) Stop-Loss below the 20,000 Bullish OB origin, 3) Take Profit at/above the 20,100 Swing High (min 1:2 R:R).",
+            "candles": [
+              {
+                "t": "C1",
+                "o": 20018,
+                "h": 20020,
+                "l": 20000,
+                "c": 20006
+              },
+              {
+                "t": "C2",
+                "o": 20006,
+                "h": 20020,
+                "l": 20004,
+                "c": 20018
+              },
+              {
+                "t": "C3",
+                "o": 20018,
+                "h": 20068,
+                "l": 20016,
+                "c": 20064
+              },
+              {
+                "t": "C4",
+                "o": 20064,
+                "h": 20100,
+                "l": 20060,
+                "c": 20094
+              },
+              {
+                "t": "C5",
+                "o": 20094,
+                "h": 20096,
+                "l": 20030,
+                "c": 20042
+              }
+            ],
+            "overlays": [
+              {
+                "label": "BSL Target (20,100)",
+                "price": 20100,
+                "style": "bsl"
+              },
+              {
+                "label": "50% CE / OTE (20,040)",
+                "price": 20040,
+                "style": "fvg"
+              },
+              {
+                "label": "OB Origin (20,000)",
+                "price": 20000,
+                "style": "ob"
+              }
+            ],
+            "tickSize": 5,
+            "validRanges": {
+              "entry": [
+                20018,
+                20045
+              ],
+              "sl": [
+                19985,
+                20005
+              ],
+              "tp": [
+                20095,
+                20130
+              ],
+              "minRR": 1.8
+            },
+            "statKey": "setupsCompleted",
+            "explanation": "Textbook confluence! Entering around 20,030–20,040 (50% CE & 0.705 OTE) with SL below the 20,000 OB origin and TP at 20,100+ BSL yields ~2.0R–2.5R."
+          },
+          {
+            "id": "u2_b2",
+            "type": "multiple_choice",
+            "prompt": "Boss Check: Why is buying at 50% CE inside Discount superior to buying at 20% retracement?",
+            "options": [
+              {
+                "id": "a",
+                "text": "You get institutional Discount pricing, tighter structural risk, and higher R:R to opposing liquidity",
+                "isCorrect": true,
+                "why": "Correct! Better entry price in Discount directly improves Risk-to-Reward and keeps you aligned with Smart Money."
+              },
+              {
+                "id": "b",
+                "text": "Brokers pay rebates on Discount orders",
+                "isCorrect": false,
+                "why": "It is purely about institutional pricing and R:R."
+              },
+              {
+                "id": "c",
+                "text": "It eliminates the need for a stop-loss",
+                "isCorrect": false,
+                "why": "Every ICT trade requires a hard structural stop-loss."
+              },
+              {
+                "id": "d",
+                "text": "Price never returns to 50% CE",
+                "isCorrect": false,
+                "why": "Price routinely rebalances to 50% CE and OTE."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unit_3",
+    "number": 3,
+    "title": "Time & Price: Killzones, PO3 & Macros",
+    "level": "Advanced",
+    "color": "amber",
+    "bannerBg": "from-amber-600/25 to-amber-900/10 border-amber-500/40",
+    "badgeColor": "text-amber-400",
+    "description": "Time comes before price. Anchor every chart to New York EST Killzones, trade the Power of 3 (AMD) Judas Swing, and execute inside Macro & Silver Bullet windows.",
+    "lessons": [
+      {
+        "id": "u3_l1",
+        "title": "ICT Killzones & Time-First Rule",
+        "icon": "🕒",
+        "type": "standard",
+        "xpReward": 30,
+        "exercises": [
+          {
+            "id": "u3_l1_e1",
+            "type": "multiple_choice",
+            "prompt": "All ICT Killzones are anchored to New York Local Time (EST/EDT). Which window is the NY AM Killzone?",
+            "options": [
+              {
+                "id": "a",
+                "text": "07:00 – 11:00 EST (covering 08:30 news & 09:30 equities open)",
+                "isCorrect": true,
+                "why": "Correct! 07:00–11:00 EST is the peak institutional volume window for NY AM setups."
+              },
+              {
+                "id": "b",
+                "text": "12:00 – 13:30 EST",
+                "isCorrect": false,
+                "why": "12:00–13:30 EST is the New York Lunch lull—a classic low-probability dead zone."
+              },
+              {
+                "id": "c",
+                "text": "20:00 – 00:00 EST",
+                "isCorrect": false,
+                "why": "20:00–00:00 EST is the Asian Range / Killzone."
+              },
+              {
+                "id": "d",
+                "text": "02:00 – 05:00 EST",
+                "isCorrect": false,
+                "why": "02:00–05:00 EST is the London Open Killzone."
+              }
+            ]
+          },
+          {
+            "id": "u3_l1_e2",
+            "type": "multiple_choice",
+            "prompt": "You spot a textbook FVG + MSS on ES at 12:35 EST (New York Lunch). What does the Time-First Rule dictate?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Skip the trade—setups forming during the NY Lunch lull (12:00–13:30 EST) are low-probability consolidation traps",
+                "isCorrect": true,
+                "why": "Disciplined! Price without Time (an active Killzone or Macro) has dramatically lower follow-through."
+              },
+              {
+                "id": "b",
+                "text": "Double your risk because nobody else is watching",
+                "isCorrect": false,
+                "why": "Low institutional participation during lunch increases whipsaw risk."
+              },
+              {
+                "id": "c",
+                "text": "Enter immediately with no stop-loss",
+                "isCorrect": false,
+                "why": "Never trade without a stop-loss, especially outside Killzones."
+              },
+              {
+                "id": "d",
+                "text": "Switch to the 1-second chart to force an entry",
+                "isCorrect": false,
+                "why": "Forcing trades in dead zones is overtrading."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "u3_l2",
+        "title": "Power of 3 (AMD) & Judas Swing",
+        "icon": "🎭",
+        "type": "standard",
+        "xpReward": 30,
+        "exercises": [
+          {
+            "id": "u3_l2_e1",
+            "type": "sequence",
+            "prompt": "Order the 3 phases of a Bullish Power of 3 (OLHC) daily candle:",
+            "correctOrder": [
+              "Accumulation: Tight Asian Range consolidation (20:00–00:00 EST)",
+              "Manipulation (Judas Swing): London Open sweeps Asian Low (SSL)",
+              "Distribution: NY expansion rallies above Asian High (BSL)"
+            ],
+            "explanation": "On a bullish day (Open-Low-High-Close), Asia accumulates, London manipulates downward (Judas Swing) to form the Low of Day, and NY distributes higher."
+          },
+          {
+            "id": "u3_l2_e2",
+            "type": "chart_spotter",
+            "symbol": "GBP/USD · 15M (PO3 Session)",
+            "prompt": "Asian Range is 1.2700–1.2720. Tap the London Open Judas Swing candle that sweeps Asian SSL before the NY Distribution.",
+            "candles": [
+              {
+                "t": "Asia 1",
+                "o": 1.2708,
+                "h": 1.272,
+                "l": 1.2702,
+                "c": 1.2714
+              },
+              {
+                "t": "Asia 2",
+                "o": 1.2714,
+                "h": 1.2718,
+                "l": 1.27,
+                "c": 1.271
+              },
+              {
+                "t": "Lon 03:00",
+                "o": 1.271,
+                "h": 1.2712,
+                "l": 1.2682,
+                "c": 1.2696
+              },
+              {
+                "t": "Lon 03:30",
+                "o": 1.2696,
+                "h": 1.2726,
+                "l": 1.2694,
+                "c": 1.2724
+              },
+              {
+                "t": "NY 08:30",
+                "o": 1.2724,
+                "h": 1.2725,
+                "l": 1.2708,
+                "c": 1.2716
+              },
+              {
+                "t": "NY 09:30",
+                "o": 1.2716,
+                "h": 1.2758,
+                "l": 1.2715,
+                "c": 1.2754
+              }
+            ],
+            "overlays": [
+              {
+                "label": "Asian High / BSL (1.2720)",
+                "price": 1.272,
+                "style": "bsl"
+              },
+              {
+                "label": "Asian Low / SSL (1.2700)",
+                "price": 1.27,
+                "style": "ssl"
+              }
+            ],
+            "target": {
+              "kind": "candle",
+              "index": 2
+            },
+            "statKey": "liquiditySpotted",
+            "explanation": "The 03:00 London candle is the Judas Swing—sweeping Asian Low (1.2700) down to 1.2682 to trap breakout shorts before reversing through 1.2720."
+          }
+        ]
+      },
+      {
+        "id": "u3_l3",
+        "title": "Macro Times & Silver Bullet",
+        "icon": "🎯",
+        "type": "standard",
+        "xpReward": 30,
+        "exercises": [
+          {
+            "id": "u3_l3_e1",
+            "type": "multiple_choice",
+            "prompt": "Which three 60-minute windows (EST) are the official ICT Silver Bullet sessions?",
+            "options": [
+              {
+                "id": "a",
+                "text": "03:00–04:00 (London), 10:00–11:00 (NY AM), and 14:00–15:00 (NY PM)",
+                "isCorrect": true,
+                "why": "Correct! Those three exact 60-minute EST windows define the Silver Bullet model."
+              },
+              {
+                "id": "b",
+                "text": "00:00–01:00, 06:00–07:00, and 18:00–19:00",
+                "isCorrect": false,
+                "why": "Those are outside the Silver Bullet execution hours."
+              },
+              {
+                "id": "c",
+                "text": "12:00–13:00 (NY Lunch) only",
+                "isCorrect": false,
+                "why": "NY Lunch is avoided, not a Silver Bullet window."
+              },
+              {
+                "id": "d",
+                "text": "Any 60 minutes after a 50-pip move",
+                "isCorrect": false,
+                "why": "Silver Bullet windows are fixed to the clock, not arbitrary pip moves."
+              }
+            ]
+          },
+          {
+            "id": "u3_l3_e2",
+            "type": "multiple_choice",
+            "prompt": "How do standard ICT hourly Macro windows operate around the top of the hour?",
+            "options": [
+              {
+                "id": "a",
+                "text": "20-minute algorithmic repricing windows spanning XX:50 to XX:10 (e.g., 09:50–10:10 EST)",
+                "isCorrect": true,
+                "why": "Spot on! Algorithms routinely initiate liquidity sweeps or FVG deliveries inside XX:50–XX:10 Macro windows."
+              },
+              {
+                "id": "b",
+                "text": "5-second scalps at XX:25 only",
+                "isCorrect": false,
+                "why": "Macros are 20-minute windows from XX:50 to XX:10."
+              },
+              {
+                "id": "c",
+                "text": "Only during Federal Reserve rate-decision days",
+                "isCorrect": false,
+                "why": "Macros repeat every trading day."
+              },
+              {
+                "id": "d",
+                "text": "They only apply to Japanese Yen pairs",
+                "isCorrect": false,
+                "why": "Macros govern index futures, FX, and commodities."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "u3_boss",
+        "title": "Unit 3 Boss: Time & Price Execution",
+        "icon": "👑",
+        "type": "boss",
+        "xpReward": 70,
+        "exercises": [
+          {
+            "id": "u3_b1",
+            "type": "multiple_choice",
+            "prompt": "Boss Challenge 1/2: You are waiting for a NY AM Silver Bullet (10:00–11:00 EST). An FVG forms at 11:18 EST. What do you do?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Pass on the setup—it formed outside the 10:00–11:00 EST Silver Bullet window",
+                "isCorrect": true,
+                "why": "Correct! Strict time discipline prevents forcing trades after the algorithmic window closes."
+              },
+              {
+                "id": "b",
+                "text": "Enter anyway and call it a Silver Bullet",
+                "isCorrect": false,
+                "why": "If it is outside 10:00–11:00 EST, it is not a NY AM Silver Bullet."
+              },
+              {
+                "id": "c",
+                "text": "Move your chart to UTC to make it fit",
+                "isCorrect": false,
+                "why": "Changing display timezone does not change New York EST time."
+              },
+              {
+                "id": "d",
+                "text": "Fade the FVG automatically",
+                "isCorrect": false,
+                "why": "No-trade means staying flat, not blindly fading."
+              }
+            ]
+          },
+          {
+            "id": "u3_b2",
+            "type": "multiple_choice",
+            "prompt": "Boss Challenge 2/2: On a Bearish Power of 3 day (OHLC), what should London Open typically do?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Manipulate upward (Judas Swing) above the Asian High to sweep BSL before NY drops",
+                "isCorrect": true,
+                "why": "Exact! On a bearish day (Open-High-Low-Close), London engineers the High of Day above Asia before Distribution down."
+              },
+              {
+                "id": "b",
+                "text": "Sweep Asian Low and rally all day",
+                "isCorrect": false,
+                "why": "That describes a Bullish PO3 day (OLHC)."
+              },
+              {
+                "id": "c",
+                "text": "Stay completely flat until 16:00 EST",
+                "isCorrect": false,
+                "why": "London Open is the primary Manipulation window."
+              },
+              {
+                "id": "d",
+                "text": "Close the market for European lunch",
+                "isCorrect": false,
+                "why": "London Open is 02:00–05:00 EST."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unit_4",
+    "number": 4,
+    "title": "Pro Execution: 2022 Model, SMT & Risk",
+    "level": "Professional",
+    "color": "violet",
+    "bannerBg": "from-violet-600/25 to-violet-900/10 border-violet-500/40",
+    "badgeColor": "text-violet-400",
+    "description": "Synthesize Top-Down IRL↔ERL Daily Bias, SMT Divergence, the complete ICT 2022 Model, and institutional 1% risk management.",
+    "lessons": [
+      {
+        "id": "u4_l1",
+        "title": "Daily Bias (IRL ↔ ERL)",
+        "icon": "🧭",
+        "type": "standard",
+        "xpReward": 30,
+        "exercises": [
+          {
+            "id": "u4_l1_e1",
+            "type": "multiple_choice",
+            "prompt": "How does price continuously deliver in the ICT IRL ↔ ERL framework?",
+            "options": [
+              {
+                "id": "a",
+                "text": "From Internal Range Liquidity (FVGs/OBs) to External Range Liquidity (Swing Highs/Lows, PDH/PDL) and back",
+                "isCorrect": true,
+                "why": "Correct! Once price sweeps ERL and shifts, it targets IRL; once it taps IRL in Discount/Premium, it targets opposing ERL."
+              },
+              {
+                "id": "b",
+                "text": "Randomly without any reference to prior highs or lows",
+                "isCorrect": false,
+                "why": "Algorithmic delivery is engineered around liquidity pools and imbalances."
+              },
+              {
+                "id": "c",
+                "text": "Only from 1-minute FVGs to 1-minute highs",
+                "isCorrect": false,
+                "why": "Daily Bias relies on Higher Timeframe (Daily / 4H) IRL and ERL."
+              },
+              {
+                "id": "d",
+                "text": "Strictly along 200-EMA trendlines",
+                "isCorrect": false,
+                "why": "EMAs are not part of IRL/ERL."
+              }
+            ]
+          },
+          {
+            "id": "u4_l1_e2",
+            "type": "multiple_choice",
+            "prompt": "On the Daily chart, price just swept Previous Day Low (ERL) and closed back inside with a 1H Bullish MSS. What is your next likely Draw on Liquidity?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Opposing Internal FVG or Previous Day High (PDH) / opposing ERL",
+                "isCorrect": true,
+                "why": "Spot on! Sweeping PDL + LTF MSS shifts the draw upward toward opposing imbalances and PDH."
+              },
+              {
+                "id": "b",
+                "text": "Short immediately because PDL was touched",
+                "isCorrect": false,
+                "why": "Shorting into a swept PDL after a Bullish MSS fights the institutional reversal."
+              },
+              {
+                "id": "c",
+                "text": "Stay bearish until Weekly High breaks",
+                "isCorrect": false,
+                "why": "Waiting for Weekly High misses the entire daily expansion."
+              },
+              {
+                "id": "d",
+                "text": "Nothing—PDL sweeps end trading for the week",
+                "isCorrect": false,
+                "why": "PDL sweeps are prime intraday catalysts."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "u4_l2",
+        "title": "SMT Divergence",
+        "icon": "🔀",
+        "type": "standard",
+        "xpReward": 30,
+        "exercises": [
+          {
+            "id": "u4_l2_e1",
+            "type": "multiple_choice",
+            "prompt": "ES makes a Lower Low (sweeping SSL) during NY AM, while NQ holds a Higher Low. What is this, and how do you use it?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Bullish SMT Divergence—confirming the ES sweep is manipulation; pair with a Killzone MSS to long (preferring stronger NQ)",
+                "isCorrect": true,
+                "why": "Correct! SMT is a confirmation layer proving accumulation/manipulation between correlated pairs."
+              },
+              {
+                "id": "b",
+                "text": "Bearish SMT—short both ES and NQ immediately",
+                "isCorrect": false,
+                "why": "Lower Low vs. Higher Low at support is Bullish SMT, not Bearish."
+              },
+              {
+                "id": "c",
+                "text": "A data feed error from your broker",
+                "isCorrect": false,
+                "why": "Correlated divergence at key levels is a deliberate institutional footprint."
+              },
+              {
+                "id": "d",
+                "text": "A standalone entry signal that needs no MSS or Killzone",
+                "isCorrect": false,
+                "why": "SMT is never a standalone entry; always pair it with Time and an MSS/FVG."
+              }
+            ]
+          },
+          {
+            "id": "u4_l2_e2",
+            "type": "multiple_choice",
+            "prompt": "How do you spot Bearish SMT between inversely correlated EUR/USD and DXY (US Dollar Index)?",
+            "options": [
+              {
+                "id": "a",
+                "text": "EUR/USD makes a Lower High while DXY makes a Lower Low (or EUR makes a Higher High while DXY holds a Higher Low)",
+                "isCorrect": true,
+                "why": "Exactly! When inversely correlated assets fail to mirror each other at a key high/low, Smart Money divergence is present."
+              },
+              {
+                "id": "b",
+                "text": "Both EUR/USD and DXY rally together",
+                "isCorrect": false,
+                "why": "They are inversely correlated; a crack in inverse symmetry signals SMT."
+              },
+              {
+                "id": "c",
+                "text": "DXY is closed during London session",
+                "isCorrect": false,
+                "why": "DXY trades during London and NY."
+              },
+              {
+                "id": "d",
+                "text": "EUR/USD and DXY have identical tick prices",
+                "isCorrect": false,
+                "why": "They trade on completely different price scales."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "u4_l3",
+        "title": "ICT 2022 & Silver Bullet Models",
+        "icon": "🏆",
+        "type": "standard",
+        "xpReward": 35,
+        "exercises": [
+          {
+            "id": "u4_l3_e1",
+            "type": "sequence",
+            "prompt": "Sequence the 4 mandatory steps of a Bearish ICT 2022 Model:",
+            "correctOrder": [
+              "HTF Buy-Side Liquidity (BSL) Sweep during a Killzone",
+              "LTF Bearish Displacement & Market Structure Shift (MSS)",
+              "Retracement into the Bearish FVG (SIBI) in Premium",
+              "Target opposing Sell-Side Liquidity (SSL)"
+            ],
+            "explanation": "All 4 steps must align: Sweep BSL → Displacement + MSS → SIBI entry in Premium → Target SSL."
+          },
+          {
+            "id": "u4_l3_e2",
+            "type": "chart_spotter",
+            "symbol": "ES · 5M (10:05 EST Silver Bullet)",
+            "prompt": "C2 swept 5900.00 PDH. Tap the candle that delivers the Bearish MSS close below C1 Low (5892.00) and completes the SIBI.",
+            "candles": [
+              {
+                "t": "C1",
+                "o": 5894,
+                "h": 5899.5,
+                "l": 5892,
+                "c": 5898.5
+              },
+              {
+                "t": "C2",
+                "o": 5898.5,
+                "h": 5904,
+                "l": 5895,
+                "c": 5896
+              },
+              {
+                "t": "C3",
+                "o": 5896,
+                "h": 5896.5,
+                "l": 5885,
+                "c": 5886
+              },
+              {
+                "t": "C4",
+                "o": 5886,
+                "h": 5889,
+                "l": 5880,
+                "c": 5881.5
+              },
+              {
+                "t": "C5",
+                "o": 5881.5,
+                "h": 5892.5,
+                "l": 5881,
+                "c": 5884
+              },
+              {
+                "t": "C6",
+                "o": 5884,
+                "h": 5884.5,
+                "l": 5874.5,
+                "c": 5875.5
+              }
+            ],
+            "overlays": [
+              {
+                "label": "PDH / BSL (5900)",
+                "price": 5900,
+                "style": "bsl"
+              },
+              {
+                "label": "SIBI (5889–5895)",
+                "price": 5892,
+                "style": "fvg"
+              },
+              {
+                "label": "MSS Level (5892)",
+                "price": 5892,
+                "style": "ssl"
+              }
+            ],
+            "target": {
+              "kind": "candle",
+              "index": 3
+            },
+            "statKey": "fvgsSpotted",
+            "explanation": "C3 breaks below 5892.00, and C4 (high 5889.00) locks in the 6-point Bearish SIBI between C2 Low (5895.00) and C4 High (5889.00)."
+          }
+        ]
+      },
+      {
+        "id": "u4_l4",
+        "title": "Risk, Partials & Journaling",
+        "icon": "🛡️",
+        "type": "standard",
+        "xpReward": 30,
+        "exercises": [
+          {
+            "id": "u4_l4_e1",
+            "type": "multiple_choice",
+            "prompt": "You have a $10,000 account and risk 1% ($100) per trade on EUR/USD with a 20-pip Stop-Loss ($10/pip per 1.00 standard lot). What is your exact position size?",
+            "options": [
+              {
+                "id": "a",
+                "text": "0.50 standard lots ($5/pip × 20 pips = $100 risk)",
+                "isCorrect": true,
+                "why": "Exact math! Position Size = Risk $ / (SL pips × Pip Value) = $100 / (20 × $10) = 0.50 lots."
+              },
+              {
+                "id": "b",
+                "text": "1.00 standard lot ($200 risk)",
+                "isCorrect": false,
+                "why": "1.00 lot with a 20-pip SL risks $200 (2%), doubling your planned risk."
+              },
+              {
+                "id": "c",
+                "text": "0.10 mini lots ($20 risk)",
+                "isCorrect": false,
+                "why": "0.10 lots only risks $20 (0.2%)."
+              },
+              {
+                "id": "d",
+                "text": "5.00 standard lots",
+                "isCorrect": false,
+                "why": "5.00 lots would risk $1,000 (10%) on a 20-pip stop!"
+              }
+            ]
+          },
+          {
+            "id": "u4_l4_e2",
+            "type": "multiple_choice",
+            "prompt": "Price moves 90% of the way toward your Stop-Loss. What is the professional institutional rule?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Accept the structural invalidation—never widen your Stop-Loss",
+                "isCorrect": true,
+                "why": "Correct! Widening stops breaks your R:R math and turns controlled 1% losses into account blowups."
+              },
+              {
+                "id": "b",
+                "text": "Widen the Stop-Loss by 30 pips to give it room",
+                "isCorrect": false,
+                "why": "Widening a stop after invalidation is an emotional mistake."
+              },
+              {
+                "id": "c",
+                "text": "Remove the Stop-Loss completely",
+                "isCorrect": false,
+                "why": "Removing stops exposes the entire account to tail risk."
+              },
+              {
+                "id": "d",
+                "text": "Triple your position size to average down",
+                "isCorrect": false,
+                "why": "Martingale averaging into a losing trade violates risk management."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "u4_boss",
+        "title": "Unit 4 Final Boss: Bearish 2022 Model Execution",
+        "icon": "👑",
+        "type": "boss",
+        "xpReward": 100,
+        "exercises": [
+          {
+            "id": "u4_b1",
+            "type": "trade_setup",
+            "direction": "short",
+            "symbol": "ES · 5M (10:05 EST Silver Bullet)",
+            "prompt": "Final Boss: C2 swept 5900 BSL to 5904, and C3–C4 left a SIBI (5889–5895). Place a SHORT Limit Setup: 1) Entry at SIBI 50% CE (5892), 2) Stop-Loss above C2 sweep high (5904+), 3) Take Profit at/below 5875 SSL.",
+            "candles": [
+              {
+                "t": "C1",
+                "o": 5894,
+                "h": 5899.5,
+                "l": 5892,
+                "c": 5898.5
+              },
+              {
+                "t": "C2",
+                "o": 5898.5,
+                "h": 5904,
+                "l": 5895,
+                "c": 5896
+              },
+              {
+                "t": "C3",
+                "o": 5896,
+                "h": 5896.5,
+                "l": 5885,
+                "c": 5886
+              },
+              {
+                "t": "C4",
+                "o": 5886,
+                "h": 5889,
+                "l": 5880,
+                "c": 5881.5
+              },
+              {
+                "t": "C5",
+                "o": 5881.5,
+                "h": 5892.5,
+                "l": 5881,
+                "c": 5884
+              }
+            ],
+            "overlays": [
+              {
+                "label": "C2 Sweep High (5904)",
+                "price": 5904,
+                "style": "bsl"
+              },
+              {
+                "label": "SIBI 50% CE (5892)",
+                "price": 5892,
+                "style": "fvg"
+              },
+              {
+                "label": "SSL Target (5875)",
+                "price": 5875,
+                "style": "ssl"
+              }
+            ],
+            "tickSize": 1,
+            "validRanges": {
+              "entry": [
+                5889,
+                5896
+              ],
+              "sl": [
+                5903,
+                5912
+              ],
+              "tp": [
+                5864,
+                5878
+              ],
+              "minRR": 1.3
+            },
+            "statKey": "setupsCompleted",
+            "explanation": "Master-level execution! Shorting 5892 (SIBI CE) with SL at 5904.50–5905 and TP at 5875 SSL (or 5867 for 2R) follows every rule of the 2022 Model."
+          },
+          {
+            "id": "u4_b2",
+            "type": "multiple_choice",
+            "prompt": "Final Check: What 4 elements must be logged in every post-trade journal entry?",
+            "options": [
+              {
+                "id": "a",
+                "text": "HTF Bias, Session/Killzone, PD Array used, R-multiple & annotated chart screenshots",
+                "isCorrect": true,
+                "why": "Congratulations! Disciplined journaling turns discretionary observations into repeatable statistical edge."
+              },
+              {
+                "id": "b",
+                "text": "Only whether the trade made or lost dollars",
+                "isCorrect": false,
+                "why": "Dollar P&L alone hides process errors and luck."
+              },
+              {
+                "id": "c",
+                "text": "Your mood and favorite indicator color",
+                "isCorrect": false,
+                "why": "Focus on objective HTF bias, session, PD array, and R-multiple."
+              },
+              {
+                "id": "d",
+                "text": "Nothing—only journal losing trades",
+                "isCorrect": false,
+                "why": "Journaling winners and losers builds your playbook."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unit_5",
+    "number": 5,
+    "title": "Institutional Risk Management & Expectancy",
+    "level": "All Levels · Essential",
+    "color": "rose",
+    "bannerBg": "from-rose-600/25 to-rose-900/10 border-rose-500/40",
+    "badgeColor": "text-rose-400",
+    "description": "Protect capital first. Master fixed-fractional futures sizing (ES/NQ/MES/MNQ), Van Tharp R-Multiple Expectancy, drawdown recovery math, and correlation limits.",
+    "lessons": [
+      {
+        "id": "u5_l1",
+        "title": "Fixed Fractional & Futures Sizing",
+        "icon": "⚖️",
+        "type": "standard",
+        "xpReward": 30,
+        "exercises": [
+          {
+            "id": "u5_l1_e1",
+            "type": "multiple_choice",
+            "prompt": "You have a $50,000 account and risk 1% ($500) per trade. On E-mini S&P 500 (ES, $50/point), your structural stop-loss is 5.0 points away. How many ES contracts do you trade?",
+            "options": [
+              {
+                "id": "a",
+                "text": "2 ES contracts (5 pts × $50 = $250 risk/contract → $500 / $250 = 2)",
+                "isCorrect": true,
+                "why": "Exact! Contracts = (Equity × Risk%) / (Stop Points × Point Value) = $500 / $250 = 2 ES contracts."
+              },
+              {
+                "id": "b",
+                "text": "5 ES contracts ($1,250 risk)",
+                "isCorrect": false,
+                "why": "5 ES contracts with a 5-point stop risks $1,250 (2.5%), more than double your 1% limit."
+              },
+              {
+                "id": "c",
+                "text": "10 ES contracts ($2,500 risk)",
+                "isCorrect": false,
+                "why": "10 ES contracts risks $2,500 (5%). You would trade 20 Micro ES (MES, $5/pt) for $500 risk, not 10 ES."
+              },
+              {
+                "id": "d",
+                "text": "1 ES contract ($250 risk) only",
+                "isCorrect": false,
+                "why": "1 ES only uses 0.5% risk; 2 ES matches your exact 1% ($500) budget."
+              }
+            ]
+          },
+          {
+            "id": "u5_l1_e2",
+            "type": "multiple_choice",
+            "prompt": "On E-mini Nasdaq-100 (NQ, $20/point), your stop-loss is 12 points and your max risk is $400. What does fixed-fractional sizing dictate?",
+            "options": [
+              {
+                "id": "a",
+                "text": "1 NQ contract ($240 risk) or 8 Micro MNQ ($2/pt = $192, or 16 MNQ = $384) — always round down, never up",
+                "isCorrect": true,
+                "why": "Correct! $400 / (12 × $20 = $240) = 1.66 contracts. Always round down (1 NQ) or use Micros (MNQ) so you never exceed max risk."
+              },
+              {
+                "id": "b",
+                "text": "Round up to 2 NQ contracts ($480 risk)",
+                "isCorrect": false,
+                "why": "Rounding up breaches your $400 max risk rule by 20%."
+              },
+              {
+                "id": "c",
+                "text": "Tighten your structural stop from 12 pts to 8 pts just to fit 2 contracts",
+                "isCorrect": false,
+                "why": "Never move a structural stop inside liquidity just to force extra contracts."
+              },
+              {
+                "id": "d",
+                "text": "Trade 2 NQ and remove the stop-loss",
+                "isCorrect": false,
+                "why": "Trading without a stop-loss invites account ruin."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "u5_l2",
+        "title": "Expectancy & R-Multiples",
+        "icon": "📈",
+        "type": "standard",
+        "xpReward": 30,
+        "exercises": [
+          {
+            "id": "u5_l2_e1",
+            "type": "multiple_choice",
+            "prompt": "Using Van Tharp's formula E = (Win% × Avg Win R) − (Loss% × Avg Loss R), which trader actually makes more money over 100 trades?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Trader B: 40% Win Rate, 2.5R Avg Win, 1.0R Avg Loss (+0.40R expectancy)",
+                "isCorrect": true,
+                "why": "Math wins! Trader B: (0.40 × 2.5) − (0.60 × 1.0) = +0.40R per trade. A 65% win rate with 0.8R avg win yields (0.65×0.8)−(0.35×1) = +0.17R (or negative if losses slip to 1.3R)."
+              },
+              {
+                "id": "b",
+                "text": "Trader A: 65% Win Rate, 0.8R Avg Win, 1.2R Avg Loss",
+                "isCorrect": false,
+                "why": "Check the math: (0.65 × 0.8) − (0.35 × 1.2) = 0.52 − 0.42 = +0.10R, four times weaker than Trader B!"
+              },
+              {
+                "id": "c",
+                "text": "Win rate alone determines profitability",
+                "isCorrect": false,
+                "why": "A high win rate with poor R:R or oversized losses can still have negative expectancy."
+              },
+              {
+                "id": "d",
+                "text": "Both make identical returns",
+                "isCorrect": false,
+                "why": "+0.40R vs +0.10R is a 4× difference in edge."
+              }
+            ]
+          },
+          {
+            "id": "u5_l2_e2",
+            "type": "multiple_choice",
+            "prompt": "Why should you measure expectancy in R-multiples rather than raw dollars?",
+            "options": [
+              {
+                "id": "a",
+                "text": "R-multiples normalize performance independent of account size, making 30–50+ trade samples directly comparable",
+                "isCorrect": true,
+                "why": "Spot on! +0.40R means earning $0.40 for every $1.00 risked whether your account is $10,000 or $500,000."
+              },
+              {
+                "id": "b",
+                "text": "R-multiples hide losing trades from your journal",
+                "isCorrect": false,
+                "why": "Every loss is explicitly logged as -1.0R (or worse if slipped)."
+              },
+              {
+                "id": "c",
+                "text": "Brokers calculate commissions in R-multiples",
+                "isCorrect": false,
+                "why": "R-multiples are a risk-management metric, not a broker fee."
+              },
+              {
+                "id": "d",
+                "text": "You only need 3 trades to confirm positive expectancy",
+                "isCorrect": false,
+                "why": "30–50+ trades is the minimum sample to evaluate expectancy reliably."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "u5_l3",
+        "title": "Drawdown Asymmetry & Streaks",
+        "icon": "📉",
+        "type": "standard",
+        "xpReward": 30,
+        "exercises": [
+          {
+            "id": "u5_l3_e1",
+            "type": "multiple_choice",
+            "prompt": "Because percentage losses and gains are asymmetric, if an account suffers a 50% drawdown, what percentage gain is required just to get back to breakeven?",
+            "options": [
+              {
+                "id": "a",
+                "text": "100% gain (doubling the remaining capital)",
+                "isCorrect": true,
+                "why": "Exact! Gain Needed % = DD / (100 - DD) × 100. Losing 50% of $10k leaves $5k; turning $5k back into $10k requires +100%."
+              },
+              {
+                "id": "b",
+                "text": "50% gain",
+                "isCorrect": false,
+                "why": "+50% on $5,000 only brings you to $7,500—still 25% below your peak."
+              },
+              {
+                "id": "c",
+                "text": "66.7% gain",
+                "isCorrect": false,
+                "why": "66.7% is the gain needed to recover from a 40% drawdown."
+              },
+              {
+                "id": "d",
+                "text": "25% gain",
+                "isCorrect": false,
+                "why": "25% is the gain needed to recover from a 20% drawdown."
+              }
+            ]
+          },
+          {
+            "id": "u5_l3_e2",
+            "type": "multiple_choice",
+            "prompt": "Even a profitable 45% win-rate strategy will hit a 10-loss streak over a few hundred trades. Compare 10 consecutive losses at 1% risk vs. 5% risk:",
+            "options": [
+              {
+                "id": "a",
+                "text": "1% risk = 9.6% drawdown (needs 10.6% to recover); 5% risk = 40.1% drawdown (needs 67% to recover)",
+                "isCorrect": true,
+                "why": "Correct! Using 1 - (1 - r)^10, risking 1% keeps a 10-loss streak under 10%, while 5% risk puts you in a 40.1% hole."
+              },
+              {
+                "id": "b",
+                "text": "1% risk = 10% drawdown; 5% risk = 50% drawdown exactly",
+                "isCorrect": false,
+                "why": "Because fixed fractional scales down on remaining equity, it is 9.6% vs 40.1%—still devastating at 5%."
+              },
+              {
+                "id": "c",
+                "text": "10-loss streaks never happen to ICT strategies",
+                "isCorrect": false,
+                "why": "Statistically, 10-loss streaks happen to every strategy over large samples."
+              },
+              {
+                "id": "d",
+                "text": "5% risk recovers faster during a losing streak",
+                "isCorrect": false,
+                "why": "Higher risk deepens drawdowns exponentially and increases risk of ruin."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "u5_l4",
+        "title": "Correlation & Daily Loss Limits",
+        "icon": "🛑",
+        "type": "standard",
+        "xpReward": 30,
+        "exercises": [
+          {
+            "id": "u5_l4_e1",
+            "type": "multiple_choice",
+            "prompt": "Your max risk per trade is 1%. You see a Bullish 2022 Model on ES and an identical setup on NQ at 10:05 EST. If you put 1% risk on ES AND 1% risk on NQ simultaneously, what is your true portfolio risk?",
+            "options": [
+              {
+                "id": "a",
+                "text": "~2% correlated risk on the same US equity index move—split 0.5% + 0.5% or pick the stronger asset via SMT",
+                "isCorrect": true,
+                "why": "Smart! ES and NQ are heavily positively correlated. Putting 1% on each doubles your effective exposure to one macro move."
+              },
+              {
+                "id": "b",
+                "text": "0% because they hedge each other",
+                "isCorrect": false,
+                "why": "Going long both ES and NQ compounds exposure, it does not hedge."
+              },
+              {
+                "id": "c",
+                "text": "1% total because they are different tickers",
+                "isCorrect": false,
+                "why": "Correlated assets move together during Killzones; treat combined exposure as one bet."
+              },
+              {
+                "id": "d",
+                "text": "You should always trade 3 correlated pairs at 2% each",
+                "isCorrect": false,
+                "why": "That creates 6% single-event risk!"
+              }
+            ]
+          },
+          {
+            "id": "u5_l4_e2",
+            "type": "sequence",
+            "prompt": "Order the institutional Daily Risk Protocol when you hit your -2R Daily Loss Limit:",
+            "correctOrder": [
+              "Close the losing trade at the pre-defined structural Stop-Loss",
+              "Stop trading for the day (hard -2R daily circuit breaker)",
+              "Log HTF bias, session, and execution errors in your journal",
+              "Return fresh at the next day's Killzone with normal 0.5%–1% size"
+            ],
+            "explanation": "A hard -2R daily circuit breaker eliminates revenge trading and protects your equity curve from emotional tilt."
+          }
+        ]
+      },
+      {
+        "id": "u5_boss",
+        "title": "Unit 5 Boss: Institutional Risk Desk Mastery",
+        "icon": "👑",
+        "type": "boss",
+        "xpReward": 80,
+        "exercises": [
+          {
+            "id": "u5_b1",
+            "type": "multiple_choice",
+            "prompt": "Boss Challenge 1/2: You enter a 15% drawdown. Following the Turtle Trader / Institutional protocol, how should you adjust risk per trade?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Scale down unit risk (e.g., cut 1% risk to 0.5%–0.8%) until equity recovers toward highs",
+                "isCorrect": true,
+                "why": "Correct! Reducing risk during drawdowns slows capital erosion and preserves your mental capital for the recovery."
+              },
+              {
+                "id": "b",
+                "text": "Double your risk to 2%–4% to win it back in one trade",
+                "isCorrect": false,
+                "why": "Martingale sizing during a drawdown is the #1 cause of blown accounts."
+              },
+              {
+                "id": "c",
+                "text": "Switch to 1-minute charts with 10x leverage",
+                "isCorrect": false,
+                "why": "Increasing frequency and leverage during a drawdown accelerates ruin."
+              },
+              {
+                "id": "d",
+                "text": "Widen stops without reducing contract size",
+                "isCorrect": false,
+                "why": "Wider stops with the same contracts increases dollar risk."
+              }
+            ]
+          },
+          {
+            "id": "u5_b2",
+            "type": "multiple_choice",
+            "prompt": "Boss Challenge 2/2: Over 50 Silver Bullet trades, you have 22 wins averaging +2.2R and 28 losses averaging -1.0R. What is your R-Expectancy?",
+            "options": [
+              {
+                "id": "a",
+                "text": "+0.408R per trade — strong positive edge (Van Tharp pro range is 0.2R–0.8R)",
+                "isCorrect": true,
+                "why": "Exact! Win% = 22/50 = 0.44; Loss% = 0.56. E = (0.44 × 2.2) − (0.56 × 1.0) = 0.968 − 0.56 = +0.408R."
+              },
+              {
+                "id": "b",
+                "text": "-0.12R — losing strategy because win rate is below 50%",
+                "isCorrect": false,
+                "why": "With 2.2R winners, a 44% win rate is highly profitable (+0.408R)."
+              },
+              {
+                "id": "c",
+                "text": "+1.20R per trade",
+                "isCorrect": false,
+                "why": "Remember to weight by Win% (0.44) and Loss% (0.56)."
+              },
+              {
+                "id": "d",
+                "text": "0.00R breakeven",
+                "isCorrect": false,
+                "why": "0.968 − 0.56 = +0.408R."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

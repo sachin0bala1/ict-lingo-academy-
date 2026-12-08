@@ -1,0 +1,248 @@
+"""Content invariants for the legacy curriculum (PLAN gate G3, task P2-09).
+
+Ids, multiple choice, candles, chart targets, sequences, lesson/guide pairing and trade
+setups. Known violations are strict xfails from known_violations.py (ledger ids).
+All prices, levels and thresholds are read from content/legacy/*.json, the prompts, or
+src/legacy/app.js; nothing is hand-typed here.
+"""
+import collections
+import math
+from fractions import Fraction
+
+import pytest
+
+import contentlib as C
+from known_violations import param, xfail_if_known
+
+UNITS = C.units()
+LESSONS = C.lessons()
+EXERCISES = C.exercises()
+MC = C.exercises("multiple_choice")
+CHARTED = C.charted_exercises()
+SPOTTERS = C.exercises("chart_spotter")
+SEQUENCES = C.exercises("sequence")
+SETUPS = C.exercises("trade_setup")
+
+
+def dupes(values):
+    return sorted(v for v, n in collections.Counter(values).items() if n > 1)
+
+
+# =============================================================================== ids
+
+def test_unit_ids_and_numbers_are_unique_and_sequential():
+    assert dupes(u["id"] for u in UNITS) == []
+    assert [u["number"] for u in UNITS] == list(range(1, len(UNITS) + 1))
+    assert [u["id"] for u in UNITS] == [f"unit_{u['number']}" for u in UNITS]
+
+
+def test_lesson_ids_unique():
+    assert dupes(lesson["id"] for lesson in LESSONS) == []
+
+
+def test_exercise_ids_unique():
+    assert dupes(ex["id"] for ex in EXERCISES) == []
+
+
+def test_ids_unique_across_units_lessons_and_exercises():
+    every = [u["id"] for u in UNITS] + [lesson["id"] for lesson in LESSONS] + [ex["id"] for ex in EXERCISES]
+    assert dupes(every) == []
+
+
+def test_lesson_and_exercise_ids_carry_their_unit_number():
+    wrong = [item["id"] for unit in UNITS for lesson in unit["lessons"]
+             for item in [lesson, *lesson["exercises"]]
+             if not item["id"].startswith(f"u{unit['number']}_")]
+    assert wrong == []
+
+
+def test_badge_ids_unique():
+    assert dupes(b["id"] for b in C.badges()) == []
+
+
+def test_each_unit_has_exactly_one_boss_and_it_is_last():
+    bad = [u["id"] for u in UNITS
+           if [lesson["type"] for lesson in u["lessons"]].count("boss") != 1 or u["lessons"][-1]["type"] != "boss"]
+    assert bad == []
+
+
+def test_every_lesson_has_a_guide_and_every_guide_a_lesson():
+    lesson_ids = {lesson["id"] for lesson in LESSONS}
+    guide_ids = set(C.guides())
+    assert sorted(lesson_ids - guide_ids) == [], "lessons without a guide"
+    assert sorted(guide_ids - lesson_ids) == [], "guides for unknown lessons"
+
+
+def test_stat_keys_exist_in_legacy_default_state():
+    keys = C.default_stats_keys()
+    bad = [(ex["id"], ex["statKey"]) for ex in EXERCISES if "statKey" in ex and ex["statKey"] not in keys]
+    assert bad == []
+
+
+# =============================================================================== multiple choice
+
+@pytest.mark.parametrize("ex", [pytest.param(ex, id=ex["id"]) for ex in MC])
+def test_mc_exactly_one_correct_option(ex):
+    correct = [o["id"] for o in ex["options"] if o["isCorrect"] is True]
+    assert len(correct) == 1, f"correct options: {correct}"
+
+
+@pytest.mark.parametrize("ex", [pytest.param(ex, id=ex["id"]) for ex in MC])
+def test_mc_option_ids_and_texts_unique(ex):
+    assert dupes(o["id"] for o in ex["options"]) == []
+    assert dupes(o["text"].strip().lower() for o in ex["options"]) == []
+
+
+MAX_POSITION_SHARE = Fraction(2, 5)  # G3: no answer position correct more than 40% of the time
+
+
+@xfail_if_known("mc_answer_position_balance")
+def test_mc_answer_position_balance():
+    positions = collections.Counter(
+        next(i for i, o in enumerate(ex["options"]) if o["isCorrect"]) for ex in MC)
+    worst, count = positions.most_common(1)[0]
+    share = Fraction(count, len(MC))
+    assert share <= MAX_POSITION_SHARE, (
+        f"position {'abcdefgh'[worst]!r} is correct in {count}/{len(MC)} MC items "
+        f"({float(share):.0%} > {float(MAX_POSITION_SHARE):.0%}); distribution {dict(sorted(positions.items()))}")
+
+
+# =============================================================================== candles
+
+def _candle_cases():
+    return [pytest.param(ex, id=ex["id"]) for ex in CHARTED]
+
+
+@pytest.mark.parametrize("ex", _candle_cases())
+def test_candle_ohlc_sanity(ex):
+    bad = []
+    for i, c in enumerate(ex["candles"]):
+        vals = [c[k] for k in "ohlc"]
+        if not all(isinstance(v, (int, float)) and math.isfinite(v) and v > 0 for v in vals):
+            bad.append((i, c["t"], "non-finite or non-positive price"))
+            continue
+        if c["h"] < max(c["o"], c["c"]):
+            bad.append((i, c["t"], "high below max(open, close)"))
+        if c["l"] > min(c["o"], c["c"]):
+            bad.append((i, c["t"], "low above min(open, close)"))
+    assert bad == []
+
+
+@pytest.mark.parametrize("ex", _candle_cases())
+def test_candle_labels_unique(ex):
+    assert dupes(c["t"] for c in ex["candles"]) == []
+
+
+# =============================================================================== chart spotter
+
+@pytest.mark.parametrize("ex", [pytest.param(ex, id=ex["id"]) for ex in SPOTTERS])
+def test_chart_spotter_target_index_in_range(ex):
+    t = ex["target"]
+    assert t["kind"] == "candle"
+    assert isinstance(t["index"], int) and not isinstance(t["index"], bool)
+    assert 0 <= t["index"] < len(ex["candles"]), f"target {t['index']} outside 0..{len(ex['candles']) - 1}"
+
+
+# =============================================================================== sequence
+
+@pytest.mark.parametrize("ex", [pytest.param(ex, id=ex["id"]) for ex in SEQUENCES])
+def test_sequence_has_2_to_6_unique_non_empty_steps(ex):
+    steps = ex["correctOrder"]
+    assert 2 <= len(steps) <= 6
+    assert all(isinstance(s, str) and s.strip() for s in steps)
+    # unique after trimming: the legacy grader compares strings, so twins are ambiguous (CA-m5)
+    assert dupes(s.strip() for s in steps) == []
+
+
+@pytest.mark.parametrize("ex", [pytest.param(ex, id=ex["id"]) for ex in SEQUENCES])
+def test_sequence_fits_legacy_renderer_slots(ex):
+    """The legacy renderer hard-codes its answer slots (CA-m5); a longer sequence would be
+    impossible to answer. Becomes a no-op once the renderer stops using a fixed list."""
+    slots = C.legacy_sequence_slots()
+    if slots is not None:
+        assert len(ex["correctOrder"]) <= slots
+
+
+# =============================================================================== trade setup
+
+def _setup_cases(check):
+    return [param(check, ex["id"], ex) for ex in SETUPS]
+
+
+@pytest.mark.parametrize("ex", [pytest.param(ex, id=ex["id"]) for ex in SETUPS])
+def test_trade_ranges_well_formed_and_ordered_for_direction(ex):
+    vr = ex["validRanges"]
+    e, s, t = C.rng(vr["entry"]), C.rng(vr["sl"]), C.rng(vr["tp"])
+    assert all(lo <= hi for lo, hi in (e, s, t))
+    if ex["direction"] == "long":
+        assert s[1] < e[0] and e[1] < t[0], "long needs every SL < every entry < every TP"
+    else:
+        assert t[1] < e[0] and e[1] < s[0], "short needs every TP < every entry < every SL"
+
+
+@pytest.mark.parametrize("ex", [pytest.param(ex, id=ex["id"]) for ex in SETUPS])
+def test_trade_stated_levels_are_derivable(ex):
+    """Sanity for the derivations below: the prompt states an entry zone, and the stop and
+    target levels read from the overlays are numbers the prompt itself mentions."""
+    assert C.stated_entry_zone(ex) is not None, "prompt states no entry zone"
+    stop, target = C.stop_and_target_levels(ex)
+    assert stop is not None and target is not None
+    nums = C.prompt_numbers(ex["prompt"])
+    assert stop in nums, f"derived stop level {stop} not mentioned in the prompt"
+    assert target in nums, f"derived target level {target} not mentioned in the prompt"
+
+
+@pytest.mark.parametrize("ex", _setup_cases("trade_stop_beyond_stated_level"))
+def test_trade_stop_beyond_stated_level(ex):
+    stop, _ = C.stop_and_target_levels(ex)
+    lo, hi = C.rng(ex["validRanges"]["sl"])
+    if ex["direction"] == "long":
+        assert hi < stop, f"accepted SL up to {hi} is not below the stated level {stop}"
+    else:
+        assert lo > stop, f"accepted SL from {lo} is not above the stated level {stop}"
+
+
+@pytest.mark.parametrize("ex", _setup_cases("trade_target_at_or_beyond_stated_level"))
+def test_trade_target_at_or_beyond_stated_level(ex):
+    _, target = C.stop_and_target_levels(ex)
+    lo, hi = C.rng(ex["validRanges"]["tp"])
+    if ex["direction"] == "long":
+        assert lo >= target, f"accepted TP from {lo} is below the stated target {target}"
+    else:
+        assert hi <= target, f"accepted TP up to {hi} is above the stated target {target}"
+
+
+@pytest.mark.parametrize("ex", _setup_cases("trade_entry_inside_stated_zone"))
+def test_trade_entry_inside_stated_zone(ex):
+    zlo, zhi = C.stated_entry_zone(ex)
+    lo, hi = C.rng(ex["validRanges"]["entry"])
+    assert zlo <= lo and hi <= zhi, f"accepted entry {lo}..{hi} not inside the stated zone {zlo}..{zhi}"
+
+
+@pytest.mark.parametrize("ex", [param("trade_minrr_matches_prompt", ex["id"], ex)
+                                for ex in SETUPS if C.stated_min_rr(ex) is not None])
+def test_trade_minrr_matches_prompt(ex):
+    assert C.num(ex["validRanges"]["minRR"]) == C.stated_min_rr(ex), (
+        f"graded minRR {ex['validRanges']['minRR']} vs prompt 1:{C.stated_min_rr(ex)}")
+
+
+@pytest.mark.parametrize("ex", _setup_cases("trade_min_rr_reachable_across_entry_range"))
+def test_trade_min_rr_reachable_across_entry_range(ex):
+    """G3: the required minimum R:R (graded minRR, or the prompt's if stricter) is reachable
+    from EVERY entry the UI accepts, using a stop strictly beyond the stated level and a
+    target at/beyond the stated level, all inside the accepted ranges and on the UI grid."""
+    required = max(C.num(ex["validRanges"]["minRR"]), C.stated_min_rr(ex) or 0)
+    short = [(str(e), None if rr is None else round(float(rr), 3))
+             for e, rr in C.best_rr_per_entry(ex) if rr is None or rr < required]
+    assert short == [], f"entries that cannot reach 1:{float(required)} (entry, best R:R): {short}"
+
+
+@xfail_if_known("trade_single_min_rr_policy")
+def test_trade_single_min_rr_policy():
+    """G3: one consistent minimum R:R policy, shared by trade-setup grading and the
+    precision_rr ('Complete a Trade Setup with >= xR') badge check."""
+    graded = {ex["id"]: C.num(ex["validRanges"]["minRR"]) for ex in SETUPS}
+    badge = C.precision_rr_badge_threshold()
+    assert len(set(graded.values())) == 1 and set(graded.values()) == {badge}, (
+        f"minRR per setup {{{', '.join(f'{k}: {float(v)}' for k, v in graded.items())}}}, "
+        f"precision_rr badge threshold {float(badge)}")

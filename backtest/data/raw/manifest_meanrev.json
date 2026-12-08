@@ -1,0 +1,53 @@
+{
+  "source": "Yahoo Finance via yfinance",
+  "yfinance_version": "1.8.0",
+  "purpose": "holdout data for prereg/meanrev_v1.md (pre-registration commit af35ffb)",
+  "timestamp_convention": "daily: exchange session date (exchange-local)",
+  "files": [
+    {
+      "symbol": "^GSPC",
+      "interval": "1d",
+      "period_requested": "max",
+      "file": "GSPC_1d.csv",
+      "downloaded_at_utc": "2026-12-08T18:30:55.238336+00:00",
+      "first_bar": "1928-01-03",
+      "last_bar": "2026-12-08",
+      "rows": 24851,
+      "sha256": "6dfca4f46e025d0ccffdde8b91f3efd30859c0b8e7fdc2dcb701798050b37268"
+    },
+    {
+      "symbol": "YM=F",
+      "interval": "1d",
+      "period_requested": "max",
+      "file": "YM_F_1d.csv",
+      "downloaded_at_utc": "2026-12-08T18:30:56.411945+00:00",
+      "first_bar": "2002-04-05",
+      "last_bar": "2026-12-08",
+      "rows": 6212,
+      "sha256": "fc1b73c7c8f1fb41c56b4bb5bfeb2358af0f9a8caaa105827d6313d14ae25d8b"
+    },
+    {
+      "symbol": "RTY=F",
+      "interval": "1d",
+      "period_requested": "max",
+      "file": "RTY_F_1d.csv",
+      "downloaded_at_utc": "2026-12-08T18:30:56.771998+00:00",
+      "first_bar": "2017-07-10",
+      "last_bar": "2026-12-08",
+      "rows": 2371,
+      "sha256": "1d932427ae8b3508f687865592ac0e073c472775558c5101733db10204ac0618"
+    },
+    {
+      "symbol": "^GDAXI",
+      "interval": "1d",
+      "period_requested": "max",
+      "file": "GDAXI_1d.csv",
+      "downloaded_at_utc": "2026-12-08T18:30:57.035990+00:00",
+      "first_bar": "1987-12-30",
+      "last_bar": "2026-12-08",
+      "rows": 9849,
+      "sha256": "085beb5a4d63d91d5164b963ec67f33a741c24ea33733cbee85977a550d92f80"
+    }
+  ],
+  "missing": []
+}

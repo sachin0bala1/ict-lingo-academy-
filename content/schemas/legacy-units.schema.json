@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "content/schemas/legacy-units.schema.json",
+  "title": "ICT Lingo legacy curriculum (content/legacy/units.json)",
+  "description": "Shape of the curriculum extracted mechanically from the v0-legacy literals in task P2-08 (content/legacy/units.json). The same file also defines the companion legacy documents under $defs: guidesDocument (content/legacy/guides.json) and badgesDocument (content/legacy/badges.json). Structural rules only; cross-item invariants (unique ids, exactly one correct option, OHLC sanity, target ranges, trade-setup consistency, lesson/guide pairing) are checked in tests/content/test_invariants.py. Replaced by the schemaVersion 2 curriculum schema in Phase 3 (PLAN §3.2).",
+  "type": "array",
+  "minItems": 1,
+  "items": {"$ref": "#/$defs/unit"},
+  "$defs": {
+    "nonEmpty": {"type": "string", "minLength": 1},
+    "lessonId": {"type": "string", "pattern": "^u[0-9]+_(l[0-9]+|boss)$"},
+    "exerciseId": {"type": "string", "pattern": "^u[0-9]+_(l[0-9]+_e|b)[0-9]+$"},
+    "price": {"type": "number", "exclusiveMinimum": 0},
+    "range": {
+      "type": "array",
+      "prefixItems": [{"$ref": "#/$defs/price"}, {"$ref": "#/$defs/price"}],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "statKey": {"enum": ["liquiditySpotted", "fvgsSpotted", "setupsCompleted"]},
+
+    "unit": {
+      "type": "object",
+      "required": ["id", "number", "title", "level", "color", "bannerBg", "badgeColor", "description", "lessons"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^unit_[0-9]+$"},
+        "number": {"type": "integer", "minimum": 1},
+        "title": {"$ref": "#/$defs/nonEmpty"},
+        "level": {"$ref": "#/$defs/nonEmpty"},
+        "color": {"$ref": "#/$defs/nonEmpty"},
+        "bannerBg": {"$ref": "#/$defs/nonEmpty"},
+        "badgeColor": {"$ref": "#/$defs/nonEmpty"},
+        "description": {"$ref": "#/$defs/nonEmpty"},
+        "lessons": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/lesson"}}
+      }
+    },
+
+    "lesson": {
+      "type": "object",
+      "required": ["id", "title", "icon", "type", "xpReward", "exercises"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/lessonId"},
+        "title": {"$ref": "#/$defs/nonEmpty"},
+        "icon": {"$ref": "#/$defs/nonEmpty"},
+        "type": {"enum": ["standard", "boss"]},
+        "xpReward": {"type": "integer", "minimum": 1},
+        "exercises": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/exercise"}}
+      }
+    },
+
+    "exercise": {
+      "type": "object",
+      "required": ["id", "type", "prompt"],
+      "properties": {
+        "id": {"$ref": "#/$defs/exerciseId"},
+        "type": {"enum": ["multiple_choice", "chart_spotter", "sequence", "trade_setup"]},
+        "prompt": {"$ref": "#/$defs/nonEmpty"}
+      },
+      "allOf": [
+        {"if": {"properties": {"type": {"const": "multiple_choice"}}}, "then": {"$ref": "#/$defs/multipleChoice"}},
+        {"if": {"properties": {"type": {"const": "chart_spotter"}}}, "then": {"$ref": "#/$defs/chartSpotter"}},
+        {"if": {"properties": {"type": {"const": "sequence"}}}, "then": {"$ref": "#/$defs/sequence"}},
+        {"if": {"properties": {"type": {"const": "trade_setup"}}}, "then": {"$ref": "#/$defs/tradeSetup"}}
+      ]
+    },
+
+    "multipleChoice": {
+      "type": "object",
+      "required": ["id", "type", "prompt", "options"],
+      "additionalProperties": false,
+      "properties": {
+        "id": true, "type": true, "prompt": true,
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["id", "text", "isCorrect", "why"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type": "string", "pattern": "^[a-z]$"},
+              "text": {"$ref": "#/$defs/nonEmpty"},
+              "isCorrect": {"type": "boolean"},
+              "why": {"$ref": "#/$defs/nonEmpty"}
+            }
+          }
+        }
+      }
+    },
+
+    "candle": {
+      "type": "object",
+      "required": ["t", "o", "h", "l", "c"],
+      "additionalProperties": false,
+      "properties": {
+        "t": {"$ref": "#/$defs/nonEmpty"},
+        "o": {"$ref": "#/$defs/price"},
+        "h": {"$ref": "#/$defs/price"},
+        "l": {"$ref": "#/$defs/price"},
+        "c": {"$ref": "#/$defs/price"}
+      }
+    },
+    "overlay": {
+      "type": "object",
+      "required": ["label", "price", "style"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {"$ref": "#/$defs/nonEmpty"},
+        "price": {"$ref": "#/$defs/price"},
+        "style": {"enum": ["bsl", "ssl", "fvg", "ob", "eqh"], "description": "Keys of the renderer's colorMap in src/legacy/app.js."}
+      }
+    },
+
+    "chartSpotter": {
+      "type": "object",
+      "required": ["id", "type", "prompt", "symbol", "candles", "overlays", "target", "explanation"],
+      "additionalProperties": false,
+      "properties": {
+        "id": true, "type": true, "prompt": true,
+        "symbol": {"$ref": "#/$defs/nonEmpty"},
+        "candles": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/candle"}},
+        "overlays": {"type": "array", "items": {"$ref": "#/$defs/overlay"}},
+        "target": {
+          "type": "object",
+          "required": ["kind", "index"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"const": "candle"},
+            "index": {"type": "integer", "minimum": 0}
+          }
+        },
+        "statKey": {"$ref": "#/$defs/statKey"},
+        "explanation": {"$ref": "#/$defs/nonEmpty"}
+      }
+    },
+
+    "sequence": {
+      "type": "object",
+      "required": ["id", "type", "prompt", "correctOrder", "explanation"],
+      "additionalProperties": false,
+      "properties": {
+        "id": true, "type": true, "prompt": true,
+        "correctOrder": {"type": "array", "minItems": 2, "maxItems": 6, "uniqueItems": true, "items": {"$ref": "#/$defs/nonEmpty"}},
+        "explanation": {"$ref": "#/$defs/nonEmpty"}
+      }
+    },
+
+    "tradeSetup": {
+      "type": "object",
+      "required": ["id", "type", "prompt", "direction", "symbol", "candles", "overlays", "tickSize", "validRanges", "explanation"],
+      "additionalProperties": false,
+      "properties": {
+        "id": true, "type": true, "prompt": true,
+        "direction": {"enum": ["long", "short"]},
+        "symbol": {"$ref": "#/$defs/nonEmpty"},
+        "candles": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/candle"}},
+        "overlays": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/overlay"}},
+        "tickSize": {"type": "number", "exclusiveMinimum": 0, "description": "Legacy name for the UI click step (CU #6e, #7c: not the instrument tick)."},
+        "validRanges": {
+          "type": "object",
+          "required": ["entry", "sl", "tp", "minRR"],
+          "additionalProperties": false,
+          "properties": {
+            "entry": {"$ref": "#/$defs/range"},
+            "sl": {"$ref": "#/$defs/range"},
+            "tp": {"$ref": "#/$defs/range"},
+            "minRR": {"type": "number", "exclusiveMinimum": 0}
+          }
+        },
+        "statKey": {"$ref": "#/$defs/statKey"},
+        "explanation": {"$ref": "#/$defs/nonEmpty"}
+      }
+    },
+
+    "guidesDocument": {
+      "title": "Legacy concept guides (content/legacy/guides.json)",
+      "description": "Object keyed by lesson id. Guides cite one URL each (sourceUrl); source ids from content/sources.json are linked in a later task.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/lessonId"},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["summary", "rules", "invalidation", "sourceLabel", "sourceUrl"],
+        "additionalProperties": false,
+        "properties": {
+          "summary": {"$ref": "#/$defs/nonEmpty"},
+          "rules": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/nonEmpty"}},
+          "invalidation": {"$ref": "#/$defs/nonEmpty"},
+          "sourceLabel": {"$ref": "#/$defs/nonEmpty"},
+          "sourceUrl": {"type": "string", "pattern": "^https://[^\\s]+$"},
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"type": "string", "pattern": "^S[0-9]+$"},
+            "description": "Optional until linked: ids that must resolve in content/sources.json."
+          }
+        }
+      }
+    },
+
+    "badgesDocument": {
+      "title": "Legacy badges (content/legacy/badges.json)",
+      "description": "Badge metadata. The unlock checks are functions and live in src/legacy/app.js (BADGE_CHECKS).",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "icon", "title", "desc"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "icon": {"$ref": "#/$defs/nonEmpty"},
+          "title": {"$ref": "#/$defs/nonEmpty"},
+          "desc": {"$ref": "#/$defs/nonEmpty"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ICT Lingo unit tests (running)</title>
+  <link rel="icon" href="data:," />
+  <style>
+    body { font: 14px/1.45 ui-monospace, Consolas, monospace; margin: 1.5rem; background: #0b0e14; color: #e5e7eb; }
+    #out { white-space: pre-wrap; }
+    body[data-status="pass"] #out::first-line { color: #34d399; font-weight: bold; }
+    body[data-status="fail"] #out::first-line { color: #f87171; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <!--
+    Unit-test page. Needs an HTTP server (ES modules do not load over file://):
+      bash tools/serve.sh           then open http://127.0.0.1:8000/tests/unit/
+      py -3.12 tests/run_unit.py    headless Edge, sets the exit code
+    Test files: every tests/unit/*.test.js. The runner passes them in ?files=a.test.js,b.test.js;
+    when opened by hand the list comes from the dev server's __index__.json.
+  -->
+  <pre id="out">NOT RUN (JavaScript modules did not execute: serve this page over http://, not file://)</pre>
+  <script type="module">
+    import { run } from './harness.js';
+
+    async function discover() {
+      const q = new URLSearchParams(location.search).get('files');
+      if (q !== null) return q.split(',').map((s) => s.trim()).filter(Boolean);
+      const res = await fetch('./__index__.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error(`no ?files= given and ./__index__.json returned HTTP ${res.status} (use tools/serve.sh or tests/run_unit.py)`);
+      return (await res.json()).files;
+    }
+
+    document.getElementById('out').textContent = 'RUNNING...';
+    try {
+      await run(await discover());
+    } catch (e) {
+      const msg = `FAILED 1/1 (runner error)\n\nFAIL (runner) :: discover\n     ${e && e.message ? e.message : e}`;
+      document.getElementById('out').textContent = msg;
+      document.title = 'FAILED 1/1';
+      document.body.dataset.status = 'fail';
+      window.__TEST_RESULTS__ = { done: true, allPass: false, summary: 'FAILED 1/1', total: 1, passed: 0, failed: 1,
+        failures: [{ file: '(runner)', name: 'discover', error: String(e && e.message ? e.message : e) }], tests: [] };
+    }
+  </script>
+</body>
+</html>

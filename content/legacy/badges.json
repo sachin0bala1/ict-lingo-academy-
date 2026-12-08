@@ -1,0 +1,38 @@
+[
+  {
+    "id": "first_lesson",
+    "icon": "🎓",
+    "title": "First Tape Read",
+    "desc": "Complete your first ICT lesson"
+  },
+  {
+    "id": "liquidity_hunter",
+    "icon": "💧",
+    "title": "Liquidity Hunter",
+    "desc": "Spot 3+ Liquidity / IDM sweeps on charts"
+  },
+  {
+    "id": "fvg_sniper",
+    "icon": "📊",
+    "title": "Imbalance Sniper",
+    "desc": "Identify 2+ FVGs / IFVGs on charts"
+  },
+  {
+    "id": "precision_rr",
+    "icon": "🎯",
+    "title": "2022 Executioner",
+    "desc": "Complete a Trade Setup Simulator with >= 1.5R"
+  },
+  {
+    "id": "boss_slayer",
+    "icon": "👑",
+    "title": "Unit Boss Slayer",
+    "desc": "Clear any Unit Boss Challenge"
+  },
+  {
+    "id": "xp_250",
+    "icon": "⚡",
+    "title": "Institutional Grind",
+    "desc": "Earn 250+ Total XP"
+  }
+]

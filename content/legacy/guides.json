@@ -1,0 +1,242 @@
+{
+  "u1_l1": {
+    "summary": "In ICT, liquidity means resting stop-loss and pending breakout orders clustered at obvious highs and lows. Buy-Side Liquidity (BSL) sits above Swing Highs, Equal Highs (EQH), and Previous Day High (PDH); Sell-Side Liquidity (SSL) sits below Swing Lows, Equal Lows (EQL), and Previous Day Low (PDL).",
+    "rules": [
+      "Institutions target BSL/SSL pools to find counterparties for large orders.",
+      "Look for clean Equal Highs (EQH) or Equal Lows (EQL) as prime magnets."
+    ],
+    "invalidation": "If price sweeps a level and closes with energetic displacement beyond it, treat it as trend expansion rather than a reversal sweep.",
+    "sourceLabel": "The Inner Circle Traders — Liquidity",
+    "sourceUrl": "https://www.theinnercircletraders.com/ict-what-is-liquidity-in-trading/"
+  },
+  "u1_l2": {
+    "summary": "Inducement (IDM) is an obvious internal swing high or low engineered to bait impatient retail traders into entering early—creating a fresh pool of stop-losses right in front of the true institutional Point of Interest (POI).",
+    "rules": [
+      "Wait for the internal inducement swing to be swept before entering at the deeper Order Block or FVG.",
+      "Ask yourself: where are early buyers/sellers hiding their stops?"
+    ],
+    "invalidation": "Entering on the first pullback before inducement is swept exposes your stop-loss to the institutional stop-run.",
+    "sourceLabel": "ICT Market Structure & Inducement",
+    "sourceUrl": "https://medium.com/@QuantTradingDiscoveries/top-30-smart-money-trading-strategies-for-2026-29b51e372284"
+  },
+  "u1_l3": {
+    "summary": "A Break of Structure (BOS) confirms trend continuation only when a candle BODY closes beyond the prior structural swing. A wick-only poke that closes back inside the range is a Liquidity Sweep, not a BOS.",
+    "rules": [
+      "BOS = Candle body close beyond prior Swing High (uptrend) or Swing Low (downtrend).",
+      "Sweep = Wick pierces the level, body closes back inside."
+    ],
+    "invalidation": "A bullish BOS leg is invalidated if price closes a candle body below the protected Higher Low.",
+    "sourceLabel": "ICT Structure Rules",
+    "sourceUrl": "https://medium.com/@QuantTradingDiscoveries/top-30-smart-money-trading-strategies-for-2026-29b51e372284"
+  },
+  "u1_l4": {
+    "summary": "A Market Structure Shift (MSS) signals an institutional reversal. Unlike a weak counter-trend poke, a valid MSS follows a Liquidity Sweep and features energetic Displacement candles that close beyond the opposing swing and leave behind a Fair Value Gap (FVG).",
+    "rules": [
+      "Sequence: Liquidity Sweep → Displacement → Body-Close MSS → FVG creation.",
+      "Large, clean-bodied candles confirm institutional sponsorship."
+    ],
+    "invalidation": "Slow, overlapping candles without an FVG fail the displacement test.",
+    "sourceLabel": "FundingPips — ICT 2022 Model",
+    "sourceUrl": "https://fundingpips.com/blog/ict-2022-model"
+  },
+  "u1_boss": {
+    "summary": "Unit 1 Mastery combines BSL/SSL mapping, wick-vs-body BOS verification, and post-sweep MSS with displacement.",
+    "rules": [
+      "Never confuse a wick sweep with a body-close BOS.",
+      "Always look for an opposing liquidity sweep before expecting an MSS."
+    ],
+    "invalidation": "Losing the protected structural swing invalidates the active trend leg.",
+    "sourceLabel": "The Inner Circle Traders",
+    "sourceUrl": "https://www.theinnercircletraders.com/ict-what-is-liquidity-in-trading/"
+  },
+  "u2_l1": {
+    "summary": "A Fair Value Gap (FVG) is a 3-candle price imbalance where the wicks of Candle 1 and Candle 3 do not overlap. Bullish FVGs are BISI (C1 High to C3 Low); Bearish FVGs are SIBI (C1 Low to C3 High). Consequent Encroachment (CE) is the exact 50% midpoint.",
+    "rules": [
+      "CE = (FVG Top + FVG Bottom) / 2.",
+      "Wick touches into CE are high-probability entries; body closes show acceptance."
+    ],
+    "invalidation": "A full candle body closing decisively through 50% CE or the far boundary invalidates the FVG for continuation.",
+    "sourceLabel": "SozAI — Understanding FVGs & CE",
+    "sourceUrl": "https://sozai.app/transcript/understanding-fair-value-gaps-fvg-ict-concepts/"
+  },
+  "u2_l2": {
+    "summary": "An Inversion FVG (IFVG) occurs when price closes a candle body decisively through an existing FVG, flipping its polarity—a failed Bearish SIBI becomes Bullish support, and a failed Bullish BISI becomes Bearish resistance.",
+    "rules": [
+      "Wait for a decisive body close through the FVG.",
+      "Enter on the retest of the inverted zone."
+    ],
+    "invalidation": "Closing back inside in the original direction voids the inversion.",
+    "sourceLabel": "SozAI — Inversion FVGs",
+    "sourceUrl": "https://sozai.app/transcript/understanding-fair-value-gaps-fvg-ict-concepts/"
+  },
+  "u2_l3": {
+    "summary": "An Order Block (OB) is the final opposing candle before energetic displacement that breaks structure. A Breaker Block is a failed OB that swept liquidity first before reversing; a Mitigation Block failed without sweeping liquidity.",
+    "rules": [
+      "Mark the OB body (Open-to-Close) as the primary zone.",
+      "Breaker Blocks (with sweep) carry higher probability than Mitigation Blocks (no sweep)."
+    ],
+    "invalidation": "A candle body closing beyond the outer extreme of the Order Block invalidates it.",
+    "sourceLabel": "The Inner Circle Traders — Order Blocks",
+    "sourceUrl": "https://www.theinnercircletraders.com/ict-order-block/"
+  },
+  "u2_l4": {
+    "summary": "Anchor a Fibonacci retracement across an impulse dealing range (0.0 at impulse end, 1.0 at origin). 50% is Equilibrium: buy only in Discount (<50%) and sell only in Premium (>50%). Optimal Trade Entry (OTE) sits at 0.618–0.786 (sweet spot 0.705).",
+    "rules": [
+      "Bullish OTE = Discount (<50%) between 0.618 and 0.786.",
+      "Stop-loss belongs beyond the 1.0 swing origin, not inside 0.786."
+    ],
+    "invalidation": "Price closing beyond the 1.0 swing origin invalidates the impulse leg.",
+    "sourceLabel": "ChartingLens — ICT OTE",
+    "sourceUrl": "https://chartinglens.com/blog/ict-optimal-trade-entry-ote"
+  },
+  "u2_boss": {
+    "summary": "Combine Order Blocks, BISI/SIBI, and 0.618–0.786 OTE in Discount/Premium to build high R:R trade setups with structural invalidation.",
+    "rules": [
+      "Enter inside Discount FVG/OTE.",
+      "Place SL beyond the 1.0 OB origin and target opposing BSL/SSL for >= 1:2 R:R."
+    ],
+    "invalidation": "Closing beyond the 1.0 OB origin voids the setup.",
+    "sourceLabel": "LuxAlgo — Optimal Trade Entry",
+    "sourceUrl": "https://www.luxalgo.com/library/concept/optimal-trade-entry/"
+  },
+  "u3_l1": {
+    "summary": "Time comes before price. All ICT Killzones are anchored to New York Local Time (EST/EDT): Asian Range (20:00–00:00), London Open (02:00–05:00), NY AM (07:00–11:00), London Close (10:00–12:00), and NY PM (13:30–16:00).",
+    "rules": [
+      "Trade only inside active Killzones or Macros.",
+      "Avoid the NY Lunch lull (12:00–13:30 EST)."
+    ],
+    "invalidation": "Identical FVGs or OBs forming during dead zones are low-probability consolidation traps.",
+    "sourceLabel": "Backtrex — ICT Killzone Schedule",
+    "sourceUrl": "https://backtrex.com/en/blog/ict-killzone-session-times-complete-schedule"
+  },
+  "u3_l2": {
+    "summary": "Power of 3 (AMD) maps daily candle anatomy: Accumulation (Asian range), Manipulation / Judas Swing (London false move sweeping one side of Asia), and Distribution (NY true directional expansion).",
+    "rules": [
+      "Bullish day = OLHC (Open-Low-High-Close): London sweeps Asian Low, NY rallies.",
+      "Bearish day = OHLC (Open-High-Low-Close): London sweeps Asian High, NY drops."
+    ],
+    "invalidation": "If price displaces outside Asia and holds without reversing, treat it as a trend day rather than a Judas Swing.",
+    "sourceLabel": "The Inner Circle Traders — Power of 3",
+    "sourceUrl": "https://www.theinnercircletraders.com/ict-power-of-3/"
+  },
+  "u3_l3": {
+    "summary": "ICT Macro Times are 20-minute algorithmic repricing windows (XX:50–XX:10 EST). Silver Bullet windows are three strict 60-minute execution hours: London (03:00–04:00), NY AM (10:00–11:00), and NY PM (14:00–15:00 EST).",
+    "rules": [
+      "Wait for a liquidity sweep + FVG inside the 60-minute Silver Bullet window.",
+      "Do not force a trade once the window closes."
+    ],
+    "invalidation": "An FVG formed at 11:15 EST is outside the 10:00–11:00 NY AM Silver Bullet.",
+    "sourceLabel": "The Inner Circle Traders — Macro Times",
+    "sourceUrl": "https://www.theinnercircletraders.com/ict-macro-times/"
+  },
+  "u3_boss": {
+    "summary": "Unit 3 Mastery enforces strict New York EST clock discipline alongside Power of 3 daily candle anatomy.",
+    "rules": [
+      "Time filters out 80% of false intraday FVGs.",
+      "Never shift your chart timezone to justify an out-of-window trade."
+    ],
+    "invalidation": "Trading outside Killzones/Macros breaks the time-first rule.",
+    "sourceLabel": "Backtrex — Killzones & Silver Bullet",
+    "sourceUrl": "https://backtrex.com/en/blog/ict-killzone-session-times-complete-schedule"
+  },
+  "u4_l1": {
+    "summary": "Daily Bias tracks Higher Timeframe (Daily/4H) delivery between Internal Range Liquidity (IRL: FVGs/OBs) and External Range Liquidity (ERL: Swing Highs/Lows, PDH/PDL).",
+    "rules": [
+      "Sweeping HTF ERL + LTF MSS shifts the draw toward opposing IRL/ERL.",
+      "Align 4H/1H structure with 5M/1M execution."
+    ],
+    "invalidation": "If price is stuck mid-range between IRL and ERL, wait for a clear sweep or tap.",
+    "sourceLabel": "The Inner Circle Traders — IRL & ERL",
+    "sourceUrl": "https://www.theinnercircletraders.com/ict-internal-external-range-liquidity/"
+  },
+  "u4_l2": {
+    "summary": "SMT (Smart Money Technique) Divergence compares correlated pairs (ES & NQ, EUR/USD & GBP/USD, or inverse EUR/USD & DXY). When one sweeps a high/low and the correlated pair fails to confirm, institutional manipulation is exposed.",
+    "rules": [
+      "Bullish SMT: Asset A makes a Lower Low while Asset B holds a Higher Low.",
+      "SMT is a confirmation layer—always pair with Killzone + MSS."
+    ],
+    "invalidation": "If the lagging pair subsequently breaks its own extreme, the SMT is invalidated.",
+    "sourceLabel": "The Inner Circle Traders — SMT Divergence",
+    "sourceUrl": "https://www.theinnercircletraders.com/ict-smt-divergence/"
+  },
+  "u4_l3": {
+    "summary": "The ICT 2022 Model unifies four mandatory steps: (1) HTF Liquidity Sweep inside a Killzone → (2) LTF Displacement + MSS → (3) Retracement into FVG in Premium/Discount → (4) Target opposing ERL.",
+    "rules": [
+      "All 4 steps must be present.",
+      "Silver Bullet adds the strict 1-hour EST clock constraint."
+    ],
+    "invalidation": "Missing any of the 4 steps voids the model.",
+    "sourceLabel": "FundingPips — ICT 2022 Model",
+    "sourceUrl": "https://fundingpips.com/blog/ict-2022-model"
+  },
+  "u4_l4": {
+    "summary": "Professional execution caps risk at 0.5%–1% per trade, uses fixed-fractional sizing, scales partials at 1:1–1:2 or opposing liquidity, and logs every setup with HTF bias, session, PD array, and R-multiple.",
+    "rules": [
+      "Position Size = (Account × Risk%) / (SL Distance × Value per Unit).",
+      "Never widen a Stop-Loss once placed."
+    ],
+    "invalidation": "Moving a stop past structural invalidation destroys expectancy.",
+    "sourceLabel": "JournalPlus — Expectancy & Journaling",
+    "sourceUrl": "https://journalplus.co/learn/guides/how-to-calculate-expectancy"
+  },
+  "u4_boss": {
+    "summary": "Final Boss: Execute a complete Bearish 2022 Model short setup on ES 5M during the 10:00–11:00 EST Silver Bullet, placing Limit Entry at SIBI 50% CE, SL above the sweep high, and TP at SSL.",
+    "rules": [
+      "Short in Premium SIBI after BSL sweep + Bearish MSS.",
+      "Verify >= 1.3R–2.0R before submitting."
+    ],
+    "invalidation": "Closing above the sweep high invalidates the bearish model.",
+    "sourceLabel": "FundingPips — 2022 Model",
+    "sourceUrl": "https://fundingpips.com/blog/ict-2022-model"
+  },
+  "u5_l1": {
+    "summary": "Fixed-fractional sizing risks a constant percentage (e.g., 0.5%–1%) of current equity per trade. For CME futures: ES = $50/pt (MES = $5/pt), NQ = $20/pt (MNQ = $2/pt). Always round contract count DOWN.",
+    "rules": [
+      "Contracts = floor((Equity × Risk%) / (Stop Points × Point Value)).",
+      "Use Micros (MES/MNQ) when E-mini contracts exceed your dollar risk budget."
+    ],
+    "invalidation": "Never round up or tighten a structural stop just to fit extra contracts.",
+    "sourceLabel": "TakeProfitTrader — Futures Position Sizing",
+    "sourceUrl": "https://takeprofittrader.com/blog/traders-guide-to-position-sizing-for-futures"
+  },
+  "u5_l2": {
+    "summary": "Van Tharp's Expectancy formula E = (Win% × Avg Win R) − (Loss% × Avg Loss R) measures your true edge per dollar risked. Professional benchmarks sit around +0.2R to +0.8R over 30–50+ trades.",
+    "rules": [
+      "High win rate alone does not guarantee profit if losers are larger than winners.",
+      "Measure in R-multiples so strategies scale across any account size."
+    ],
+    "invalidation": "Evaluating expectancy on fewer than 30 trades is statistically noisy.",
+    "sourceLabel": "JournalPlus — Van Tharp Expectancy",
+    "sourceUrl": "https://journalplus.co/learn/guides/how-to-calculate-expectancy"
+  },
+  "u5_l3": {
+    "summary": "Losses and gains are asymmetric: Gain Needed % = DD / (100 − DD) × 100. A 20% drawdown needs +25%; a 50% drawdown needs +100%. Over hundreds of trades, 10-loss streaks happen—at 1% risk that is -9.6%, vs. -40.1% at 5% risk.",
+    "rules": [
+      "Keep per-trade risk at 0.5%–1% to survive 10+ loss streaks.",
+      "Drawdown after n losses = 1 − (1 − risk)^n."
+    ],
+    "invalidation": "Increasing risk during a losing streak accelerates ruin.",
+    "sourceLabel": "TMGM — Drawdown Recovery Math",
+    "sourceUrl": "https://www.tmgm.com/en/academy/trading-academy/drawdown"
+  },
+  "u5_l4": {
+    "summary": "ES and NQ (or EUR/USD and GBP/USD) move together during Killzones. Taking full 1% risk on both simultaneously doubles your effective risk on a single macro move. Pair correlation awareness with a hard -2R daily loss limit.",
+    "rules": [
+      "Split risk (0.5% + 0.5%) or trade only the stronger/weaker pair via SMT.",
+      "Stop trading for the day if you hit -2R."
+    ],
+    "invalidation": "Revenge trading after a -2R day breaks all statistical edge.",
+    "sourceLabel": "CME Group — Trade & Risk Management",
+    "sourceUrl": "https://www.cmegroup.com/education/courses/trade-and-risk-management"
+  },
+  "u5_boss": {
+    "summary": "Institutional Risk Desk Mastery: Cut unit risk during drawdowns (Turtle protocol) and verify positive R-Expectancy across 30–50+ logged trades.",
+    "rules": [
+      "Scale down unit risk (e.g., 1% → 0.5%–0.8%) during 10%+ drawdowns.",
+      "Verify E = (Win% × AvgWin) − (Loss% × AvgLoss) > +0.2R."
+    ],
+    "invalidation": "Martingale sizing or unlogged outlier losses destroy long-term compounding.",
+    "sourceLabel": "Turtle Trader — Drawdown Recovery",
+    "sourceUrl": "https://www.turtletrader.com/recovery/"
+  }
+}

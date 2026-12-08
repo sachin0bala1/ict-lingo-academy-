@@ -16,6 +16,51 @@ pip install yfinance
 python fetch_yahoo_ict.py --symbol ES=F --interval 15m --period 5d
 ```
 
+## Development
+
+No Node.js is needed. You need Python 3.12 (`py -3.12` on Windows), Git Bash and Microsoft Edge (or Chrome).
+
+### Project layout
+| Path | What it is |
+|---|---|
+| `index.html` | Page markup. Loads `assets/css/app.css` and `src/legacy/app.js` (an ES module). |
+| `src/legacy/app.js` | The app code, lifted from the original single-file page. `src/legacy/content.js` fetches the curriculum JSON before the app boots. |
+| `content/legacy/` | `units.json`, `guides.json`, `badges.json`: the curriculum, extracted mechanically from the original page by `tools/extract_content.py`. |
+| `assets/css/input.css` | Source CSS (custom rules + `@tailwind` layers). `assets/css/fonts.css` holds the `@font-face` rules. |
+| `assets/css/app.css` | **Generated** by `tools/build-css.sh`. Committed, so GitHub Pages needs no build step. |
+| `assets/fonts/` | Self-hosted Inter and JetBrains Mono (SIL OFL 1.1, licence files and sha256 list in the same folder). |
+| `vendor/` | Self-hosted canvas-confetti 1.9.3 (ISC, licence file and sha256 in `vendor/vendor.json`). |
+
+The page makes no requests to third-party hosts except the optional Binance market feed in Chart Detective.
+
+### Serve locally
+ES modules do not load over `file://`, so use a local server:
+```bash
+bash tools/serve.sh          # http://127.0.0.1:8000/  (unit tests at /tests/unit/)
+bash tools/serve.sh 8123     # another port
+```
+`py -3.12 -m http.server` also works when the `.js` MIME type is registered correctly. `tools/serve.sh` sets it for you.
+
+### Build the CSS
+After you change class names in `index.html`, `src/**/*.js` or `content/**/*.json`, or edit `assets/css/input.css` or `tailwind.config.js`:
+```bash
+bash tools/build-css.sh          # downloads the Tailwind CSS v3.4.17 standalone CLI into tools/bin/ (gitignored), checks its sha256, builds app.css
+bash tools/build-css.sh --watch  # rebuild on every change
+bash tools/build-css.sh --check  # fail if app.css is out of date
+```
+Tailwind only sees class names written out in full (`'text-emerald-400'`, not `` `text-${color}-400` ``), and it picks up any word in those files that matches a class name, comments included.
+
+### Run the tests
+```bash
+bash tools/run_all_tests.sh --setup   # first time: creates .venv from requirements-dev.txt, then runs every tier
+bash tools/run_all_tests.sh           # unit + runner self-test + E2E (+ content once tests/content exists)
+bash tools/run_all_tests.sh --fast    # skip the runner self-test
+py -3.12 tests/run_unit.py            # unit tests only (tests/unit/*.test.js in headless Edge)
+.venv/Scripts/python -m pytest tests/e2e -q   # E2E / characterization tests (Playwright)
+```
+Playwright drives the installed Edge (`channel="msedge"`), so `playwright install` is not needed. Set `ICTLINGO_BROWSER_CHANNEL=chrome` to use Chrome instead.
+Known bugs from `docs/audit/code_audit.md` are strict expected failures in `tests/e2e/test_known_bugs.py`. When you fix one, remove its `@known_bug(...)` decorator in the same change.
+
 ## Deploying to GitHub Pages
-1. Upload `index.html`, `fetch_yahoo_ict.py`, and `README.md` to a GitHub repository.
+1. Push the repository, including `index.html`, `assets/`, `vendor/`, `src/` and `content/`, to GitHub.
 2. Go to **Settings → Pages**, select the `main` branch (`/ (root)`), and save.

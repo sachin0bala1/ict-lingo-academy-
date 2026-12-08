@@ -1,0 +1,358 @@
+{
+ "test": "prereg/meanrev_v1.md (git af35ffb): close below previous-day low, long at close",
+ "decision": "not validated",
+ "validated": false,
+ "failed_criteria": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "decision_rule": "All of criteria 1-4 must hold (prereg). Criterion 4 evaluated with the strict reading (I8); lenient reading also reported.",
+ "criteria": [
+  {
+   "criterion": 1,
+   "text": "ES F0/X1 net average return per trade > 0 with bootstrap 95% CI lower bound > 0, and excess over baseline with CI lower bound > 0.",
+   "numbers": {
+    "trades": 948,
+    "avg_net_pct": 0.080433,
+    "avg_net_ci_lo": -0.01306,
+    "avg_net_ci_hi": 0.176612,
+    "baseline_avg_net_pct": 0.002297,
+    "excess_pct": 0.078137,
+    "excess_ci_lo": -0.020538,
+    "excess_ci_hi": 0.179258,
+    "avg_net_pts": 1.8148,
+    "avg_net_usd": 90.739979
+   },
+   "parts": {
+    "avg_net_gt_0": true,
+    "avg_net_ci_lo_gt_0": false,
+    "excess_ci_lo_gt_0": false
+   },
+   "passed": false
+  },
+  {
+   "criterion": 2,
+   "text": "F0/X1 excess over baseline positive in at least 3 of the 4 holdouts, and pooled holdout excess (day-cluster bootstrap) 95% CI lower bound > 0. A missing holdout counts as not positive.",
+   "numbers": {
+    "per_holdout": {
+     "^GSPC": {
+      "trades": 1323,
+      "excess_pct": -0.120302,
+      "excess_ci_lo": -0.187716,
+      "excess_ci_hi": -0.056027,
+      "avg_net_pct": -0.51314,
+      "baseline_avg_net_pct": -0.392837,
+      "first_date": "1962-01-02",
+      "last_date": "1999-12-31"
+     },
+     "YM=F": {
+      "trades": 917,
+      "excess_pct": 0.047394,
+      "excess_ci_lo": -0.04804,
+      "excess_ci_hi": 0.141703,
+      "avg_net_pct": 0.061379,
+      "baseline_avg_net_pct": 0.013985,
+      "first_date": "2002-04-05",
+      "last_date": "2026-12-07"
+     },
+     "RTY=F": {
+      "trades": 362,
+      "excess_pct": -0.078654,
+      "excess_ci_lo": -0.266997,
+      "excess_ci_hi": 0.10178,
+      "avg_net_pct": -0.050465,
+      "baseline_avg_net_pct": 0.028188,
+      "first_date": "2017-07-10",
+      "last_date": "2026-12-07"
+     },
+     "^GDAXI": {
+      "trades": 1575,
+      "excess_pct": -0.039325,
+      "excess_ci_lo": -0.120603,
+      "excess_ci_hi": 0.043258,
+      "avg_net_pct": -0.026334,
+      "baseline_avg_net_pct": 0.012991,
+      "first_date": "1993-12-14",
+      "last_date": "2026-12-07"
+     }
+    },
+    "holdouts_with_positive_excess": 1,
+    "holdouts_required": 3,
+    "holdouts_total": 4,
+    "missing_holdouts": [],
+    "pooled": {
+     "trades": 4177,
+     "excess_pct": -0.049344,
+     "excess_ci_lo": -0.103416,
+     "excess_ci_hi": 0.004035,
+     "avg_net_pct": -0.163357,
+     "baseline_avg_net_pct": -0.114014,
+     "pooled_markets": "^GSPC+YM=F+RTY=F+^GDAXI"
+    }
+   },
+   "parts": {
+    "at_least_3_of_4_positive": false,
+    "pooled_excess_ci_lo_gt_0": false
+   },
+   "passed": false
+  },
+  {
+   "criterion": 3,
+   "text": "F0/X1 excess positive in at least 2/3 of decades on the design data (ES=F and NQ=F, each) and on ^GSPC (decades inside the genuine-OHLC holdout period).",
+   "numbers": {
+    "ES=F": {
+     "decades": {
+      "2000s": {
+       "trades": 376,
+       "excess_pct": 0.175985
+      },
+      "2010s": {
+       "trades": 320,
+       "excess_pct": -0.003766
+      },
+      "2020s": {
+       "trades": 252,
+       "excess_pct": 0.046893
+      }
+     },
+     "positive": 2,
+     "total": 3,
+     "share": 0.666667
+    },
+    "NQ=F": {
+     "decades": {
+      "2000s": {
+       "trades": 382,
+       "excess_pct": 0.109514
+      },
+      "2010s": {
+       "trades": 332,
+       "excess_pct": -0.051405
+      },
+      "2020s": {
+       "trades": 267,
+       "excess_pct": 0.146737
+      }
+     },
+     "positive": 2,
+     "total": 3,
+     "share": 0.666667
+    },
+    "^GSPC": {
+     "decades": {
+      "1960s": {
+       "trades": 170,
+       "excess_pct": -0.256081
+      },
+      "1970s": {
+       "trades": 311,
+       "excess_pct": -0.346804
+      },
+      "1980s": {
+       "trades": 420,
+       "excess_pct": -0.154573
+      },
+      "1990s": {
+       "trades": 422,
+       "excess_pct": -0.036764
+      }
+     },
+     "positive": 0,
+     "total": 4,
+     "share": 0.0
+    }
+   },
+   "parts": {
+    "ES=F_share_ge_2_3": true,
+    "NQ=F_share_ge_2_3": true,
+    "^GSPC_share_ge_2_3": false
+   },
+   "passed": false
+  },
+  {
+   "criterion": 4,
+   "text": "Criteria 1-2 still hold after Benjamini-Hochberg correction across the family (see interpretation I8).",
+   "numbers": {
+    "q_values": {
+     "ES_F0X1_q_net": 0.273643,
+     "ES_F0X1_q_excess": 0.293191,
+     "pooled_F0X1_q_excess": 0.267307
+    },
+    "holdouts_q_excess": {
+     "^GSPC": {
+      "excess_pct": -0.120302,
+      "q_excess": 0.00112
+     },
+     "YM=F": {
+      "excess_pct": 0.047394,
+      "q_excess": 0.591432
+     },
+     "RTY=F": {
+      "excess_pct": -0.078654,
+      "q_excess": 0.616622
+     },
+     "^GDAXI": {
+      "excess_pct": -0.039325,
+      "q_excess": 0.591705
+     }
+    },
+    "holdouts_positive_and_q_lt_0.05": 0,
+    "family_size": 112,
+    "family_rows_q_lt_0.05_net": 10,
+    "family_rows_q_lt_0.05_excess": 1
+   },
+   "parts": {
+    "criterion1_under_BH": false,
+    "pooled_excess_under_BH": false,
+    "strict_3_of_4_holdouts_positive_and_q_lt_0.05": false,
+    "lenient_3_of_4_holdouts_positive_sign_count": false
+   },
+   "passed_strict": false,
+   "passed_lenient": false,
+   "passed": false
+  }
+ ],
+ "data_periods_used": {
+  "ES=F": {
+   "declared_start": null,
+   "declared_end": null,
+   "first_bar_in_declared_period": "2000-09-18",
+   "last_bar": "2026-12-07",
+   "genuine_ohlc_start": "2000-09-18",
+   "bars_dropped_before_genuine_start": 0,
+   "first_bar_used": "2000-09-18",
+   "bars_used": 6620
+  },
+  "NQ=F": {
+   "declared_start": null,
+   "declared_end": null,
+   "first_bar_in_declared_period": "2000-09-18",
+   "last_bar": "2026-12-07",
+   "genuine_ohlc_start": "2000-09-18",
+   "bars_dropped_before_genuine_start": 0,
+   "first_bar_used": "2000-09-18",
+   "bars_used": 6620
+  },
+  "^GSPC": {
+   "declared_start": "1950-01-01",
+   "declared_end": "1999-12-31",
+   "first_bar_in_declared_period": "1950-01-03",
+   "last_bar": "1999-12-31",
+   "genuine_ohlc_start": "1962-01-02",
+   "bars_dropped_before_genuine_start": 3013,
+   "first_bar_used": "1962-01-02",
+   "bars_used": 9569
+  },
+  "YM=F": {
+   "declared_start": null,
+   "declared_end": null,
+   "first_bar_in_declared_period": "2002-04-05",
+   "last_bar": "2026-12-07",
+   "genuine_ohlc_start": "2002-04-05",
+   "bars_dropped_before_genuine_start": 0,
+   "first_bar_used": "2002-04-05",
+   "bars_used": 6211
+  },
+  "RTY=F": {
+   "declared_start": null,
+   "declared_end": null,
+   "first_bar_in_declared_period": "2017-07-10",
+   "last_bar": "2026-12-07",
+   "genuine_ohlc_start": "2017-07-10",
+   "bars_dropped_before_genuine_start": 0,
+   "first_bar_used": "2017-07-10",
+   "bars_used": 2370
+  },
+  "^GDAXI": {
+   "declared_start": null,
+   "declared_end": null,
+   "first_bar_in_declared_period": "1987-12-30",
+   "last_bar": "2026-12-07",
+   "genuine_ohlc_start": "1993-12-14",
+   "bars_dropped_before_genuine_start": 1489,
+   "first_bar_used": "1993-12-14",
+   "bars_used": 8359
+  }
+ },
+ "missing_markets": [],
+ "interpretations_and_deviations": [
+  {
+   "id": "I1",
+   "topic": "manifest",
+   "choice": "New raw files are recorded in data/raw/manifest_meanrev.json, not appended to data/raw/manifest.json.",
+   "why": "run_all / exercises / make_report read manifest.json; appending would change Phase 1 outputs (run_info.json, REPORT.md)."
+  },
+  {
+   "id": "I2",
+   "topic": "genuine OHLC period (deviation)",
+   "choice": "Each series is used from the first bar that starts a run of >= 21 consecutive bars with high > low. ^GSPC before 1962-01-02 and ^GDAXI before 1993-12-14 have open = high = low = close on Yahoo, so the setup close[t] < low[t-1] would silently become 'close below previous close' - not the pre-registered signal. The decisive ^GSPC holdout is therefore 1962-01-02..1999-12-31, not 1950-01-01..1999-12-31. The full 1950-1999 run (degenerate bars included) is reported as information only and is not used for any criterion.",
+   "why": "Most conservative reading: test only the pre-registered rule, on bars where it is defined."
+  },
+  {
+   "id": "I3",
+   "topic": "degenerate bars inside the period",
+   "choice": "A setup (and a baseline entry day) requires bars t-1 and t to have high > low.",
+   "why": "Scattered single-print bars (e.g. ^GSPC June 1967, YM=F 2002-2004) have no genuine low. Zero effect on ES/NQ (no such bars)."
+  },
+  {
+   "id": "I4",
+   "topic": "index cost",
+   "choice": "Index cost % = 0.59 / (^GSPC close on the entry day) x 100 for BOTH ^GSPC and ^GDAXI (as-of join for DAX dates).",
+   "why": "'ES-equivalent cost in percentage terms': ES tracks the S&P 500 level. For DAX this is higher than 0.59 DAX points (the alternative reading), so it is the conservative one. For ^GSPC in the 1960s it is very large (~0.9% round trip in 1962); signal and baseline trades pay the same rule, so excess is affected only through timing differences."
+  },
+  {
+   "id": "I5",
+   "topic": "baseline",
+   "choice": "Random eligible days, drawn with replacement, 20 per signal trade, fixed seed per (market, variant, entry). Eligible = valid bars t-1,t; passes the variant's filter (F200 baseline is also above SMA200); exit inside the data; futures: holding period clear of roll windows. Baseline pays the same cost rule and uses the same exit function and entry mode.",
+   "why": "Isolates the setup from the filter and from drift; identical holding rule as required."
+  },
+  {
+   "id": "I6",
+   "topic": "no-overlap",
+   "choice": "A signal on day s is taken only if s > exit bar of the previous trade (a signal on the exit day is ignored).",
+   "why": "Strict reading of 'a new signal while in a trade is ignored'. Applied identically in every variant."
+  },
+  {
+   "id": "I7",
+   "topic": "roll exclusion",
+   "choice": "Futures: trade dropped if [date(t), date(exit)] overlaps [F-3, F+3] calendar days of any quarterly 3rd Friday F (realised holding period, calendar-day interval overlap). Simulate first, then drop (the dropped trade still blocked overlapping signals). The equity curve is flat on dropped-trade days.",
+   "why": "Strictest overlap reading of 'holding period touches +/-3 calendar days'."
+  },
+  {
+   "id": "I8",
+   "topic": "multiple testing",
+   "choice": "One Benjamini-Hochberg family: 7 'markets' (6 + pooled holdout) x 8 variants x 2 hypotheses (net mean = 0, excess over baseline = 0), close entry; two-sided percentile-bootstrap p (B = 10000, floor 1e-4). Criterion 4 strict reading (used for the decision): ES F0/X1 net and excess both positive with q < 0.05; pooled holdout F0/X1 excess positive with q < 0.05; AND at least 3 of 4 holdouts with F0/X1 excess positive with q < 0.05. A lenient reading (holdout sign count unchanged by BH) is also reported.",
+   "why": "Largest family and strictest reading = most conservative."
+  },
+  {
+   "id": "I9",
+   "topic": "criterion 3 design data",
+   "choice": "Design data = ES=F and NQ=F, each separately (>= 2/3 of decades with positive F0/X1 excess). ^GSPC decades are those inside the genuine OHLC period (1960s from 1962, 1970s, 1980s, 1990s). A decade with no trades counts as not positive.",
+   "why": "Both are listed as design data in the prereg; requiring both is the stricter reading."
+  },
+  {
+   "id": "I10",
+   "topic": "period edges",
+   "choice": "Data are truncated to the holdout period before anything is computed (^GSPC SMA200 warms up inside 1962; no 1961 data used). Trades whose exit falls after the last bar are dropped. The last daily row is dropped if dated on/after the download date.",
+   "why": "Keeps every holdout number inside the declared window."
+  },
+  {
+   "id": "I11",
+   "topic": "open[t+1] sensitivity on ^GSPC",
+   "choice": "Reported, but flagged: on Yahoo ^GSPC 1962-1999 most opens equal the previous close, so the open-entry sensitivity is not informative there.",
+   "why": "Data limitation, see data_quality.json."
+  },
+  {
+   "id": "I12",
+   "topic": "metrics conventions",
+   "choice": "Returns per trade in % of entry price (net of cost); profit factor on net %; max drawdown on the compounded trade equity; exposure = bars held / bars in period; annualised return/vol from the daily strategy equity (252 days/yr). Decade/year buckets by entry date; their excess uses baseline days of the same bucket.",
+   "why": "Not specified in the prereg; fixed before results were seen and identical for every variant."
+  }
+ ],
+ "alpha": 0.05,
+ "bootstrap_B_decision_family": 10000,
+ "baseline_days_per_trade": 20,
+ "seed": 20261208
+}

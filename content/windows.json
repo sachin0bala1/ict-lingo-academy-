@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "status": "interim",
+  "decision": "User decision U4 (2026-12-08): interim table plus variants. One killzone set is labelled 'app convention'; known variants are listed with their sources; macros use the commonly taught list. Revisit if primary ICT material is ever sourced (PLAN §7.4 Q4).",
+  "generated_by": "Researcher, task P2-17 (hand-curated from re-fetched sources; contains no statistics)",
+  "last_reviewed": "2026-12-08",
+  "evidence_level": "convention",
+  "evidence_note": "These windows are ICT/SMC teaching conventions reported by third-party sites, not facts about markets and not an established edge. No primary material from Michael J. Huddleston was accessed, and the third-party sources disagree with each other (and sometimes with themselves). Edge claims may only be shown through backtest evidence cards (content/evidence.json, later phase).",
+  "affiliation_note": "Every ICT source used here is a third-party site, not affiliated with Michael J. Huddleston / The Inner Circle Trader. See content/sources.json.",
+  "time_basis": {
+    "timezone": "America/New_York",
+    "display_label": "ET (New York)",
+    "format": "HH:MM, 24-hour, New York wall-clock (local) time",
+    "interval_rule": "Half-open intervals [start, end). If end is earlier than or equal to start, the window crosses midnight into the next calendar day (e.g. 20:00-00:00).",
+    "dst_aware": true,
+    "fixed_offset_forbidden": true,
+    "dst_policy": "The windows are fixed in New York local time and do not move when the US switches between EST (UTC-5) and EDT (UTC-4); only their UTC and foreign-local equivalents move. Convert with the IANA zone America/New_York (Intl.DateTimeFormat timeZone or Python zoneinfo). Never apply a fixed UTC-5 offset (CU #2).",
+    "us_dst_rule": "EDT (UTC-4) from 02:00 local on the second Sunday of March to 02:00 local on the first Sunday of November; EST (UTC-5) otherwise.",
+    "uk_dst_rule": "BST (UTC+1) from 01:00 on the last Sunday of March to 02:00 on the last Sunday of October; GMT (UTC+0) otherwise.",
+    "sources": ["S23", "S22", "S24", "S1", "S3", "S7"],
+    "source_notes": "S23 and S22 state the US and UK rules. S1, S3 and S7 state that the windows are defined in New York time and that only the EST/EDT label changes (S7: 'EST in winter = UTC-5, EDT in summer = UTC-4'). Several of these third-party pages label every time 'EST' even in summer, and S1/S3 print GMT columns using the summer offset; the app must not copy the 'EST' label."
+  },
+  "killzones": {
+    "label": "app convention; variants exist",
+    "description": "One canonical set used everywhere in the app (Vault, guides, exercises). It keeps the legacy app's times where a source supports them; variants found in other sources are listed separately and must be shown as 'variants exist', never graded as wrong unless the exercise explicitly asks for the app convention.",
+    "convention": [
+      {
+        "id": "asian",
+        "name": "Asian Range / Asian Killzone",
+        "start": "20:00",
+        "end": "00:00",
+        "role": "killzone",
+        "sources": ["S7"],
+        "notes": "Matches S7. Legacy app: Vault and guide u3_l1."
+      },
+      {
+        "id": "london_open",
+        "name": "London Open Killzone",
+        "start": "02:00",
+        "end": "05:00",
+        "role": "killzone",
+        "sources": ["S2", "S7", "S11"],
+        "notes": "All three sources agree. The CU audit lists it as verified. In US/UK DST mismatch weeks this window starts at 06:00 London time instead of 07:00 (see dst_mismatch)."
+      },
+      {
+        "id": "ny_am",
+        "name": "New York AM Killzone",
+        "start": "07:00",
+        "end": "11:00",
+        "role": "killzone",
+        "sources": ["S7"],
+        "notes": "Matches S7. S2 and S11 give shorter variants (see variants). Overlaps london_close 10:00-11:00."
+      },
+      {
+        "id": "london_close",
+        "name": "London Close Killzone",
+        "start": "10:00",
+        "end": "12:00",
+        "role": "killzone",
+        "sources": ["S2"],
+        "notes": "In the legacy guide u3_l1 but missing from the legacy Vault table (CU #21: make both list the same windows). S7 has no London Close killzone."
+      },
+      {
+        "id": "ny_pm",
+        "name": "New York PM Killzone",
+        "start": "13:30",
+        "end": "16:00",
+        "role": "killzone",
+        "sources": ["S7"],
+        "notes": "Matches S7. S2 lists no NY PM killzone."
+      }
+    ],
+    "variants": [
+      {
+        "window_id": "asian",
+        "start": "19:00",
+        "end": "22:00",
+        "sources": ["S2"],
+        "notes": "S2 main table and section text."
+      },
+      {
+        "window_id": "asian",
+        "start": "20:00",
+        "end": "02:00",
+        "sources": ["S11"],
+        "notes": "S11: 'the Asian session (typically 8 PM – 2 AM EST)'. Described there as the accumulation session rather than a killzone."
+      },
+      {
+        "window_id": "ny_am",
+        "start": "07:00",
+        "end": "10:00",
+        "sources": ["S2", "S11"],
+        "notes": "S2 US-trader paragraph and FAQ; S11 'New York kill zone (7–10 AM EST)'. The backtest also tested a 07:00-10:00 NY AM window."
+      },
+      {
+        "window_id": "ny_am",
+        "start": "07:00",
+        "end": "09:00",
+        "sources": ["S2"],
+        "notes": "S2 main table and section text; the same page also gives 07:00-10:00."
+      }
+    ],
+    "unsourced_legacy_windows": [
+      {
+        "id": "ny_lunch",
+        "name": "New York Lunch (legacy 'avoid' window)",
+        "start": "12:00",
+        "end": "13:30",
+        "role": "avoid",
+        "sources": [],
+        "status": "needs_source",
+        "notes": "Taught by the legacy app (u3_l1_e1, u3_l1_e2, guide u3_l1, Vault) as a low-probability 'dead zone'. None of the re-fetched sources (S1, S2, S3, S7, S8, S11) defines a lunch window, and web search was unavailable (API error, as in Phase 1). The CU audit notes other sources use 12:00-13:00 but cites none. Do not grade it as a fact. Either source it or reword it as 'some educators avoid the NY lunch hour' (task P3-10, CU #21). The 'low probability' claim is untested (CU #20, claim T8)."
+      }
+    ]
+  },
+  "macros": {
+    "label": "commonly taught list",
+    "description": "ICT 'macro' windows as listed in S1's schedule table. Present them as 'a commonly taught list', ask 'which of these is a listed macro window', and never teach a universal rule (CU #1).",
+    "list": [
+      {"id": "london_macro_1", "name": "London Macro", "start": "02:33", "end": "03:00", "sources": ["S1"]},
+      {"id": "london_macro_2", "name": "London Macro", "start": "04:03", "end": "04:30", "sources": ["S1"]},
+      {"id": "ny_am_macro_1", "name": "New York AM Macro", "start": "08:50", "end": "09:10", "sources": ["S1"]},
+      {"id": "ny_am_macro_2", "name": "New York AM Macro", "start": "09:50", "end": "10:10", "sources": ["S1"]},
+      {"id": "ny_am_macro_3", "name": "New York AM Macro", "start": "10:50", "end": "11:10", "sources": ["S1"]},
+      {"id": "ny_lunch_macro", "name": "New York Lunch Macro", "start": "11:50", "end": "12:10", "sources": ["S1"]},
+      {"id": "ny_pm_macro", "name": "New York PM Macro", "start": "13:10", "end": "13:40", "sources": ["S1"]},
+      {"id": "ny_last_hour_macro", "name": "New York Last Hour Macro", "start": "15:15", "end": "15:45", "sources": ["S1"]}
+    ],
+    "variant_lists": [
+      {
+        "id": "s8_list",
+        "description": "Start times only; each window described as 'approximately 20 minutes' (labelled EST on the page).",
+        "starts": ["08:30", "09:30", "10:10", "11:00", "13:30", "15:00", "16:00"],
+        "approx_duration_minutes": 20,
+        "sources": ["S8"],
+        "notes": "Disagrees with S1. This is the macro source the legacy app cites in guide u3_l3."
+      }
+    ],
+    "disagreements": [
+      {
+        "topic": "Hourly XX:50-XX:10 rule",
+        "detail": "The legacy app teaches 'hourly macros XX:50-XX:10' (CU #1, wrong answer in u3_l3_e2). S1's own table does not follow that rule: the London macros start at :33 and :03 and the PM macros last 30 minutes. But S1's prose also says 'a macro occurs every hour' (last 10 and first 10 minutes) and 'last hour has four macros'. So S1 is internally inconsistent, and the legacy rule probably comes from such prose. The app uses S1's table and must not teach the hourly rule.",
+        "sources": ["S1"]
+      },
+      {
+        "topic": "Which windows are macros",
+        "detail": "S1 and S8 list different times (for example, S8 has 08:30, 09:30, 10:10 and 16:00 starts; S1 has 08:50, 09:50, 10:50). Neither is a primary ICT source.",
+        "sources": ["S1", "S8"]
+      }
+    ]
+  },
+  "silver_bullet": {
+    "label": "commonly taught windows",
+    "description": "Three one-hour Silver Bullet windows. The sources agree on these times.",
+    "list": [
+      {"id": "sb_london", "name": "London Silver Bullet", "start": "03:00", "end": "04:00", "sources": ["S3", "S7"]},
+      {"id": "sb_ny_am", "name": "New York AM Silver Bullet", "start": "10:00", "end": "11:00", "sources": ["S3", "S7"]},
+      {"id": "sb_ny_pm", "name": "New York PM Silver Bullet", "start": "14:00", "end": "15:00", "sources": ["S3", "S7"]}
+    ],
+    "notes": "S7's heading calls this an 'ICT 3-hour window' but lists three separate one-hour windows. The backtest tested only the NY AM window (claim T10)."
+  },
+  "dst_mismatch": {
+    "description": "London-local times and New York-local times are normally 5 hours apart. US DST starts about three weeks before UK summer time and ends about one week after it. During those 'mismatch' periods the gap is 4 hours.",
+    "rule": "For London wall-clock time L: NY time = L - 5h normally, and L - 4h during the mismatch periods. Example: a London 08:00 open falls at 03:00 ET (New York) normally and at 04:00 ET (New York) during the mismatch periods.",
+    "periods": [
+      "Spring: from the second Sunday of March (US switches to EDT) up to the last Sunday of March (UK switches to BST).",
+      "Autumn: from the last Sunday of October (UK returns to GMT) up to the first Sunday of November (US returns to EST)."
+    ],
+    "ny_windows_effect": "ICT windows are anchored to New York time, so they do not move in ET; their London-time equivalents move one hour earlier during the mismatch periods (for example the London Open killzone 02:00-05:00 ET is 07:00-10:00 London normally and 06:00-09:00 London in the mismatch periods). The real London open does move relative to these ET windows.",
+    "examples_computed": {
+      "method": "Python zoneinfo, tzdata 2026f: each calendar day's London 08:00 converted to America/New_York; listed ranges are the inclusive London dates on which it falls at 04:00 instead of 03:00.",
+      "ranges": [
+        {"from": "2026-03-08", "to": "2026-03-28", "london_0800_in_ny": "04:00"},
+        {"from": "2026-10-25", "to": "2026-10-31", "london_0800_in_ny": "04:00"},
+        {"from": "2027-03-14", "to": "2027-03-27", "london_0800_in_ny": "04:00"},
+        {"from": "2027-10-31", "to": "2027-11-06", "london_0800_in_ny": "04:00"}
+      ]
+    },
+    "sources": ["S22", "S23", "S24", "S7"],
+    "notes": "S7 mentions only the spring mismatch. Statements about Tokyo (no DST) and CME hours (Chicago time) in CU §4 were not re-fetched and are deliberately left out of this file."
+  },
+  "related_reference_times": [
+    {
+      "id": "nyse_open",
+      "name": "NYSE opening auction / core session start",
+      "start": "09:30",
+      "end": "16:00",
+      "sources": ["S19"],
+      "notes": "The exchange's own page: 'Opening Auction at 9:30 a.m. ET'; 'Core Trading Session: 9:30 a.m. to 4:00 p.m. ET'. A market fact, not an ICT convention."
+    }
+  ]
+}

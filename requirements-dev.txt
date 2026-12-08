@@ -1,0 +1,25 @@
+# Dev/test dependencies for ICT Lingo (Python 3.12). No Node.js needed.
+#   py -3.12 -m venv .venv
+#   .venv/Scripts/python -m pip install -r requirements-dev.txt     (Windows)
+#   .venv/bin/python -m pip install -r requirements-dev.txt         (Linux/macOS)
+# Playwright drives the INSTALLED Microsoft Edge via channel="msedge":
+# do NOT run `playwright install` (no browser download is needed on Windows).
+# All versions pinned, including transitive dependencies (pip freeze, 2026-12-08).
+
+# direct
+playwright==1.65.3
+pytest==9.2.0
+jsonschema==4.26.0
+
+# transitive
+attrs==26.1.0
+colorama==0.4.6 ; sys_platform == "win32"
+greenlet==3.5.6
+iniconfig==2.3.1
+jsonschema-specifications==2025.9.1
+packaging==26.4
+pluggy==1.7.0
+Pygments==2.21.0
+referencing==0.37.0
+rpds-py==2026.9.1
+typing_extensions==4.16.0

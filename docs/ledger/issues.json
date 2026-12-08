@@ -1,0 +1,1280 @@
+{
+  "schemaVersion": 1,
+  "description": "ICT Lingo issue ledger, seeded in task P2-03 from the Phase 1 code audit (CA), curriculum audit (CU) and backtest validator rounds 1 and 2 (BT-V1, BT-V2). Gate G2: no open or in_progress entry with severity blocker, E or I. Status changes are made by the Leader after Validator/QA sign-off.",
+  "seeded": "2026-12-08",
+  "seeded_by": "Researcher, task P2-03",
+  "inputs": {
+    "CA": "docs/audit/code_audit.md (§1 tables: Blockers, Major, Minor)",
+    "CU": "docs/research/curriculum_audit.md (§2 error table rows #1-#28)",
+    "BT-V1": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r1\"].issues",
+    "BT-V2": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r2\"].issues"
+  },
+  "severity_scale": {
+    "blocker": "CA/BT: must fix before public release or the refactor baseline",
+    "major": "CA/BT: wrong behaviour users will hit / materially misleading result",
+    "minor": "CA/BT: polish or latent",
+    "E": "CU: factual or answer error; must fix",
+    "I": "CU: internal inconsistency or broken exercise; must fix",
+    "O": "CU: overclaim, unsourced or misattributed statement; must reword",
+    "M": "CU: minor imprecision"
+  },
+  "status_values": {
+    "open": "Not yet fixed",
+    "in_progress": "Assigned task is working on it",
+    "fixed-unverified": "A fix exists but no independent verification has signed it off in this project's pipeline",
+    "verified": "Fix confirmed by Validator and QA with a regression check",
+    "wontfix": "Deliberately not fixed; notes must give the reason"
+  },
+  "counts": {
+    "total": 81,
+    "CA": {
+      "blocker": 5,
+      "major": 14,
+      "minor": 17
+    },
+    "CU": {
+      "E": 4,
+      "I": 10,
+      "O": 7,
+      "M": 7
+    },
+    "BT-V1": {
+      "blocker": 3,
+      "major": 2,
+      "minor": 7
+    },
+    "BT-V2": {
+      "blocker": 1,
+      "major": 1,
+      "minor": 3
+    },
+    "by_status": {
+      "open": 70,
+      "in_progress": 0,
+      "fixed-unverified": 11,
+      "verified": 0,
+      "wontfix": 0
+    }
+  },
+  "issues": [
+    {
+      "id": "CA-B1",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 B1",
+      "severity": "blocker",
+      "title": "Lesson or boss counts as completed at any accuracy; 0% boss unlocks the next unit and awards boss_slayer",
+      "location": "index.html L3379–3407, 1532–1538 (Lesson engine / unlocks)",
+      "status": "open",
+      "phase": "P2-12",
+      "related": [],
+      "audit_evidence": "VERIFIED",
+      "regression_test": null,
+      "notes": "User decision U2: thresholds 80% boss / 60% standard, kept in a config module; below threshold no completion, unlock, badge or lesson-completion XP."
+    },
+    {
+      "id": "CA-B2",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 B2",
+      "severity": "blocker",
+      "title": "Enter-key handling restarts lessons, skips exercises and runs finishLesson twice (double XP); keypress after finish throws TypeError",
+      "location": "index.html L3478–3492, 3333–3353, 1917–1929, 185 (Keyboard handling)",
+      "status": "open",
+      "phase": "P2-13",
+      "related": [
+        "CA-m4",
+        "CA-M10"
+      ],
+      "audit_evidence": "VERIFIED",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CA-B3",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 B3",
+      "severity": "blocker",
+      "title": "Saved state never validated: stored XSS, permanent brick via null arrays, XP string concatenation, shared github.io origin",
+      "location": "index.html L280–295, 2868–2891, 2819–2831, 1878 (Persistence / security)",
+      "status": "open",
+      "phase": "P2-10",
+      "related": [
+        "CA-M4",
+        "CA-M12"
+      ],
+      "audit_evidence": "VERIFIED",
+      "regression_test": null,
+      "notes": "Also P2-11 (escaping helper, CSP). Part (d) shared origin is architectural; mitigated by validation, fully only by a custom domain (PLAN Q13)."
+    },
+    {
+      "id": "CA-B4",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 B4",
+      "severity": "blocker",
+      "title": "App requires the dev-only Tailwind Play CDN and third-party fonts/confetti; unusable offline",
+      "location": "index.html L7, 12–32, 8, 11 (Production / offline)",
+      "status": "open",
+      "phase": "P2-06",
+      "related": [
+        "CA-m15"
+      ],
+      "audit_evidence": "VERIFIED",
+      "regression_test": null,
+      "notes": "Offline shell completed by P4-02 (service worker). Tailwind stays v3.4.17 (user decision)."
+    },
+    {
+      "id": "CA-B5",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 B5",
+      "severity": "blocker",
+      "title": "Live feed uses api.binance.com, which returns HTTP 451 from this machine",
+      "location": "index.html L2128 (Chart Detective live feed)",
+      "status": "open",
+      "phase": "P2-15",
+      "related": [
+        "CA-M6",
+        "CA-m11"
+      ],
+      "audit_evidence": "VERIFIED",
+      "regression_test": null,
+      "notes": "User decision: data-api.binance.vision first, api.binance.com second."
+    },
+    {
+      "id": "CA-M1",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 M1",
+      "severity": "major",
+      "title": "Heart-refill drill cannot be failed and can be farmed for XP at full hearts",
+      "location": "index.html L3436–3448, 2932, 3360–3376, 170 (Hearts / XP)",
+      "status": "open",
+      "phase": "P2-14",
+      "related": [],
+      "audit_evidence": "VERIFIED",
+      "regression_test": null,
+      "notes": "Spaced-review replacement later in P6-02."
+    },
+    {
+      "id": "CA-M2",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 M2",
+      "severity": "major",
+      "title": "Detective quiz: unlimited XP farming by re-clicking the correct option",
+      "location": "index.html L2303–2328 (Detective quiz)",
+      "status": "open",
+      "phase": "P2-14",
+      "related": [],
+      "audit_evidence": "VERIFIED",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CA-M3",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 M3",
+      "severity": "major",
+      "title": "MC options never shuffled; nearly all correct answers are option 'a'",
+      "location": "index.html L3011–3028, curriculum (MC grading)",
+      "status": "open",
+      "phase": "P2-14",
+      "related": [],
+      "audit_evidence": "VERIFIED",
+      "regression_test": null,
+      "notes": "Content-test position check in P2-09 (expected failure mapped to this ID until fixed)."
+    },
+    {
+      "id": "CA-M4",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 M4",
+      "severity": "major",
+      "title": "Reset Progress does not reset: shallow merge shares and mutates DEFAULT_STATE arrays",
+      "location": "index.html L286–290, 2879–2881, 2904 (Persistence)",
+      "status": "open",
+      "phase": "P2-10",
+      "related": [
+        "CA-B3"
+      ],
+      "audit_evidence": "VERIFIED",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CA-M5",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 M5",
+      "severity": "major",
+      "title": "Streak off-by-one for new users and stale streak shown in the header",
+      "location": "index.html L254–259, 1583–1596, 1598–1600 (Streak (date logic))",
+      "status": "open",
+      "phase": "P2-14",
+      "related": [],
+      "audit_evidence": "VERIFIED",
+      "regression_test": null,
+      "notes": "DST date handling itself is correct; unit tests on 2026-03-08 and 2026-11-01."
+    },
+    {
+      "id": "CA-M6",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 M6",
+      "severity": "major",
+      "title": "Detective live-fetch race overwrites the active tab; empty kline array crashes render",
+      "location": "index.html L2123–2149 (Detective async)",
+      "status": "open",
+      "phase": "P2-15",
+      "related": [
+        "CA-B5"
+      ],
+      "audit_evidence": "VERIFIED (parts code-read)",
+      "regression_test": null,
+      "notes": "Empty-array crash is code-read only."
+    },
+    {
+      "id": "CA-M7",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 M7",
+      "severity": "major",
+      "title": "CSV import breaks real files: tz-aware timestamps become '00-05:00', FX cut to 2 decimals, no header mapping/order/OHLC checks",
+      "location": "index.html L2393–2404, 2427, 2540, 2562–2570, 1988–2030, 2205 (CSV import)",
+      "status": "open",
+      "phase": "P3-07",
+      "related": [
+        "CU-28"
+      ],
+      "audit_evidence": "VERIFIED (parts code-read)",
+      "regression_test": null,
+      "notes": "Parts (d)-(g) are code-read. Fixed fetcher copy in P3-11."
+    },
+    {
+      "id": "CA-M8",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 M8",
+      "severity": "major",
+      "title": "Validation Lab fills limit orders price never reached; reset keeps hindsight trades; open trades never closed",
+      "location": "index.html L2606–2644, 2601–2605, 2655–2658 (Validation Lab scorecard)",
+      "status": "open",
+      "phase": "P3-08",
+      "related": [
+        "CA-m17"
+      ],
+      "audit_evidence": "VERIFIED",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CA-M9",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 M9",
+      "severity": "major",
+      "title": "Hard-coded CME snapshot labelled 'Live'; hand-authored Detective bars labelled as a real ES session; BTCUSDT/ES mismatch",
+      "location": "index.html L2501–2523, 1962, 2366 (Data honesty)",
+      "status": "open",
+      "phase": "P2-16",
+      "related": [
+        "CU-25"
+      ],
+      "audit_evidence": "VERIFIED",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CA-M10",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 M10",
+      "severity": "major",
+      "title": "Chart exercises not keyboard/screen-reader operable; no dialog roles, focus trap or aria-live",
+      "location": "index.html L1701–1708, 2109–2116, 3196–3208, 185, 230, 235, 207 (Accessibility)",
+      "status": "open",
+      "phase": "P3-04",
+      "related": [
+        "CA-B2"
+      ],
+      "audit_evidence": "VERIFIED",
+      "regression_test": null,
+      "notes": "Dialogs/aria-live in P3-05."
+    },
+    {
+      "id": "CA-M11",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 M11",
+      "severity": "major",
+      "title": "Header overflows on phones (document wider than a 390 px viewport)",
+      "location": "index.html L139–179 (Mobile layout)",
+      "status": "open",
+      "phase": "P3-06",
+      "related": [],
+      "audit_evidence": "VERIFIED",
+      "regression_test": null,
+      "notes": "Characterization xfail in P2-04."
+    },
+    {
+      "id": "CA-M12",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 M12",
+      "severity": "major",
+      "title": "innerHTML used everywhere; untrusted CSV file names, cells, error messages and saved state interpolated",
+      "location": "index.html L2191/2341, 2529/2657, 2114, 2205, 2223, 2461, 2540, 1669, 1821, 3033, 3025 (XSS hygiene (innerHTML everywhere))",
+      "status": "open",
+      "phase": "P2-11",
+      "related": [
+        "CA-B3"
+      ],
+      "audit_evidence": "VERIFIED (parts code-read)",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CA-M13",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 M13",
+      "severity": "major",
+      "title": "Invalid Tailwind class bg-[#131822]/98 leaves the lesson footer transparent",
+      "location": "index.html L205 (Styling bug)",
+      "status": "open",
+      "phase": "P2-06",
+      "related": [],
+      "audit_evidence": "VERIFIED",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CA-M14",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 M14",
+      "severity": "major",
+      "title": "Detective 'diagnosis' heuristics presented as ICT facts (no confirmed swings, no mitigation state, bullish-only OB with look-ahead)",
+      "location": "index.html L1980–2047, 2081 (Detective \"diagnosis\" heuristics)",
+      "status": "open",
+      "phase": "P3-09",
+      "related": [
+        "CA-m16"
+      ],
+      "audit_evidence": "code-read",
+      "regression_test": null,
+      "notes": "Code-read."
+    },
+    {
+      "id": "CA-m1",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 m1",
+      "severity": "minor",
+      "title": "Explore toast says 'All 4 Units unlocked' but there are 5",
+      "location": "index.html L1938",
+      "status": "open",
+      "phase": "P3-10",
+      "related": [],
+      "audit_evidence": "code-read",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CA-m2",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 m2",
+      "severity": "minor",
+      "title": "Colour-blind option only affects lesson charts; FVG boxes colour-only; toggle does not re-render",
+      "location": "index.html L1698, 2104–2113, 2454–2460, 1940–1943",
+      "status": "open",
+      "phase": "P3-04",
+      "related": [],
+      "audit_evidence": "code-read",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CA-m3",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 m3",
+      "severity": "minor",
+      "title": "Risk calculator turns 0% risk into 1%, inconsistent minimums, no 0-contracts warning, actual risk not shown",
+      "location": "index.html L2757–2766",
+      "status": "open",
+      "phase": "P3-02",
+      "related": [
+        "CU-23"
+      ],
+      "audit_evidence": "code-read",
+      "regression_test": null,
+      "notes": "Formulas themselves are correct."
+    },
+    {
+      "id": "CA-m4",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 m4",
+      "severity": "minor",
+      "title": "Keypresses after a lesson finishes throw TypeErrors",
+      "location": "index.html L3478–3481",
+      "status": "open",
+      "phase": "P2-13",
+      "related": [
+        "CA-B2"
+      ],
+      "audit_evidence": "VERIFIED",
+      "regression_test": null,
+      "notes": "Covered by the B2 fix (B2c)."
+    },
+    {
+      "id": "CA-m5",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 m5",
+      "severity": "minor",
+      "title": "Sequence exercise: hard-coded 4 slots, biased shuffle, duplicate-string fragility (latent)",
+      "location": "index.html L3087, 3098",
+      "status": "open",
+      "phase": "P3-03",
+      "related": [],
+      "audit_evidence": "code-read",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CA-m6",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 m6",
+      "severity": "minor",
+      "title": "Text contrast below WCAG AA for gray-500 small text and white on btn-danger",
+      "location": "index.html (many lines)",
+      "status": "open",
+      "phase": "P3-05",
+      "related": [],
+      "audit_evidence": "computed (WCAG formula)",
+      "regression_test": null,
+      "notes": "Computed with the WCAG formula."
+    },
+    {
+      "id": "CA-m7",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 m7",
+      "severity": "minor",
+      "title": "No prefers-reduced-motion support",
+      "location": "index.html L105–127, 3358",
+      "status": "open",
+      "phase": "P3-05",
+      "related": [],
+      "audit_evidence": "code-read",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CA-m8",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 m8",
+      "severity": "minor",
+      "title": "Mastery % and 'Lessons Done' count unknown lesson IDs and can exceed 100%",
+      "location": "index.html L1781–1782, 2793",
+      "status": "open",
+      "phase": "P3-10",
+      "related": [],
+      "audit_evidence": "code-read",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CA-m9",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 m9",
+      "severity": "minor",
+      "title": "Replaying lessons gives full XP and re-increments badge stats (badge farming)",
+      "location": "index.html L3235, 3258, 3385",
+      "status": "open",
+      "phase": "P3-10",
+      "related": [],
+      "audit_evidence": "code-read",
+      "regression_test": null,
+      "notes": "PLAN P3-10 lists m9; overlaps the replay/XP rules from U2."
+    },
+    {
+      "id": "CA-m10",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 m10",
+      "severity": "minor",
+      "title": "formatPrice precision chosen from the first candle only; JPY pairs need 3 dp",
+      "location": "index.html L1609–1614",
+      "status": "open",
+      "phase": "P3-07",
+      "related": [
+        "CA-M7"
+      ],
+      "audit_evidence": "code-read",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CA-m11",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 m11",
+      "severity": "minor",
+      "title": "Forming Binance candle treated as complete; times shown browser-local while the Vault says 'EST'",
+      "location": "index.html L2132–2139",
+      "status": "open",
+      "phase": "P2-15",
+      "related": [
+        "CA-B5",
+        "CU-02"
+      ],
+      "audit_evidence": "code-read",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CA-m12",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 m12",
+      "severity": "minor",
+      "title": "URL.revokeObjectURL called synchronously after a.click() may cancel the export download",
+      "location": "index.html L2857–2866",
+      "status": "open",
+      "phase": "unassigned",
+      "related": [],
+      "audit_evidence": "not verified",
+      "regression_test": null,
+      "notes": "Not verified in the audit. No PLAN task names it; proposed for P3-02 (Profile view conversion)."
+    },
+    {
+      "id": "CA-m13",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 m13",
+      "severity": "minor",
+      "title": "Content/grading inconsistencies handed to the content audit (u2_b1 stop above origin, u4_l3_e2 target, u1_l2_e2 swing low)",
+      "location": "index.html L805, 1068/1082",
+      "status": "open",
+      "phase": "P2-18",
+      "related": [
+        "CU-03",
+        "CU-04",
+        "CU-06"
+      ],
+      "audit_evidence": "code-read",
+      "regression_test": null,
+      "notes": "Same defects as CU-03/04/06; close together. Fixture test proposed in P5-01."
+    },
+    {
+      "id": "CA-m14",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 m14",
+      "severity": "minor",
+      "title": "favicon.ico 404 on every load (console error)",
+      "location": "index.html",
+      "status": "open",
+      "phase": "P4-01",
+      "related": [],
+      "audit_evidence": "VERIFIED",
+      "regression_test": null,
+      "notes": "PLAN lists m14 under both P3-10 and P4-01; icons are created in P4-01."
+    },
+    {
+      "id": "CA-m15",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 m15",
+      "severity": "minor",
+      "title": "Google Fonts leaks visitor IPs and is render-blocking",
+      "location": "index.html L11",
+      "status": "open",
+      "phase": "P2-06",
+      "related": [
+        "CA-B4"
+      ],
+      "audit_evidence": "code-read",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CA-m16",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 m16",
+      "severity": "minor",
+      "title": "Detective X-Ray draws every swing and FVG with no mitigated state (clutter)",
+      "location": "index.html L2080–2098",
+      "status": "open",
+      "phase": "P3-09",
+      "related": [
+        "CA-M14"
+      ],
+      "audit_evidence": "code-read",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CA-m17",
+      "source": "CA",
+      "source_ref": "docs/audit/code_audit.md §1 m17",
+      "severity": "minor",
+      "title": "Lab replay has only 8 built-in bars",
+      "location": "index.html L2366, 2655",
+      "status": "open",
+      "phase": "unassigned",
+      "related": [
+        "CA-M8"
+      ],
+      "audit_evidence": "code-read",
+      "regression_test": null,
+      "notes": "No PLAN task names it; proposed with real multi-session datasets (content/datasets/, Phase 5, after the licence gate P5-00)."
+    },
+    {
+      "id": "CU-01",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #1",
+      "severity": "E",
+      "title": "Macro windows taught as hourly XX:50-XX:10 (wrong answer in u3_l3_e2)",
+      "location": "`u3_l3_e2` L929–936; guide `u3_l3` L1425; Vault L2693",
+      "status": "open",
+      "phase": "P2-18",
+      "related": [
+        "CU-02"
+      ],
+      "audit_evidence": "Sources: S1, S8",
+      "regression_test": null,
+      "notes": "Canonical list now in content/windows.json (P2-17, 'commonly taught list' from S1 with S8 variant). Note: S1's own prose also states an hourly rule that contradicts its table."
+    },
+    {
+      "id": "CU-02",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #2",
+      "severity": "E",
+      "severity_raw": "E (systemic)",
+      "title": "All times labelled 'EST' with no EDT; ICT windows are New York local time",
+      "location": "Every \"EST\" label: `u3_l1_e1` L847–852, `u3_l1_e2` L858–860, `u3_l2_e1` L880, `u3_l3_e1` L919–921, `u3_b1` L950–954, `u3_b2` L966, `u4_l3_e2`/`u4_b1` symbols L1067/L1130, guides L1411–1436, L1467, Vault L2671–2693",
+      "status": "open",
+      "phase": "P2-18",
+      "related": [
+        "CA-m11",
+        "CU-01",
+        "CU-21"
+      ],
+      "audit_evidence": "Sources: S7 (\"EST in winter = UTC-5, EDT in summer = UTC-4\"), S1 (DST note)",
+      "regression_test": null,
+      "notes": "Label 'ET (New York)', compute with America/New_York (content/windows.json time_basis). Code-side display in P2-15/P3-04."
+    },
+    {
+      "id": "CU-03",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #3",
+      "severity": "I",
+      "title": "u4_l3_e2 marks C4 as the MSS-close candle; C3 delivers the MSS close",
+      "location": "`u4_l3_e2` L1065–1084 (prompt L1068, target L1082)",
+      "status": "open",
+      "phase": "P2-18",
+      "related": [
+        "CA-m13"
+      ],
+      "audit_evidence": "Sources: Recomputed from the candle data",
+      "regression_test": null,
+      "notes": "Wrong target. Regression fixture planned in P5-01."
+    },
+    {
+      "id": "CU-04",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #4",
+      "severity": "I",
+      "title": "u1_l2_e2 'inducement swing low' is not a 3-bar swing low; sweep never reaches the drawn line",
+      "location": "`u1_l2_e2` L437–455 (target L452)",
+      "status": "open",
+      "phase": "P2-18",
+      "related": [
+        "CA-m13"
+      ],
+      "audit_evidence": "Sources: Recomputed; app rule L2386",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CU-05",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #5",
+      "severity": "I",
+      "title": "u3_l2_e2 'sweep' candle closes beyond the level (a BOS by the app's own rule); bars not consecutive 15M",
+      "location": "`u3_l2_e2` L887–905",
+      "status": "open",
+      "phase": "P2-18",
+      "related": [],
+      "audit_evidence": "Sources: App's own definition L1355–1356",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CU-06",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #6",
+      "severity": "I",
+      "title": "u2_b1 trade setup accepts stops above the OB origin, entries outside the stated zone, minRR 1.8 vs prompt 1:2, unreachable R:R promise",
+      "location": "`u2_b1` L785–811 (prompt L789, validRanges L803–808, explanation L810)",
+      "status": "open",
+      "phase": "P2-18",
+      "related": [
+        "CA-m13",
+        "CU-07",
+        "CU-26"
+      ],
+      "audit_evidence": "Sources: Recomputed; S12 (NQ tick 0.25)",
+      "regression_test": null,
+      "notes": "One min-R:R policy value (curriculum config); tick vs uiStep."
+    },
+    {
+      "id": "CU-07",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #7",
+      "severity": "I",
+      "title": "u4_b1 trade setup accepts stops below the sweep high and TP above target; 1.31R accepted vs 1:2+ checklist and 1.5R badge",
+      "location": "`u4_b1` L1127–1152 (validRanges L1145–1149, explanation L1152)",
+      "status": "open",
+      "phase": "P2-18",
+      "related": [
+        "CU-06"
+      ],
+      "audit_evidence": "Sources: Recomputed; S12",
+      "regression_test": null,
+      "notes": "Badge precision_rr rename/alignment ('Setup Builder' proposed)."
+    },
+    {
+      "id": "CU-08",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #8",
+      "severity": "E",
+      "title": "u5_l2_e1 says expectancy turns negative at 1.3R avg loss; it is still positive",
+      "location": "`u5_l2_e1` option a why, L1222",
+      "status": "open",
+      "phase": "P2-18",
+      "related": [],
+      "audit_evidence": "Sources: Recomputed",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CU-09",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #9",
+      "severity": "O",
+      "title": "'Van Tharp pro range 0.2R-0.8R' misattributed; source calls it a rule of thumb",
+      "location": "`u5_b2` L1327; guide `u5_l2` L1481",
+      "status": "open",
+      "phase": "P2-18",
+      "related": [],
+      "audit_evidence": "Sources: S14",
+      "regression_test": null,
+      "notes": "Source S14 re-checked 2026-12-08."
+    },
+    {
+      "id": "CU-10",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #10",
+      "severity": "E",
+      "severity_raw": "O/E",
+      "title": "'30-50 trades is the minimum sample to evaluate expectancy reliably' overstated",
+      "location": "`u5_l2_e2` L1233, L1236; guide `u5_l2` L1483; `u5_b2` L1327 (\"strong positive edge\")",
+      "status": "open",
+      "phase": "P2-18",
+      "related": [],
+      "audit_evidence": "Sources: Recomputed; S14",
+      "regression_test": null,
+      "notes": "Teach confidence intervals; numbers must come from a generator, not hand-typed."
+    },
+    {
+      "id": "CU-11",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #11",
+      "severity": "O",
+      "title": "'Will hit a 10-loss streak over a few hundred trades' overstated",
+      "location": "`u5_l3_e2` prompt L1262; guide `u5_l3` L1488",
+      "status": "open",
+      "phase": "P2-18",
+      "related": [],
+      "audit_evidence": "Sources: Recomputed",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CU-12",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #12",
+      "severity": "O",
+      "title": "Invented 'Time filters out 80% of false intraday FVGs' (no source)",
+      "location": "Guide `u3_boss` L1433",
+      "status": "open",
+      "phase": "P2-18",
+      "related": [],
+      "audit_evidence": "Sources: None found",
+      "regression_test": null,
+      "notes": "Delete or replace with backtest evidence (claim T16)."
+    },
+    {
+      "id": "CU-13",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #13",
+      "severity": "I",
+      "title": "u4_b2 asks for 4 journal elements; the answer lists 5",
+      "location": "`u4_b2` L1157–1159",
+      "status": "open",
+      "phase": "P2-18",
+      "related": [],
+      "audit_evidence": "Sources: Count",
+      "regression_test": null,
+      "notes": "Wrong answer count."
+    },
+    {
+      "id": "CU-14",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #14",
+      "severity": "M",
+      "title": "OTE given as 0.618-0.786; cited sources say 0.62-0.79 (0.705)",
+      "location": "`u2_l4_e1` L758; `u2_l4` title L748; guide L1397–1398; Vault L2704; unit desc L619",
+      "status": "open",
+      "phase": "P3-10",
+      "related": [],
+      "audit_evidence": "Sources: S4, S5, S6",
+      "regression_test": null,
+      "notes": "Sources S4/S5/S6; S5 and S6 re-checked 2026-12-08."
+    },
+    {
+      "id": "CU-15",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #15",
+      "severity": "M",
+      "title": "u2_l4_e2 option c: '5-pip stop above the origin' misdescribes the stop",
+      "location": "`u2_l4_e2` option c why, L771",
+      "status": "open",
+      "phase": "P3-10",
+      "related": [],
+      "audit_evidence": "Sources: Recomputed",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CU-16",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #16",
+      "severity": "M",
+      "title": "u4_l4_e1 option c: '0.10 mini lots' should be 0.10 standard lots",
+      "location": "`u4_l4_e1` option c, L1102",
+      "status": "open",
+      "phase": "P3-10",
+      "related": [],
+      "audit_evidence": "Sources: Arithmetic",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CU-17",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #17",
+      "severity": "M",
+      "title": "u5_l1_e2: 1.66 contracts should be 1.67",
+      "location": "`u5_l1_e2` why, L1202",
+      "status": "open",
+      "phase": "P3-10",
+      "related": [],
+      "audit_evidence": "Sources: Arithmetic",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CU-18",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #18",
+      "severity": "O",
+      "title": "Turtle rule misquoted as 'cut 1% to 0.5%-0.8%' and labelled 'Institutional'",
+      "location": "`u5_b1` L1314–1316; guide `u5_boss` L1502–1503",
+      "status": "open",
+      "phase": "P2-18",
+      "related": [],
+      "audit_evidence": "Sources: S13",
+      "regression_test": null,
+      "notes": "S13 re-checked 2026-12-08."
+    },
+    {
+      "id": "CU-19",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #19",
+      "severity": "I",
+      "severity_raw": "O/I",
+      "title": "Breaker vs mitigation definitions presented as settled; 'significantly higher probability' untested",
+      "location": "`u2_l3_e2` L738–741; `u1_b2` option c L592; guide `u2_l3` L1390–1391; Vault L2703",
+      "status": "open",
+      "phase": "P3-10",
+      "related": [],
+      "audit_evidence": "Sources: S9",
+      "regression_test": null,
+      "notes": "Definition variants per S9; backtest claim T5 in P5-08."
+    },
+    {
+      "id": "CU-20",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #20",
+      "severity": "O",
+      "title": "'Price without Time has dramatically lower follow-through' is an untested claim",
+      "location": "`u3_l1_e2` why, L860",
+      "status": "open",
+      "phase": "P2-18",
+      "related": [],
+      "audit_evidence": "Sources: S18; S15",
+      "regression_test": null,
+      "notes": "Claim T8; reword as 'ICT teaches that...'."
+    },
+    {
+      "id": "CU-21",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #21",
+      "severity": "M",
+      "severity_raw": "M (variant)",
+      "title": "Single killzone variant presented as verified; Vault and guide list different windows",
+      "location": "`u3_l1_e1` L847–852; guide `u3_l1` L1411–1412; Vault L2678–2682",
+      "status": "open",
+      "phase": "P3-10",
+      "related": [
+        "CU-02"
+      ],
+      "audit_evidence": "Sources: S2, S7, S11",
+      "regression_test": null,
+      "notes": "Canonical table with variants delivered in content/windows.json (P2-17). The legacy NY lunch window 12:00-13:30 has no source found (listed under unsourced_legacy_windows)."
+    },
+    {
+      "id": "CU-22",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #22",
+      "severity": "M",
+      "title": "u4_l3_e1 '2022 model' step says HTF BSL sweep; sources describe a session liquidity sweep aligned with HTF bias",
+      "location": "`u4_l3_e1` L1057; guide `u4_l3` L1453; Vault L2712",
+      "status": "open",
+      "phase": "P3-10",
+      "related": [],
+      "audit_evidence": "Sources: Secondary (innercircletrader.net, \"complete-ict-trading-strategy-2022\")",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CU-23",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #23",
+      "severity": "O",
+      "title": "'AUTHENTIC', 'Verified institutional definitions', 'Trusted Risk Tool', 'Institutional Risk Desk' overclaims",
+      "location": "L354 comment; Vault subtitle L2671; Vault L2724; unit 5 title",
+      "status": "open",
+      "phase": "P2-18",
+      "related": [
+        "CA-m3"
+      ],
+      "audit_evidence": "Sources: §0",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CU-24",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #24",
+      "severity": "O",
+      "title": "Low-quality listicle used as a source; third-party ICT sites not labelled 'not affiliated'",
+      "location": "Guide sources `u1_l2` L1352, `u1_l3` L1359",
+      "status": "open",
+      "phase": "P2-18",
+      "related": [
+        "CU-23"
+      ],
+      "audit_evidence": "Sources: S8 disclaimer",
+      "regression_test": null,
+      "notes": "Registry content/sources.json (P2-17) labels every third-party site."
+    },
+    {
+      "id": "CU-25",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #25",
+      "severity": "I",
+      "title": "Hand-made Detective candles labelled as a real ES session on a Sunday with a BTCUSDT symbol",
+      "location": "Chart Detective default data, L1962–1963",
+      "status": "open",
+      "phase": "P2-16",
+      "related": [
+        "CA-M9"
+      ],
+      "audit_evidence": "Sources: S20; calendar",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CU-26",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #26",
+      "severity": "I",
+      "title": "Same scenario uses different C5 lows in u2_l1_e2 and u2_b1",
+      "location": "`u2_l1_e2` vs `u2_b1`",
+      "status": "open",
+      "phase": "P3-10",
+      "related": [
+        "CU-06"
+      ],
+      "audit_evidence": "Sources: Data",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CU-27",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #27",
+      "severity": "M",
+      "title": "u2_l1_e2 labels gap 'C2 High / C4 Low' right after teaching 'C1 High / C3 Low'",
+      "location": "`u2_l1_e2` L643",
+      "status": "open",
+      "phase": "P3-10",
+      "related": [],
+      "audit_evidence": "Sources: Pedagogy",
+      "regression_test": null,
+      "notes": ""
+    },
+    {
+      "id": "CU-28",
+      "source": "CU",
+      "source_ref": "docs/research/curriculum_audit.md §2 row #28",
+      "severity": "I",
+      "severity_raw": "I (code)",
+      "title": "CSV parser slice(-8) turns tz-aware timestamps into '00-05:00'; fetcher drops Volume",
+      "location": "CSV parser L2401",
+      "status": "open",
+      "phase": "P3-07",
+      "related": [
+        "CA-M7"
+      ],
+      "audit_evidence": "Sources: Code reading; S20 shows ES=F exchange tz = America/New_York",
+      "regression_test": null,
+      "notes": "CU did not execute it; CA M7 later reproduced it (VERIFIED). Fetcher fix in P3-11."
+    },
+    {
+      "id": "BT-V1-01",
+      "source": "BT-V1",
+      "source_ref": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r1\"].issues[0]",
+      "severity": "blocker",
+      "title": "backtest/REPORT.md not written (harness blocks subagent report files)",
+      "location": "backtest/REPORT.md",
+      "status": "open",
+      "phase": "P2-20",
+      "related": [],
+      "audit_evidence": "The primary deliverable backtest/REPORT.md does not exist, so step 1 (check every number in REPORT.md) cannot be done. The only narrative is the agent's JSON output.",
+      "regression_test": null,
+      "notes": "Leader writes it in P2-20 (in progress in parallel); Validator round 3 re-checks every number. Same item re-raised as BT-V2-01."
+    },
+    {
+      "id": "BT-V1-02",
+      "source": "BT-V1",
+      "source_ref": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r1\"].issues[1]",
+      "severity": "blocker",
+      "title": "Claimed '4 of 6 Silver Bullet windows lost'; output shows 3 of 6",
+      "location": "backtest/results/exercise_candidates/index.json",
+      "status": "fixed-unverified",
+      "phase": "P2-20",
+      "related": [],
+      "audit_evidence": "A claimed number is contradicted by the output: 'losers are included (4 of the 6 Silver Bullet windows lost)'. In the output, 3 of the 6 lost.",
+      "regression_test": null,
+      "notes": "Fix round CHANGELOG 2: count now computed in report_facts.json silver_bullet_exercise_windows."
+    },
+    {
+      "id": "BT-V1-03",
+      "source": "BT-V1",
+      "source_ref": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r1\"].issues[2]",
+      "severity": "blocker",
+      "title": "Untraceable '0.69 next-day up-rate' figure for raw EURUSD daily bars",
+      "location": "backtest/results/data_quality.json (eurusd_raw_yahoo_daily_sweep_diagnostic)",
+      "status": "fixed-unverified",
+      "phase": "P2-20",
+      "related": [],
+      "audit_evidence": "A number in critical_issues ('In a first run this produced fake next-day predictability (0.69 up-rate)') cannot be traced to any output file; the first run's outputs were overwritten. The artifact itself is real.",
+      "regression_test": null,
+      "notes": "Fix round CHANGELOG 3: figure dropped; logged diagnostic added."
+    },
+    {
+      "id": "BT-V1-04",
+      "source": "BT-V1",
+      "source_ref": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r1\"].issues[3]",
+      "severity": "major",
+      "title": "EURUSD 15m FVG hold verdict mis-reported; headline omits EURUSD 'supported' rows; no multiple-testing correction",
+      "location": "backtest/results/02_fvg.csv; backtest/src/stats.py",
+      "status": "fixed-unverified",
+      "phase": "P2-20",
+      "related": [
+        "BT-V2-02"
+      ],
+      "audit_evidence": "A verdict is mis-reported in the results array: 'FVG EURUSD=X 15m: hold, only half-gaps above 2x cost' is listed as 'inconclusive', but the CSV says 'supported'. More broadly, the headline ('none of the setups showed a measurable edge') is scoped to ES/NQ and leaves out every EURUSD result that came out 'supported'.",
+      "regression_test": null,
+      "notes": "Fix round CHANGELOG 4: BH q-values and *_bh verdicts for every test family. EURUSD finding later reclassified by BT-V2-02."
+    },
+    {
+      "id": "BT-V1-05",
+      "source": "BT-V1",
+      "source_ref": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r1\"].issues[4]",
+      "severity": "major",
+      "title": "Verdict language overstates wide CIs ('no edge' where a meaningful edge is not excluded)",
+      "location": "backtest/results/*.csv precision labels; backtest/src/stats.py (MEANINGFUL)",
+      "status": "fixed-unverified",
+      "phase": "P2-20",
+      "related": [],
+      "audit_evidence": "The verdict language overstates what the wide confidence intervals allow. 'Inconclusive' is described as 'match their baselines' and 'no edge' even where the CI cannot rule out an economically large edge.",
+      "regression_test": null,
+      "notes": "Fix round CHANGELOG 5: precision labels (effect_detected / excludes_meaningful_edge / underpowered). Thresholds are post-hoc (PLAN Q9). Card wording enforced in P5-07."
+    },
+    {
+      "id": "BT-V1-06",
+      "source": "BT-V1",
+      "source_ref": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r1\"].issues[5]",
+      "severity": "minor",
+      "title": "EURUSD 'median half-gap equals the assumed cost' imprecise",
+      "location": "backtest/results/02_fvg.csv",
+      "status": "fixed-unverified",
+      "phase": "P2-20",
+      "related": [],
+      "audit_evidence": "Factual imprecision: 'its [EURUSD] median half-gap equals the assumed cost (0.0001)'.",
+      "regression_test": null,
+      "notes": "Fix round CHANGELOG 6: per-interval medians quoted."
+    },
+    {
+      "id": "BT-V1-07",
+      "source": "BT-V1",
+      "source_ref": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r1\"].issues[6]",
+      "severity": "minor",
+      "title": "Stale-open repair leaves an OHLC-inconsistent bar and repairs genuine FX 17:00 rollover prints",
+      "location": "backtest/src/data.py (_repair_stale_opens)",
+      "status": "fixed-unverified",
+      "phase": "P2-20",
+      "related": [],
+      "audit_evidence": "The stale-open repair leaves an internally inconsistent bar (open below low). It also 'repairs' 4 EURUSD 5m bars at the 17:00 FX rollover, which may be genuine rollover prints rather than artifacts.",
+      "regression_test": null,
+      "notes": "Fix round CHANGELOG 7. Validator round 2 reported the ES 2026-10-30 15:00 bar is now OHLC-consistent."
+    },
+    {
+      "id": "BT-V1-08",
+      "source": "BT-V1",
+      "source_ref": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r1\"].issues[7]",
+      "severity": "minor",
+      "title": "Judas 'permute' null does not keep the exact net move",
+      "location": "backtest/src/judas.py (_sim)",
+      "status": "fixed-unverified",
+      "phase": "P2-20",
+      "related": [],
+      "audit_evidence": "The Judas 'permute' null is documented as keeping the exact net move C-O, but it does not, because the first-bar gap correction subtracts the gap of whichever bar is shuffled into first place.",
+      "regression_test": null,
+      "notes": "Fix round CHANGELOG 8. Validator round 2 reported bar 0 now stays fixed."
+    },
+    {
+      "id": "BT-V1-09",
+      "source": "BT-V1",
+      "source_ref": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r1\"].issues[8]",
+      "severity": "minor",
+      "title": "Silver Bullet 'significantly worse than random' overclaims on 15 trades; optimistic touch fills and off-tick prices",
+      "location": "backtest/src/silver_bullet.py; backtest/results/04_silver_bullet.csv",
+      "status": "fixed-unverified",
+      "phase": "P2-20",
+      "related": [],
+      "audit_evidence": "'Significantly worse than random same-direction entries' for the ES Silver Bullet rests on 15 trades, a percentile bootstrap (which under-covers at this sample size), 4 highly correlated variants and 12 variants in total with no multiplicity correction. Fill modelling is also slightly optimistic: a limit fills on a touch, and CE and target prices are off the 0.25 tick grid.",
+      "regression_test": null,
+      "notes": "Fix round CHANGELOG 9: tick/trade-through sensitivity and t-test p-values added; the suggested small-n wording must appear in REPORT.md (P2-20)."
+    },
+    {
+      "id": "BT-V1-10",
+      "source": "BT-V1",
+      "source_ref": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r1\"].issues[9]",
+      "severity": "minor",
+      "title": "Silver Bullet exercise windows leak the outcome into context candles",
+      "location": "backtest/src/exercises.py; backtest/results/exercise_candidates/silver_bullet_*.json",
+      "status": "fixed-unverified",
+      "phase": "P2-20",
+      "related": [],
+      "audit_evidence": "Silver Bullet exercise windows leak the outcome into the context candles, because the context runs to 11:00 and includes the bars after the fill.",
+      "regression_test": null,
+      "notes": "Fix round CHANGELOG 10. Validator round 2 reported all 6 files now end at the fill bar."
+    },
+    {
+      "id": "BT-V1-11",
+      "source": "BT-V1",
+      "source_ref": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r1\"].issues[10]",
+      "severity": "minor",
+      "title": "EURUSD daily-sweep scope misdescribed; partial last daily bar used as a next-day close",
+      "location": "backtest/src/sweeps.py docstring; backtest/src/data.py (1d load)",
+      "status": "fixed-unverified",
+      "phase": "P2-20",
+      "related": [],
+      "audit_evidence": "The data scope is misdescribed for the EURUSD daily sweep test. The docstring says 2003-2026, but the test uses 1h-aggregated FX days (about Feb 2024 to Dec 2026, n=159-185 events per row). The last daily bar (2026-12-08) is an in-progress partial bar, and it is used as the next-day close for 2026-12-07.",
+      "regression_test": null,
+      "notes": "Fix round CHANGELOG 11. Validator round 2 reported the partial 2026-12-08 daily bar is dropped for ES, NQ and EURUSD."
+    },
+    {
+      "id": "BT-V1-12",
+      "source": "BT-V1",
+      "source_ref": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r1\"].issues[11]",
+      "severity": "minor",
+      "title": "Wording inaccuracies (opp_first scope, ambiguous-share range) and unverifiable 'nothing was tuned' claim",
+      "location": "backtest/src/config.py docstring; REPORT.md wording",
+      "status": "fixed-unverified",
+      "phase": "P2-20",
+      "related": [],
+      "audit_evidence": "Small wording and range inaccuracies, plus claims that cannot be verified.",
+      "regression_test": null,
+      "notes": "Fix round CHANGELOG 12: (a)/(b) corrected values supplied, (c) post-hoc elements listed in config.py. Rule code is now in git (commit 1dc1e98); a genuine out-of-sample re-run is P5-05."
+    },
+    {
+      "id": "BT-V2-01",
+      "source": "BT-V2",
+      "source_ref": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r2\"].issues[0]",
+      "severity": "blocker",
+      "title": "backtest/REPORT.md still does not exist (round 2)",
+      "location": "backtest/REPORT.md",
+      "status": "open",
+      "phase": "P2-20",
+      "related": [
+        "BT-V1-01"
+      ],
+      "audit_evidence": "backtest/REPORT.md does not exist, so there is no report to check (step 1 of the validation brief). This report, C:/Users/sabala/Documents/self/ict-lingo-academy/backtest/VERIFICATION_round2.md, was not written either: the harness rule for this subagent forbids writing report/findings .md files, and that rule takes precedence over the computed task text. All findings are here in StructuredOutput instead.",
+      "regression_test": null,
+      "notes": "Duplicate of BT-V1-01; REPORT.md must include the EURUSD price-grid finding (BT-V2-02)."
+    },
+    {
+      "id": "BT-V2-02",
+      "source": "BT-V2",
+      "source_ref": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r2\"].issues[1]",
+      "severity": "major",
+      "title": "EURUSD=X intraday prices sit on a coarse inverse-quote grid; EURUSD 5m FVG 'hold' edge likely a data artifact, 15m/1h unexplained",
+      "location": "backtest/data/raw/EURUSD_X_*.csv; backtest/src/fvg.py baseline; backtest/results/02_fvg.csv",
+      "status": "open",
+      "phase": "P5-03",
+      "related": [
+        "BT-V1-04"
+      ],
+      "audit_evidence": "An EURUSD=X intraday data defect went unnoticed, and it undermines the headline 'supported' finding. Every Yahoo EURUSD=X 5m/15m/1h price is the inverse of a USD/EUR quote rounded to 4 decimals. The tradable price grid is therefore about p^2 x 0.0001, i.e. 0.000116-0.000135 (1.2-1.35 pips), much coarser than the 0.00001 tick assumed in config.SPECS. On 5m, bars are only a few grid steps wide. The FVG matched-random-level baseline puts its pseudo-levels on a continuous scale, so it is not matched to this grid. The EURUSD 5m FVG 'hold' edge sits almost entirely in 1-2 grid-step gaps. The engineer offered 'quote microstructure' only as an unverified guess; data_quality.json does not mention the grid.",
+      "regression_test": null,
+      "notes": "User decision: EURUSD excluded from evidence cards (D8). Diagnostic plus grid-snapped baseline or exclusion in P5-03; REPORT.md framing in P2-20."
+    },
+    {
+      "id": "BT-V2-03",
+      "source": "BT-V2",
+      "source_ref": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r2\"].issues[2]",
+      "severity": "minor",
+      "title": "1h PDH/PDL sweep test does not exclude futures roll days",
+      "location": "backtest/src/sweeps.py (intraday); backtest/results/03_sweeps_intraday_events.csv",
+      "status": "open",
+      "phase": "P5-03",
+      "related": [],
+      "audit_evidence": "The 1h PDH/PDL sweep test does not exclude futures roll days. On the first session after Yahoo's quarterly contract switch, the PDH/PDL comes from the old contract, so a contango jump can register as a sweep or break. The daily test does exclude these days (+/-3 days around the 3rd Friday).",
+      "regression_test": null,
+      "notes": "No verdict changes expected (all rows inconclusive)."
+    },
+    {
+      "id": "BT-V2-04",
+      "source": "BT-V2",
+      "source_ref": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r2\"].issues[3]",
+      "severity": "minor",
+      "title": "Some per-row verdicts and BH p-values come from different tests and can disagree",
+      "location": "backtest/results/06_ote.csv; backtest/results/01_killzones.csv",
+      "status": "open",
+      "phase": "P5-03",
+      "related": [],
+      "audit_evidence": "Some per-row verdicts and the p-values fed to BH come from different tests, so they can disagree. OTE and killzone verdicts use a Wilson CI against the baseline, while BH uses an exact binomial or Poisson-binomial p.",
+      "regression_test": null,
+      "notes": "No change after BH."
+    },
+    {
+      "id": "BT-V2-05",
+      "source": "BT-V2",
+      "source_ref": "docs/ledger/phase1_backtest_reviews.json [\"validator:backtest-r2\"].issues[4]",
+      "severity": "minor",
+      "title": "Wording/labelling nits in the fix-round summary (EURUSD rows in the 4-of-12 count, trade-count changes, hold n, mde80 rounding)",
+      "location": "fix-round structured output (to be corrected in backtest/REPORT.md)",
+      "status": "open",
+      "phase": "P2-20",
+      "related": [],
+      "audit_evidence": "A few small wording and labelling inaccuracies in the claimed summary and results list.",
+      "regression_test": null,
+      "notes": ""
+    }
+  ]
+}
