@@ -7,6 +7,7 @@ A Duolingo-style interactive web app for learning authentic ICT (Inner Circle Tr
 - **Per-Step Concept Guide:** Every lesson step includes an expandable Concept Briefing with rules, formulas, invalidation criteria, and source links.
 - **Chart Detective:** Live public crypto feed (`5m`, `15m`, `1h`) + Yahoo Finance / TradingView CSV import with clickable candle diagnostics ("Why did price reverse here?"), X-Ray overlays, and Quiz Mode.
 - **Validation Lab:** Blind bar-by-bar replay with automated FVG (`BISI`/`SIBI`) & `BSL`/`SSL` detection and a Paper Trade Expectancy Scorecard.
+- **Optional account & cloud sync:** email + password sign-in (Supabase free tier) merges this device's progress with the account's progress, then keeps both in step. Local-only mode works exactly as before; see `docs/CLOUD_SYNC.md`.
 - **ICT Vault & Risk Calculator:** Quick-reference ET (New York) killzones, PD Array rules, and an interactive Futures Position Size & Drawdown Calculator (`ES`, `MES`, `NQ`, `MNQ`).
 
 ## Local Yahoo Finance Exporter
@@ -29,7 +30,9 @@ No Node.js is needed. You need Python 3.12 (`py -3.12` on Windows), Git Bash and
 | `src/app/app.js` | The screens: Learn path, Vault, Profile, Validation Lab, Chart Detective, lesson player, dialogs and the honesty notice. |
 | `src/ui/` | Shell (HUD, nav, lesson overlay), `<dialog>` and toast helpers, the shared candlestick renderer (`chart.js`, keyboard-accessible). |
 | `src/lesson/` | Pure lesson engine (`engine.js`) and one grader per exercise type (`exercises/`). |
-| `src/gamification/`, `src/data/` | XP, streaks, hearts, progression, quiz ledger; the Binance market feed. |
+| `src/gamification/`, `src/data/` | XP, streaks, hearts, progression, quiz ledger; the Binance market feed; the account client (`auth.js`, `cloud-save.js`). |
+| `src/app/cloud-sync.js`, `src/core/merge.js` | Account orchestration and the pure local+cloud progress merge. |
+| `src/auth-config.js` | Supabase project URL + anon key (empty = cloud sync off). Setup: `docs/CLOUD_SYNC.md`. |
 | `src/analysis/` | Pure CSV parsing, replay/backtest order model, pattern detectors and the risk calculator maths. Unit-tested; also used by the app. |
 | `content/curriculum.json`, `content/units/*.json` | The curriculum (schemaVersion 2): index + policy + badges + notices, and one file per unit with lessons, guides and exercises. |
 | `content/legacy/` | The pre-P3-10 shape, kept as the converter's input and for the round-trip test. Not loaded by the app. |

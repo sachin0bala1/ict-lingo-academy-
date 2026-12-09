@@ -44,6 +44,10 @@ import { parseOHLC } from '../analysis/csv.js';
 import { atEnd, createReplay, datasetIdFor, placeOrder, reset as replayReset, step as replayStep, summarize } from '../analysis/backtest.js';
 import { detectFVGs, detectSwings } from '../analysis/patterns.js';
 import { positionSize, streakDrawdown } from '../analysis/risk.js';
+import { cloudConfig, isCloudConfigured } from '../auth-config.js';
+import { createAuthClient } from '../data/auth.js';
+import { loadCloudSave, saveCloudSave } from '../data/cloud-save.js';
+import { createCloudSync } from './cloud-sync.js';
 
 // P3-01: src/main.js loads the content (core/content.js), builds the shell (ui/shell.js) and
 // the router (core/router.js), then calls mountLegacyApp(). The views below render into the
@@ -120,6 +124,30 @@ export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leave
     // First run after the v1 -> v2 migration (or after recovering from an unreadable save):
     // write the validated state under the v2 key. The v1 key is left untouched.
     if (BOOT_LOAD.source === 'v1' || BOOT_LOAD.recovered || BOOT_DROPPED_BADGES) saveState();
+
+    // =========================================================================
+    // 2A. ACCOUNT + CLOUD SAVE (PLAN D10)
+    // =========================================================================
+    // The app is local-first: this sync runs only when the build is configured (src/auth-config.js)
+    // and the learner signs in. Every failure keeps the local save and is shown in the UI.
+    const CLOUD_CFG = cloudConfig();
+    const cloudAuth = createAuthClient({ url: CLOUD_CFG.url, key: CLOUD_CFG.key, storage: STORAGE });
+    const cloud = createCloudSync({
+      configured: isCloudConfigured(CLOUD_CFG),
+      auth: cloudAuth,
+      loadSave: (session) => loadCloudSave({ url: CLOUD_CFG.url, key: CLOUD_CFG.key, session }),
+      writeSave: (session, next) => saveCloudSave({ url: CLOUD_CFG.url, key: CLOUD_CFG.key, session, state: next }),
+      getState: () => state,
+      applyState: (next) => {
+        state = next;
+        saveState();
+      },
+      onChange: () => {
+        if (currentTab === 'badges') renderProfileView(document.getElementById('app-main'));
+      },
+    });
+    // Any local progress change is pushed to the account (debounced in the controller).
+    STORE.subscribe(() => cloud.schedulePush());
 
     // Web Audio API synth for tactile Duolingo-like chimes
     let audioCtx = null;
@@ -1444,6 +1472,72 @@ export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leave
       updateRiskCalc();
     }
 
+    function cloudStatusText(s) {
+      switch (s.status) {
+        case 'unconfigured': return 'Cloud sync is not configured in this build. Your progress is saved in this browser.';
+        case 'signed-out': return s.error || 'Sign in to keep your progress in your account and sync it to your other devices.';
+        case 'confirm-email': return `Check ${s.email || 'your inbox'} to confirm the account, then sign in.`;
+        case 'syncing': return 'Syncing your progress…';
+        case 'synced': return s.lastSyncAt ? `Last synced ${new Date(s.lastSyncAt).toLocaleString()}` : 'Your progress is synced.';
+        case 'error': return s.error || 'Cloud sync failed. Your progress is still saved in this browser.';
+        default: return 'Your progress is saved in this browser.';
+      }
+    }
+
+    function renderCloudCard() {
+      const s = cloud.getState();
+      const signedIn = Boolean(s.email) && s.status !== 'signed-out' && s.status !== 'confirm-email';
+      const isError = s.status === 'error' || Boolean(s.error);
+      const tone = isError ? 'border-rose-500/40' : s.status === 'synced' ? 'border-emerald-500/40' : 'border-[#262F40]';
+      const message = html`<p id="cloud-status" role="status" aria-live="polite" class="text-xs ${isError ? 'text-rose-300' : 'text-gray-300'}">${cloudStatusText(s)}</p>`;
+      const body = s.status === 'unconfigured' ? html`
+        <p class="text-xs text-gray-400 leading-relaxed">An account is optional. To turn it on, fill <code class="text-sky-300">src/auth-config.js</code> (see <code class="text-sky-300">docs/CLOUD_SYNC.md</code>). Everything else in the app already works without it.</p>
+      ` : signedIn ? html`
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-white">Signed in</div>
+            <div id="cloud-email-shown" class="text-xs font-mono text-emerald-300 break-all">${s.email}</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="cloud-sync-now" type="button" class="btn-3d btn-sky px-3 py-2 rounded-xl text-xs font-bold" ${s.busy ? 'disabled' : ''}>Sync now</button>
+            <button id="cloud-signout" type="button" class="btn-3d btn-neutral px-3 py-2 rounded-xl text-xs font-bold" ${s.busy ? 'disabled' : ''}>Sign out</button>
+          </div>
+        </div>
+        ${message}
+        <p class="text-[11px] text-gray-400 leading-relaxed">Signing in on another device merges both saves: completed lessons, badges, XP and stats are kept, never overwritten.</p>
+      ` : html`
+        <form id="cloud-form" class="space-y-3" novalidate>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="block">
+              <span class="text-[10px] font-mono uppercase text-gray-400">Email</span>
+              <input id="cloud-email" type="email" inputmode="email" autocomplete="email" required
+                     class="mt-1 w-full p-2.5 rounded-xl bg-[#0B0E14] border border-[#6B7280] text-white text-sm" />
+            </label>
+            <label class="block">
+              <span class="text-[10px] font-mono uppercase text-gray-400">Password (6+ characters)</span>
+              <input id="cloud-password" type="password" autocomplete="current-password" required minlength="6"
+                     class="mt-1 w-full p-2.5 rounded-xl bg-[#0B0E14] border border-[#6B7280] text-white text-sm" />
+            </label>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="cloud-signin-btn" type="submit" class="btn-3d btn-primary px-4 py-2.5 rounded-xl text-xs font-bold" ${s.busy ? 'disabled' : ''}>Sign in</button>
+            <button id="cloud-signup-btn" type="button" class="btn-3d btn-neutral px-4 py-2.5 rounded-xl text-xs font-bold" ${s.busy ? 'disabled' : ''}>Create account</button>
+          </div>
+          ${message}
+          <p class="text-[11px] text-gray-400 leading-relaxed">The password goes only to the account service; this app stores a session token in your browser. You can keep using the app without an account.</p>
+        </form>
+      `;
+      return html`
+        <section id="cloud-card" data-cloud-status="${s.status}" class="p-5 rounded-2xl bg-[#131822] border ${tone} space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-white">Account &amp; cloud sync</h2>
+            <span class="text-[10px] font-mono uppercase ${isError ? 'text-rose-400' : s.status === 'synced' ? 'text-emerald-400' : 'text-gray-400'}">${s.status}</span>
+          </div>
+          ${body}
+        </section>
+      `;
+    }
+
     function renderProfileView(container) {
       const doneCount = getAllLessonsFlat().filter(x => state.progression.completedLessons[x.lesson.id]).length;
       const totalLessons = getAllLessonsFlat().length;
@@ -1452,7 +1546,7 @@ export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leave
           <div class="p-6 rounded-2xl bg-[#131822] border border-[#262F40] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <h1 class="text-2xl font-extrabold text-white">Trader Profile &amp; Achievements</h1>
-              <p class="text-sm text-gray-400 mt-1">Progress is saved automatically in your browser.</p>
+              <p class="text-sm text-gray-400 mt-1">${cloud.getState().email ? 'Progress is saved to your account and this browser.' : 'Progress is saved automatically in your browser.'}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button id="export-save-btn" type="button" class="btn-3d btn-sky px-3.5 py-2 rounded-xl text-xs font-bold">
@@ -1467,6 +1561,8 @@ export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leave
               </button>
             </div>
           </div>
+
+          ${renderCloudCard()}
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono tabular-nums">
             <div class="p-4 rounded-2xl bg-[#131822] border border-[#262F40]">
@@ -1546,8 +1642,7 @@ export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leave
         reader.readAsText(file);
       });
 
-      document.getElementById('reset-progress-btn')?.addEventListener('click', () => {
-        showModal(html`
+      document.getElementById('reset-progress-btn')?.addEventListener('click', () => {        showModal(html`
           <h3 class="text-lg font-extrabold text-white">Reset All Progress?</h3>
           <p class="text-sm text-gray-300 mt-2">This will clear your XP, streak, badges, and completed lessons.</p>
           <div class="flex gap-3 mt-5">
@@ -1564,6 +1659,47 @@ export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leave
           renderMain();
           showToast('Progress reset.', 'info');
         };
+      });
+
+      // Account card (PLAN D10). Values are read before any await because a status change
+      // re-renders this view (and replaces these nodes).
+      const cloudEmail = () => document.getElementById('cloud-email')?.value.trim() || '';
+      const cloudPassword = () => document.getElementById('cloud-password')?.value || '';
+      const credentials = () => ({ email: cloudEmail(), password: cloudPassword() });
+
+      document.getElementById('cloud-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const { email, password } = credentials();
+        if (!email || password.length < 6) {
+          showToast('Enter your email and a password of at least 6 characters.', 'error');
+          return;
+        }
+        const result = await cloud.signIn(email, password);
+        if (result.ok) showToast('Signed in. Your progress is synced.', 'success');
+      });
+
+      document.getElementById('cloud-signup-btn')?.addEventListener('click', async () => {
+        const { email, password } = credentials();
+        if (!email || password.length < 6) {
+          showToast('Enter your email and a password of at least 6 characters.', 'error');
+          return;
+        }
+        const result = await cloud.signUp(email, password);
+        if (result.ok && result.needsConfirmation) {
+          showToast('Account created. Check your email to confirm it, then sign in.', 'info');
+        } else if (result.ok) {
+          showToast('Account created. Your progress is synced.', 'success');
+        }
+      });
+
+      document.getElementById('cloud-sync-now')?.addEventListener('click', async () => {
+        const result = await cloud.syncNow();
+        if (result.ok) showToast('Progress synced.', 'success');
+      });
+
+      document.getElementById('cloud-signout')?.addEventListener('click', async () => {
+        await cloud.signOut();
+        showToast('Signed out. Progress stays on this device.', 'info');
       });
     }
 
@@ -2384,6 +2520,10 @@ export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leave
         if (BOOT_LOAD.recovered) {
           showToast('Saved progress could not be read, so the app started fresh. A copy of the old save was kept in this browser.', 'error');
         }
+        // Restore the account session and pull the cloud save (no-op when unconfigured or
+        // signed out). Never blocks the first render: the local save is already on screen.
+        cloud.init().catch(() => {});
+        window.addEventListener('online', () => { cloud.schedulePush(); });
       },
     };
 }

@@ -78,7 +78,11 @@ def test_index_has_the_content_security_policy():
     assert directives["style-src"] == ["'self'"], "no 'unsafe-inline' styles"
     assert directives["object-src"] == ["'none'"]
     assert directives["base-uri"] == ["'none'"]
-    assert set(directives["connect-src"]) == {"'self'", "https://data-api.binance.vision", "https://api.binance.com"}
+    # Optional account sync (D10) adds a per-project Supabase host; nothing else is allowed.
+    assert set(directives["connect-src"]) == {
+        "'self'", "https://data-api.binance.vision", "https://api.binance.com",
+        "https://*.supabase.co", "https://*.supabase.in",
+    }
     assert "'unsafe-eval'" not in m.group(1) and "'unsafe-inline'" not in m.group(1)
     # the CSP must come before anything it should govern
     assert html.index("Content-Security-Policy") < html.index("<link rel=\"stylesheet\"")

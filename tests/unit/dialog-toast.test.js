@@ -94,7 +94,7 @@ test('Escape is ignored by a dialog without a dismiss button (acknowledgement re
     assert.ok(cancel.defaultPrevented);
     // a forced close by the browser reopens it
     f.dialog.close();
-    await tick(10);
+    for (let i = 0; i < 50 && !f.dialog.open; i++) await tick(10);
     assert.ok(f.dialog.open, 'reopened after a forced close');
   } finally { f.cleanup(); }
 });

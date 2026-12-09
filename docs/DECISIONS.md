@@ -14,7 +14,7 @@ silently reverse them. Each entry: date, decision, scope, source.
 | D7 | 2026-12-08 | Hearts: keep them, but as a risk budget in checkpoints and boss tests only, refilled by review. Normal lessons do not lose hearts. | Engagement plan, Phase 4.5 |
 | D8 | 2026-12-09 | Market data: use Binance's free public data (BTC/ETH/SOL) for the live/“try it live” surface. Yahoo stays a personal, local-only export (no public feed). A paid source can be added later behind a premium tier. | Engagement plan + Ask-the-Chart, Phase 5 |
 | D9 | 2026-12-09 | Hosting: use a free tier (GitHub Pages for the static app; a free edge/serverless tier if a server is ever needed). No paid infrastructure for now. | Phase 4 |
-| D10 | 2026-12-09 | Accounts and persistence: add login with a free database so stats and progress survive across devices. Chosen provider still to be confirmed at implementation time (Supabase Free is the working candidate: 500 MB DB, 50k auth MAU). The app must keep working as a local-only, no-login app when the user declines. | Phase 4.5 |
+| D10 | 2026-12-09 | Accounts and persistence: login with a free database so stats and progress survive across devices. **Implemented 2026-12-09** with Supabase Auth (email + password) and one `public.saves` row per user under RLS; see `docs/CLOUD_SYNC.md`. The app stays fully usable without an account; the feature is off until `src/auth-config.js` is filled. | Phase 4.5 (delivered early) |
 | D11 | 2026-12-09 | Name/branding: keep "ICT Lingo" for now; revisit the name before the public v1.0 launch. | Phase 4 |
 
 ## Constraints that follow from these decisions
