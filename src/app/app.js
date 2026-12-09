@@ -654,14 +654,19 @@ export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leave
         overlays.push(html`<text x="${padL + 6}" y="${(yOf(eq) - 4).toFixed(1)}" fill="#9CA3AF" font-size="9" font-family="JetBrains Mono, monospace">50% EQ (${eq.toFixed(2)})</text>`);
 
         patterns.fvgs.forEach(f => {
+          // CA-m16: only live zones are drawn. Filled/inverted gaps are noise; a mitigated zone
+          // is drawn faintly and labelled with its state instead of looking equally fresh.
+          if (f.state === 'filled' || f.state === 'inverted') return;
+          const mitigated = f.state === 'partially_filled' || f.state === 'ce_reached';
           const x1 = padL + f.startIdx * pitch + pitch * 0.3;
           const yTop = yOf(f.top), yBot = yOf(f.bottom);
           const col = f.type === 'BISI' ? '#10B981' : '#F43F5E';
-          overlays.push(html`<rect x="${x1.toFixed(1)}" y="${yTop.toFixed(1)}" width="${(W - padR - x1).toFixed(1)}" height="${Math.max(2, yBot - yTop).toFixed(1)}" fill="${col}" fill-opacity="0.15" stroke="${col}" stroke-opacity="0.45" />`);
-          overlays.push(html`<text x="${(x1 + 4).toFixed(1)}" y="${(yTop + 10).toFixed(1)}" fill="${col}" font-size="9" font-weight="700" font-family="JetBrains Mono, monospace">${f.type}</text>`);
+          overlays.push(html`<rect x="${x1.toFixed(1)}" y="${yTop.toFixed(1)}" width="${(W - padR - x1).toFixed(1)}" height="${Math.max(2, yBot - yTop).toFixed(1)}" fill="${col}" fill-opacity="${mitigated ? '0.06' : '0.15'}" stroke="${col}" stroke-opacity="${mitigated ? '0.25' : '0.45'}" stroke-dasharray="${mitigated ? '4 3' : 'none'}" />`);
+          overlays.push(html`<text x="${(x1 + 4).toFixed(1)}" y="${(yTop + 10).toFixed(1)}" fill="${col}" font-size="9" font-weight="700" font-family="JetBrains Mono, monospace">${f.type}${mitigated ? ' · mitigated' : ''}</text>`);
         });
 
-        patterns.swings.forEach(sw => {
+        // Only the most recent confirmed swings: older ones are context, not liquidity to watch.
+        patterns.swings.slice(-6).forEach(sw => {
           const x1 = padL + sw.idx * pitch + pitch / 2;
           const y = yOf(sw.price);
           const col = sw.type === 'BSL' ? '#F59E0B' : '#38BDF8';

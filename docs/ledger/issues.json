@@ -582,14 +582,14 @@
       "severity": "minor",
       "title": "Detective X-Ray draws every swing and FVG with no mitigated state (clutter)",
       "location": "index.html L2080–2098",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-09",
       "related": [
         "CA-M14"
       ],
       "audit_evidence": "code-read",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/e2e/test_detective.py; tests/unit/analysis-patterns.test.js",
+      "notes": "P3-09 (2026-12-09): the X-Ray draws only live FVG zones (filled/inverted gaps are hidden), marks mitigated zones faintly with a 'mitigated' label, and shows only the six most recent confirmed swings. tests/e2e/test_detective.py."
     },
     {
       "id": "CA-m17",
