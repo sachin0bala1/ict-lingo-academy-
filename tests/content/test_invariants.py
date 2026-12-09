@@ -1,9 +1,9 @@
-"""Content invariants for the legacy curriculum (PLAN gate G3, task P2-09).
+"""Content invariants for the schemaVersion 2 curriculum (PLAN gate G3; P2-09, ported to v2 in P3-10).
 
-Ids, multiple choice, candles, chart targets, sequences, lesson/guide pairing and trade
+Ids, index consistency, multiple choice, candles, chart targets, sequences, guides and trade
 setups. Known violations are strict xfails from known_violations.py (ledger ids).
-All prices, levels and thresholds are read from content/legacy/*.json, the prompts, or
-src/legacy/app.js; nothing is hand-typed here.
+All prices, levels and thresholds are read from content/curriculum.json, content/units/*.json,
+the prompts, or src/app/app.js; nothing is hand-typed here.
 """
 import collections
 import math
@@ -14,6 +14,7 @@ import pytest
 import contentlib as C
 from known_violations import param, xfail_if_known
 
+INDEX = C.curriculum()
 UNITS = C.units()
 LESSONS = C.lessons()
 EXERCISES = C.exercises()
@@ -28,12 +29,29 @@ def dupes(values):
     return sorted(v for v, n in collections.Counter(values).items() if n > 1)
 
 
-# =============================================================================== ids
+# =============================================================================== index and ids
+
+def test_index_lists_every_unit_file_in_order_with_its_lessons():
+    """CA-m8 (content side): curriculum.json is a complete index of unit and lesson ids, so
+    the app can count progress against known ids only."""
+    on_disk = sorted(p.name for p in (C.CONTENT / "units").glob("*.json"))
+    assert sorted(p.name for p in C.unit_files()) == on_disk
+    for entry, doc in zip(INDEX["units"], UNITS):
+        assert entry["id"] == doc["unit"]["id"] and entry["number"] == doc["unit"]["number"]
+        assert entry["file"] == f"units/{doc['unit']['id']}.json"
+        assert entry["lessons"] == [lesson["id"] for lesson in doc["lessons"]]
+
 
 def test_unit_ids_and_numbers_are_unique_and_sequential():
-    assert dupes(u["id"] for u in UNITS) == []
-    assert [u["number"] for u in UNITS] == list(range(1, len(UNITS) + 1))
-    assert [u["id"] for u in UNITS] == [f"unit_{u['number']}" for u in UNITS]
+    meta = [doc["unit"] for doc in UNITS]
+    assert dupes(u["id"] for u in meta) == []
+    assert [u["number"] for u in meta] == list(range(1, len(meta) + 1))
+    assert [u["id"] for u in meta] == [f"unit_{u['number']}" for u in meta]
+
+
+def test_every_unit_file_is_schema_version_2():
+    assert INDEX["schemaVersion"] == 2
+    assert [doc["unit"]["id"] for doc in UNITS if doc["schemaVersion"] != 2] == []
 
 
 def test_lesson_ids_unique():
@@ -45,14 +63,14 @@ def test_exercise_ids_unique():
 
 
 def test_ids_unique_across_units_lessons_and_exercises():
-    every = [u["id"] for u in UNITS] + [lesson["id"] for lesson in LESSONS] + [ex["id"] for ex in EXERCISES]
+    every = [d["unit"]["id"] for d in UNITS] + [lesson["id"] for lesson in LESSONS] + [ex["id"] for ex in EXERCISES]
     assert dupes(every) == []
 
 
 def test_lesson_and_exercise_ids_carry_their_unit_number():
-    wrong = [item["id"] for unit in UNITS for lesson in unit["lessons"]
+    wrong = [item["id"] for doc in UNITS for lesson in doc["lessons"]
              for item in [lesson, *lesson["exercises"]]
-             if not item["id"].startswith(f"u{unit['number']}_")]
+             if not item["id"].startswith(f"u{doc['unit']['number']}_")]
     assert wrong == []
 
 
@@ -60,17 +78,17 @@ def test_badge_ids_unique():
     assert dupes(b["id"] for b in C.badges()) == []
 
 
-def test_each_unit_has_exactly_one_boss_and_it_is_last():
-    bad = [u["id"] for u in UNITS
-           if [lesson["type"] for lesson in u["lessons"]].count("boss") != 1 or u["lessons"][-1]["type"] != "boss"]
+def test_each_unit_has_exactly_one_checkpoint_and_it_is_last():
+    bad = [d["unit"]["id"] for d in UNITS
+           if [lesson["kind"] for lesson in d["lessons"]].count("checkpoint") != 1
+           or d["lessons"][-1]["kind"] != "checkpoint"]
     assert bad == []
 
 
-def test_every_lesson_has_a_guide_and_every_guide_a_lesson():
-    lesson_ids = {lesson["id"] for lesson in LESSONS}
-    guide_ids = set(C.guides())
-    assert sorted(lesson_ids - guide_ids) == [], "lessons without a guide"
-    assert sorted(guide_ids - lesson_ids) == [], "guides for unknown lessons"
+def test_every_lesson_embeds_a_guide_with_a_summary_rules_and_invalidation():
+    bad = [lesson["id"] for lesson in LESSONS
+           if not (lesson["guide"]["summary"] and lesson["guide"]["rules"] and lesson["guide"]["invalidation"])]
+    assert bad == []
 
 
 def test_stat_keys_exist_in_legacy_default_state():
@@ -79,12 +97,19 @@ def test_stat_keys_exist_in_legacy_default_state():
     assert bad == []
 
 
+def test_content_has_no_styling_classes():
+    """PLAN §3.1: content is data only; colours are tokens, not Tailwind class strings."""
+    import re
+    cls = re.compile(r"\b(?:from|to|border|text|bg)-[a-z]+-\d{2,3}(?:/\d+)?\b")
+    texts = [p.read_text(encoding="utf-8") for p in [C.CURRICULUM, *C.unit_files()]]
+    assert [m.group(0) for t in texts for m in cls.finditer(t)] == []
+
+
 # =============================================================================== multiple choice
 
 @pytest.mark.parametrize("ex", [pytest.param(ex, id=ex["id"]) for ex in MC])
-def test_mc_exactly_one_correct_option(ex):
-    correct = [o["id"] for o in ex["options"] if o["isCorrect"] is True]
-    assert len(correct) == 1, f"correct options: {correct}"
+def test_mc_correct_id_names_exactly_one_option(ex):
+    assert [o["id"] for o in ex["options"]].count(ex["correct"]) == 1
 
 
 @pytest.mark.parametrize("ex", [pytest.param(ex, id=ex["id"]) for ex in MC])
@@ -93,18 +118,38 @@ def test_mc_option_ids_and_texts_unique(ex):
     assert dupes(o["text"].strip().lower() for o in ex["options"]) == []
 
 
+@pytest.mark.parametrize("ex", [pytest.param(ex, id=ex["id"]) for ex in MC])
+def test_mc_option_ids_follow_the_stored_order(ex):
+    """Ids are a, b, c, ... in data order, so 'correct' also names the stored position."""
+    assert [o["id"] for o in ex["options"]] == list("abcdef"[:len(ex["options"])])
+
+
 MAX_POSITION_SHARE = Fraction(2, 5)  # G3: no answer position correct more than 40% of the time
 
 
+@pytest.mark.ledger("CA-M3")
 @xfail_if_known("mc_answer_position_balance")
 def test_mc_answer_position_balance():
     positions = collections.Counter(
-        next(i for i, o in enumerate(ex["options"]) if o["isCorrect"]) for ex in MC)
+        next(i for i, o in enumerate(ex["options"]) if C.is_correct(ex, o)) for ex in MC)
     worst, count = positions.most_common(1)[0]
     share = Fraction(count, len(MC))
     assert share <= MAX_POSITION_SHARE, (
         f"position {'abcdefgh'[worst]!r} is correct in {count}/{len(MC)} MC items "
         f"({float(share):.0%} > {float(MAX_POSITION_SHARE):.0%}); distribution {dict(sorted(positions.items()))}")
+
+
+@pytest.mark.ledger("CA-M3")
+def test_mc_answer_position_balance_within_each_unit_is_not_degenerate():
+    """No unit has every correct answer in the same position (a learner reading one unit's
+    data, or a renderer that forgets to shuffle, would see the pattern)."""
+    bad = []
+    for doc in UNITS:
+        pos = [next(i for i, o in enumerate(ex["options"]) if C.is_correct(ex, o))
+               for lesson in doc["lessons"] for ex in lesson["exercises"] if ex["type"] == "multiple_choice"]
+        if len(pos) >= 3 and len(set(pos)) == 1:
+            bad.append(doc["unit"]["id"])
+    assert bad == []
 
 
 # =============================================================================== candles
@@ -116,7 +161,7 @@ def _candle_cases():
 @pytest.mark.parametrize("ex", _candle_cases())
 def test_candle_ohlc_sanity(ex):
     bad = []
-    for i, c in enumerate(ex["candles"]):
+    for i, c in enumerate(C.candles(ex)):
         vals = [c[k] for k in "ohlc"]
         if not all(isinstance(v, (int, float)) and math.isfinite(v) and v > 0 for v in vals):
             bad.append((i, c["t"], "non-finite or non-positive price"))
@@ -130,7 +175,31 @@ def test_candle_ohlc_sanity(ex):
 
 @pytest.mark.parametrize("ex", _candle_cases())
 def test_candle_labels_unique(ex):
-    assert dupes(c["t"] for c in ex["candles"]) == []
+    assert dupes(c["t"] for c in C.candles(ex)) == []
+
+
+@pytest.mark.parametrize("ex", _candle_cases())
+def test_every_chart_declares_its_data_provenance(ex):
+    assert ex["chart"]["dataProvenance"]["kind"] in {"illustrative", "real"}
+
+
+def test_charts_sharing_a_scenario_show_the_same_bars():
+    """CU #26: one dataset per scenario. Charts tagged with the same scenario id agree on
+    every bar label they share (one may show fewer bars than the other)."""
+    groups = collections.defaultdict(list)
+    for ex in CHARTED:
+        if "scenario" in ex["chart"]:
+            groups[ex["chart"]["scenario"]].append(ex)
+    assert groups, "no scenario-tagged charts"
+    bad = []
+    for sid, exs in groups.items():
+        assert len(exs) >= 2, f"scenario {sid} is used by one chart only"
+        ref = {c["t"]: c for c in C.candles(exs[0])}
+        for ex in exs[1:]:
+            bad += [(sid, ex["id"], c["t"]) for c in C.candles(ex) if c["t"] in ref and ref[c["t"]] != c]
+            shared = [c["t"] for c in C.candles(ex) if c["t"] in ref]
+            assert shared, f"{ex['id']} shares no bar with {exs[0]['id']}"
+    assert bad == []
 
 
 # =============================================================================== chart spotter
@@ -140,7 +209,7 @@ def test_chart_spotter_target_index_in_range(ex):
     t = ex["target"]
     assert t["kind"] == "candle"
     assert isinstance(t["index"], int) and not isinstance(t["index"], bool)
-    assert 0 <= t["index"] < len(ex["candles"]), f"target {t['index']} outside 0..{len(ex['candles']) - 1}"
+    assert 0 <= t["index"] < len(C.candles(ex)), f"target {t['index']} outside 0..{len(C.candles(ex)) - 1}"
 
 
 # =============================================================================== sequence
@@ -150,7 +219,7 @@ def test_sequence_has_2_to_6_unique_non_empty_steps(ex):
     steps = ex["correctOrder"]
     assert 2 <= len(steps) <= 6
     assert all(isinstance(s, str) and s.strip() for s in steps)
-    # unique after trimming: the legacy grader compares strings, so twins are ambiguous (CA-m5)
+    # unique after trimming: the grader compares strings, so twins are ambiguous (CA-m5)
     assert dupes(s.strip() for s in steps) == []
 
 
@@ -167,6 +236,15 @@ def test_sequence_fits_legacy_renderer_slots(ex):
 
 def _setup_cases(check):
     return [param(check, ex["id"], ex) for ex in SETUPS]
+
+
+@pytest.mark.parametrize("ex", [pytest.param(ex, id=ex["id"]) for ex in SETUPS])
+def test_trade_instrument_is_in_the_policy_and_ui_step_is_a_tick_multiple(ex):
+    instruments = C.policy()["instruments"]
+    assert ex["instrument"] in instruments
+    assert ex["instrument"] == C.symbol(ex).split()[0], "chart symbol and instrument disagree"
+    tick = C.num(instruments[ex["instrument"]]["tick"])
+    assert C.ui_step(ex) % tick == 0
 
 
 @pytest.mark.parametrize("ex", [pytest.param(ex, id=ex["id"]) for ex in SETUPS])
@@ -222,16 +300,16 @@ def test_trade_entry_inside_stated_zone(ex):
 @pytest.mark.parametrize("ex", [param("trade_minrr_matches_prompt", ex["id"], ex)
                                 for ex in SETUPS if C.stated_min_rr(ex) is not None])
 def test_trade_minrr_matches_prompt(ex):
-    assert C.num(ex["validRanges"]["minRR"]) == C.stated_min_rr(ex), (
-        f"graded minRR {ex['validRanges']['minRR']} vs prompt 1:{C.stated_min_rr(ex)}")
+    assert C.min_rr() == C.stated_min_rr(ex), (
+        f"policy minRR {float(C.min_rr())} vs prompt 1:{C.stated_min_rr(ex)}")
 
 
 @pytest.mark.parametrize("ex", _setup_cases("trade_min_rr_reachable_across_entry_range"))
 def test_trade_min_rr_reachable_across_entry_range(ex):
-    """G3: the required minimum R:R (graded minRR, or the prompt's if stricter) is reachable
+    """G3: the required minimum R:R (policy minRR, or the prompt's if stricter) is reachable
     from EVERY entry the UI accepts, using a stop strictly beyond the stated level and a
     target at/beyond the stated level, all inside the accepted ranges and on the UI grid."""
-    required = max(C.num(ex["validRanges"]["minRR"]), C.stated_min_rr(ex) or 0)
+    required = max(C.min_rr(), C.stated_min_rr(ex) or 0)
     short = [(str(e), None if rr is None else round(float(rr), 3))
              for e, rr in C.best_rr_per_entry(ex) if rr is None or rr < required]
     assert short == [], f"entries that cannot reach 1:{float(required)} (entry, best R:R): {short}"
@@ -239,10 +317,10 @@ def test_trade_min_rr_reachable_across_entry_range(ex):
 
 @xfail_if_known("trade_single_min_rr_policy")
 def test_trade_single_min_rr_policy():
-    """G3: one consistent minimum R:R policy, shared by trade-setup grading and the
-    precision_rr ('Complete a Trade Setup with >= xR') badge check."""
-    graded = {ex["id"]: C.num(ex["validRanges"]["minRR"]) for ex in SETUPS}
-    badge = C.precision_rr_badge_threshold()
-    assert len(set(graded.values())) == 1 and set(graded.values()) == {badge}, (
-        f"minRR per setup {{{', '.join(f'{k}: {float(v)}' for k, v in graded.items())}}}, "
-        f"precision_rr badge threshold {float(badge)}")
+    """G3: one consistent minimum R:R policy. v2 trade setups carry no per-item minRR, the
+    precision_rr badge rule points at the policy, and the running legacy app's badge
+    literal equals the policy value."""
+    assert [ex["id"] for ex in SETUPS if "minRR" in ex["validRanges"]] == []
+    rule = next(b["rule"] for b in C.badges() if b["id"] == "precision_rr")
+    assert {"path": "stats.bestSetupRR", "gte": {"policy": "minRR"}} in rule["all"]
+    assert C.precision_rr_badge_threshold() == C.min_rr()

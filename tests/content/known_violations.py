@@ -31,12 +31,14 @@ class Known:
 
 KNOWN: dict[tuple[str, str], Known] = {
     # ---- multiple choice -------------------------------------------------------------
-    ("mc_answer_position_balance", "*"): Known(
-        ("CA-M3",), "almost every correct MC option is option 'a'; one position is correct far above 40% of the time"),
+    # CA-M3 (data part): the v2 curriculum (content/units/*.json) spreads the correct option
+    # over positions a-d (P3-10, tools/convert_content_v2.py rebalance). Entry removed; the
+    # case passes as a regression. content/legacy/units.json still stores the legacy order
+    # (the E2E helpers and the running app read it until the loader switches).
 
     # ---- trade setups -----------------------------------------------------------------
     # u2_b1 (CU #6) and u4_b1 (CU #7) ranges were fixed in P2-18; the precision_rr badge
-    # check in src/legacy/app.js now uses policy.json risk.min_rr (2) as well (P2-18 patch
+    # check in src/app/app.js now uses policy.json risk.min_rr (2) as well (P2-18 patch
     # applied in the integration step). Entries removed; cases pass as regressions.
 
     # ---- guide sources / source registry ------------------------------------------------
@@ -45,7 +47,8 @@ KNOWN: dict[tuple[str, str], Known] = {
 
     # ---- schema lag (P2-16) ------------------------------------------------------------
     # dataProvenance is in content/schemas/legacy-units.schema.json since the integration
-    # step. Entry removed; legacy/units.json validates again.
+    # step. Entry removed; legacy/units.json validates again. The v2 files are validated
+    # against content/schemas/curriculum-v2.schema.json (P3-10).
 }
 
 

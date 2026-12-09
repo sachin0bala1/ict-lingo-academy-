@@ -1,9 +1,9 @@
 // ICT Lingo legacy app.
 // P2-07: the IIFE below started as the main <script> element of index.html at tag v0-legacy,
 // lifted verbatim and loaded with <script type="module">.
-// P2-08: UNITS / LESSON_GUIDES / BADGES come from content/legacy/*.json, fetched (top-level
-// await) before the IIFE runs, i.e. before the first render. <html data-app-boot> becomes
-// "done" once the boot code has run ("error" if the content could not be loaded).
+// P2-08: UNITS / LESSON_GUIDES / BADGES come from content/legacy/*.json. Since P3-01 they are
+// fetched by src/main.js through core/content.js and passed to mountLegacyApp() (the former
+// IIFE body), before the first render. main.js sets <html data-app-boot>.
 // Phase 2 fixes (behaviour changes only for logged bugs, docs/audit/code_audit.md):
 //   P2-10 saved state goes through core/schema.js validateAndMigrate (key ictlingo:v2:state,
 //         read-only migration from ict_lingo_v1, save-file size limit, Reset really resets)
@@ -24,11 +24,11 @@
 //   illustrative-chart label), every clock window from content/windows.json, the minimum
 //   R:R from content/legacy/policy.json. No window or notice text is hard-coded here.
 import { create as createConfetti } from '../../vendor/canvas-confetti-1.9.3.mjs';
-import { loadLegacyContent } from './content.js';
 import { html, raw, safeUrl, setHtml } from '../core/dom.js';
 import { localISODate } from '../core/dates.js';
 import { buildCurriculumIndex, createDefaultState } from '../core/schema.js';
-import { checkSaveFileSize, loadPersistedState, parseImportedSave, persistState } from '../core/persistence.js';
+import { checkSaveFileSize, parseImportedSave } from '../core/persistence.js';
+import { createPersistentStore } from '../core/store.js';
 import { NY_TIME_LABEL, formatNyTime } from '../core/nytime.js';
 import { DETECTIVE_QUIZ_XP, HONESTY_NOTICE, MARKET_FEED, MAX_SAVE_BYTES, REFILL_DRILL } from '../config.js';
 import { activeLessonId, applyLessonResult, correctNeededToPass, isLessonUnlocked as lessonUnlockedFor } from '../gamification/progression.js';
@@ -36,25 +36,21 @@ import { effectiveStreak } from '../gamification/streak.js';
 import { comboMultiplier, exerciseXp } from '../gamification/xp.js';
 import { applyRefillResult, loseHeart } from '../gamification/hearts.js';
 import { QUIZ_OPTIONS, answerQuizQuestion, createQuizLedger, gradeConceptAnswer, quizKey } from '../gamification/quiz.js';
-import { gradeMultipleChoice, orderOptions } from '../lesson/exercises/multiple-choice.js';
 import { createRequestGate, fetchKlines } from '../data/market-feed.js';
+import { hashSeed, mulberry32, shuffle } from '../core/rng.js';
+import { attachCandleKeyboard, chartProvenanceNote, formatPrice, renderCandlestickSVG } from '../ui/chart.js';
+import * as engine from '../lesson/engine.js';
+import { parseOHLC } from '../analysis/csv.js';
+import { atEnd, createReplay, datasetIdFor, placeOrder, reset as replayReset, step as replayStep, summarize } from '../analysis/backtest.js';
+import { detectFVGs, detectSwings } from '../analysis/patterns.js';
+import { positionSize, streakDrawdown } from '../analysis/risk.js';
 
-let LEGACY_CONTENT;
-try {
-  LEGACY_CONTENT = await loadLegacyContent();
-} catch (err) {
-  const main = document.getElementById('app-main');
-  if (main) {
-    main.textContent = `Could not load the lesson content (${err && err.message ? err.message : err}). ` +
-      'Check your connection and reload the page.';
-  }
-  document.documentElement.dataset.appBoot = 'error';
-  throw err;
-}
-
-try {
-  (() => {
-    'use strict';
+// P3-01: src/main.js loads the content (core/content.js), builds the shell (ui/shell.js) and
+// the router (core/router.js), then calls mountLegacyApp(). The views below render into the
+// shell's #app-main; navigation, HUD, the <dialog> modal and toasts are the shell's.
+// showRoute() is the single entry point for every route change (nav click, deep link, back
+// button), and afterFirstRender() shows the footer, the first-run notice and boot warnings.
+export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leaveLessonRoute }) {
 
     // =========================================================================
     // 1. CURRICULUM DATA (content/legacy/*.json, extracted by tools/extract_content.py)
@@ -109,13 +105,17 @@ try {
       return s.badges.length !== before;
     }
 
-    const BOOT_LOAD = loadPersistedState(STORAGE, CURRICULUM_INDEX);
-    let state = BOOT_LOAD.state;
+    // One store for the app state (P3-01, core/store.js). These views still keep a local
+    // `state` reference and mutate it; saveState() hands it to the store, which persists it
+    // and notifies subscribers (the HUD).
+    const { store: STORE, boot: BOOT_LOAD } = createPersistentStore({ storage: STORAGE, index: CURRICULUM_INDEX });
+    let state = STORE.get();
     const BOOT_DROPPED_BADGES = dropUnearnedBadges(state);
 
     function saveState() {
-      persistState(STORAGE, state);
+      STORE.set(state);
     }
+    STORE.subscribe(() => updateHud());
 
     // First run after the v1 -> v2 migration (or after recovering from an unreadable save):
     // write the validated state under the v2 key. The v1 key is left untouched.
@@ -171,8 +171,9 @@ try {
     let confettiCannon = null;
     function fireConfetti() {
       try {
-        if (!confettiCannon) confettiCannon = createConfetti(null, { resize: true, useWorker: false });
-        confettiCannon({ particleCount: 70, spread: 65, origin: { y: 0.65 } });
+        if (!confettiCannon) confettiCannon = createConfetti(null, { resize: true, useWorker: false, disableForReducedMotion: true });
+        // CA-m7: no confetti for people who ask the system for reduced motion.
+        confettiCannon({ particleCount: 70, spread: 65, origin: { y: 0.65 }, disableForReducedMotion: true });
       } catch (e) {
         // Decoration only
       }
@@ -199,18 +200,9 @@ try {
       return activeLessonId(state, UNITS);
     }
 
+    // Toasts live in the shell's polite live region (ui/toast.js, CA-M10).
     function showToast(msg, tone = 'info') {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const colors = tone === 'success'
-        ? 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200'
-        : tone === 'error'
-        ? 'bg-rose-950/95 border-rose-500/60 text-rose-200'
-        : 'bg-[#1C2331]/95 border-[#38BDF8]/50 text-sky-100';
-      el.className = `px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold shadow-xl animate-slide-up ${colors}`;
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => { el.remove(); }, 3200);
+      shell.toasts.show(msg, tone);
     }
 
     function evaluateBadges() {
@@ -235,11 +227,12 @@ try {
     }
 
     function updateHud() {
-      document.getElementById('hud-streak').textContent = displayedStreak();
-      document.getElementById('hud-xp').textContent = state.profile.xp;
-      document.getElementById('hud-hearts').textContent = state.profile.hearts;
-      const soundBtn = document.getElementById('sound-toggle-btn');
-      if (soundBtn) soundBtn.textContent = state.profile.soundEnabled ? '🔊' : '🔇';
+      shell.renderHud({
+        streak: displayedStreak(),
+        xp: state.profile.xp,
+        hearts: state.profile.hearts,
+        soundEnabled: state.profile.soundEnabled,
+      });
     }
 
     // Layout values that used to be style attributes in markup are set through CSSOM after
@@ -256,182 +249,72 @@ try {
     // =========================================================================
     // 4. INTERACTIVE SVG CANDLESTICK CHART ENGINE
     // =========================================================================
-    function formatPrice(val, candles) {
-      const sample = candles[0]?.h || 1;
-      if (sample < 10) return Number(val).toFixed(4);
-      if (sample < 10000) return Number(val).toFixed(2);
-      return Math.round(val).toLocaleString('en-US');
-    }
-
-    // Every legacy lesson chart is hand-made (content: dataProvenance "illustrative" or no
-    // field at all), so it carries the illustrative label (notices.json) unless the content
-    // says "real". Shown above the chart (P2-16).
-    function chartProvenance(ex) {
-      const prov = ex ? (ex.dataProvenance ?? ex.provenance) : null;
-      if (prov && typeof prov === 'object' && prov.kind === 'real') return { kind: 'real', label: `Real market data: ${prov.source || 'source not recorded'}` };
-      if (prov === 'real') return { kind: 'real', label: 'Real market data' };
-      return { kind: 'illustrative', label: ILLUSTRATIVE_LABEL };
-    }
-
-    function chartProvenanceNote(ex) {
-      const { kind, label } = chartProvenance(ex);
-      return html`<p class="chart-provenance px-2 mb-2 text-[11px] font-mono ${kind === 'real' ? 'text-emerald-400' : 'text-amber-300'}" data-provenance="${kind}">${label}</p>`;
-    }
-
-    function renderCandlestickSVG(ex, interactiveOpts = {}) {
-      const candles = ex.candles;
-      const W = 640, H = 310;
-      const padL = 16, padR = 74, padT = 22, padB = 34;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
-
-      let minP = Math.min(...candles.map(c => c.l));
-      let maxP = Math.max(...candles.map(c => c.h));
-      if (ex.overlays) {
-        ex.overlays.forEach(o => {
-          minP = Math.min(minP, o.price);
-          maxP = Math.max(maxP, o.price);
-        });
-      }
-      if (ex.validRanges) {
-        minP = Math.min(minP, ex.validRanges.sl[0], ex.validRanges.tp[0]);
-        maxP = Math.max(maxP, ex.validRanges.sl[1], ex.validRanges.tp[1]);
-      }
-      const padRange = (maxP - minP) * 0.14 || 0.001;
-      minP -= padRange;
-      maxP += padRange;
-
-      const yOf = (p) => padT + ((maxP - p) / (maxP - minP)) * plotH;
-      const pOf = (y) => maxP - ((y - padT) / plotH) * (maxP - minP);
-
-      const pitch = plotW / candles.length;
-      const bodyW = Math.min(34, Math.max(16, pitch * 0.48));
-
-      // Grid lines (4 horizontal)
-      const gridSvg = [];
-      for (let i = 0; i <= 4; i++) {
-        const p = minP + (i / 4) * (maxP - minP);
-        const y = yOf(p);
-        gridSvg.push(html`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#1F2937" stroke-dasharray="3 3" stroke-width="1" />`);
-        gridSvg.push(html`<text x="${W - padR + 8}" y="${(y + 4).toFixed(1)}" fill="#9CA3AF" font-size="11" font-family="JetBrains Mono, monospace">${formatPrice(p, candles)}</text>`);
-      }
-
-      // Overlays (BSL, SSL, FVG, OB)
-      const overlaysSvg = [];
-      if (ex.overlays) {
-        ex.overlays.forEach(ov => {
-          const y = yOf(ov.price);
-          const colorMap = {
-            bsl: '#F43F5E',
-            ssl: '#10B981',
-            fvg: '#38BDF8',
-            ob: '#A855F7',
-            eqh: '#F59E0B'
-          };
-          const col = colorMap[ov.style] || '#9CA3AF';
-          const label = String(ov.label);
-          overlaysSvg.push(html`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.85" />`);
-          overlaysSvg.push(html`<rect x="${padL + 4}" y="${(y - 16).toFixed(1)}" width="${Math.max(96, label.length * 6.5)}" height="15" rx="4" fill="#0B0E14" fill-opacity="0.85" stroke="${col}" stroke-width="0.8" />`);
-          overlaysSvg.push(html`<text x="${padL + 9}" y="${(y - 5).toFixed(1)}" fill="${col}" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">${label}</text>`);
-        });
-      }
-
-      // Candles
-      const candlesSvg = candles.map((c, idx) => {
-        const cx = padL + pitch * idx + pitch / 2;
-        const isBull = c.c >= c.o;
-        const col = isBull ? '#10B981' : '#F43F5E';
-        const yH = yOf(c.h);
-        const yL = yOf(c.l);
-        const yTop = yOf(Math.max(c.o, c.c));
-        const yBot = yOf(Math.min(c.o, c.c));
-        const bH = Math.max(3, yBot - yTop);
-
-        const isSelected = interactiveOpts.selectedCandle === idx;
-        const isTargetReveal = interactiveOpts.revealTarget === idx;
-        const isWrongReveal = interactiveOpts.wrongCandle === idx;
-
-        let highlightRect = '';
-        if (isTargetReveal) {
-          highlightRect = html`<rect x="${(cx - pitch * 0.42).toFixed(1)}" y="${padT}" width="${(pitch * 0.84).toFixed(1)}" height="${plotH}" rx="6" fill="#22C55E" fill-opacity="0.18" stroke="#22C55E" stroke-width="2" />`;
-        } else if (isWrongReveal) {
-          highlightRect = html`<rect x="${(cx - pitch * 0.42).toFixed(1)}" y="${padT}" width="${(pitch * 0.84).toFixed(1)}" height="${plotH}" rx="6" fill="#EF4444" fill-opacity="0.18" stroke="#EF4444" stroke-width="2" />`;
-        } else if (isSelected) {
-          highlightRect = html`<rect x="${(cx - pitch * 0.42).toFixed(1)}" y="${padT}" width="${(pitch * 0.84).toFixed(1)}" height="${plotH}" rx="6" fill="#38BDF8" fill-opacity="0.18" stroke="#38BDF8" stroke-width="2" />`;
-        }
-
-        const fillAttr = (!isBull && state.profile.colorblindCandles) ? '#0B0E14' : col;
-        const strokeWidthAttr = (!isBull && state.profile.colorblindCandles) ? '2' : '1';
-
-        return html`
-          <g class="candle-group" data-idx="${idx}" cursor="${ex.type === 'chart_spotter' ? 'pointer' : 'crosshair'}">
-            ${highlightRect}
-            <line x1="${cx.toFixed(1)}" y1="${yH.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yL.toFixed(1)}" stroke="${col}" stroke-width="2" />
-            <rect x="${(cx - bodyW / 2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${bodyW.toFixed(1)}" height="${bH.toFixed(1)}" rx="2" fill="${fillAttr}" stroke="${col}" stroke-width="${strokeWidthAttr}" />
-            <text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#9CA3AF" font-size="11" font-family="JetBrains Mono, monospace">${c.t}</text>
-            <rect x="${(cx - pitch / 2).toFixed(1)}" y="${padT}" width="${pitch.toFixed(1)}" height="${plotH}" fill="transparent" />
-          </g>
-        `;
-      });
-
-      // Trade setup lines (Entry, SL, TP)
-      const setupSvg = [];
-      if (ex.type === 'trade_setup' && interactiveOpts.levels) {
-        const { entry, sl, tp } = interactiveOpts.levels;
-        if (entry !== null && sl !== null) {
-          const yE = yOf(entry), yS = yOf(sl);
-          setupSvg.push(html`<rect x="${padL}" y="${Math.min(yE, yS).toFixed(1)}" width="${plotW}" height="${Math.abs(yS - yE).toFixed(1)}" fill="#EF4444" fill-opacity="0.12" />`);
-        }
-        if (entry !== null && tp !== null) {
-          const yE = yOf(entry), yT = yOf(tp);
-          setupSvg.push(html`<rect x="${padL}" y="${Math.min(yE, yT).toFixed(1)}" width="${plotW}" height="${Math.abs(yT - yE).toFixed(1)}" fill="#10B981" fill-opacity="0.12" />`);
-        }
-        const drawLine = (val, label, col) => {
-          if (val === null) return '';
-          const y = yOf(val);
-          return html`
-            <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="2" />
-            <rect x="${W - padR + 2}" y="${(y - 9).toFixed(1)}" width="68" height="18" rx="4" fill="${col}" />
-            <text x="${W - padR + 36}" y="${(y + 4).toFixed(1)}" text-anchor="middle" fill="#0B0E14" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">${formatPrice(val, candles)}</text>
-            <text x="${W - padR - 6}" y="${(y - 5).toFixed(1)}" text-anchor="end" fill="${col}" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">${label}</text>
-          `;
-        };
-        setupSvg.push(drawLine(entry, 'ENTRY', '#38BDF8'));
-        setupSvg.push(drawLine(sl, 'STOP LOSS', '#EF4444'));
-        setupSvg.push(drawLine(tp, 'TAKE PROFIT', '#10B981'));
-      }
-
-      return {
-        svg: html`
-          <svg id="exercise-chart-svg" viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none rounded-xl bg-[#0B0E14] border border-[#262F40]">
-            ${gridSvg}
-            ${overlaysSvg}
-            ${setupSvg}
-            ${candlesSvg}
-          </svg>
-        `,
-        meta: { W, H, padT, plotH, minP, maxP, pOf }
-      };
-    }
+    // Chart rendering lives in src/ui/chart.js (P3-04). These wrappers inject the values the
+    // renderer must not know about (the content label, the colour-blind preference, the phone
+    // width) and keep the call sites in this file short.
+    const chartNote = (ex) => chartProvenanceNote(ex, ILLUSTRATIVE_LABEL);
+    const renderChart = (ex, opts = {}) => renderCandlestickSVG(ex, {
+      illustrativeLabel: ILLUSTRATIVE_LABEL,
+      colorblind: state.profile.colorblindCandles,
+      compact: typeof window !== 'undefined' && window.innerWidth < 640,
+      ...opts,
+    });
 
     // =========================================================================
     // 5. MAIN VIEWS (LEARN PATH, ICT VAULT, PROFILE/BADGES)
     // =========================================================================
     let currentTab = 'path';
+    let renderedTab = null;
 
+    // Routes (core/router.js) <-> legacy tab names.
+    const ROUTE_TO_TAB = { learn: 'path', vault: 'vault', lab: 'lab', detective: 'detective', profile: 'badges', lesson: 'path' };
+    const TAB_TO_ROUTE = { path: 'learn', vault: 'vault', lab: 'lab', detective: 'detective', badges: 'profile' };
+
+    // In-app tab links go through the router, so the URL, history and Back stay in step.
     function setTab(tab) {
+      navigate({ name: TAB_TO_ROUTE[tab] || 'learn', params: {} });
+    }
+
+    // Show a tab. Re-rendering the tab already on screen is skipped unless forced, so a route
+    // change that only confirms what is shown (closing a lesson) keeps focus where it is.
+    function showTab(tab, { force = false } = {}) {
       currentTab = tab;
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const active = btn.id === `nav-${tab}`;
-        btn.className = `nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
-          active ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'text-gray-400 hover:text-white'
-        }`;
-      });
-      renderMain();
+      if (force || renderedTab !== tab) renderMain();
+    }
+
+    // Single entry point for every route change: nav click, deep link, Back/Forward (P3-01).
+    let quietRouteChange = false;
+    function showRoute(route) {
+      shell.setActiveNav(route.name);
+      if (quietRouteChange) return;
+      // A dialog that belongs to the previous screen closes with it; the first-run notice
+      // stays until it is acknowledged.
+      if (isModalOpen() && !shell.modal.options().persistent) closeModal();
+      if (route.name === 'lesson') {
+        showTab('path');
+        openLessonFromRoute(route.params.id);
+        return;
+      }
+      if (session) closeLesson({ fromRoute: true });
+      showTab(ROUTE_TO_TAB[route.name] || 'path');
+    }
+
+    function openLessonFromRoute(lessonId) {
+      if (session && session.lesson.id === lessonId) return;   // already open (in-app click)
+      const found = getAllLessonsFlat().find(x => x.lesson.id === lessonId);
+      const idx = found ? found.unit.lessons.indexOf(found.lesson) : -1;
+      if (!found || !isLessonUnlocked(found.unit, idx)) {
+        showToast(found ? 'That lesson is locked: complete the previous lesson first (or enable Explore mode).' : 'That lesson does not exist.', 'error');
+        navigate({ name: 'learn', params: {} }, { replace: true });
+        return;
+      }
+      if (session) closeLesson({ fromRoute: true });
+      startLesson(found.unit, found.lesson);
     }
 
     function renderMain() {
       updateHud();
+      renderedTab = currentTab;
       const main = document.getElementById('app-main');
       if (currentTab === 'path') renderPathView(main);
       else if (currentTab === 'detective') renderDetectiveView(main);
@@ -443,7 +326,7 @@ try {
     function renderPathView(container) {
       const activeId = getActiveLessonId();
       const totalLessons = getAllLessonsFlat().length;
-      const doneCount = Object.keys(state.progression.completedLessons).length;
+      const doneCount = getAllLessonsFlat().filter(x => state.progression.completedLessons[x.lesson.id]).length;
       const pct = Math.round((doneCount / totalLessons) * 100);
 
       const unitsHtml = UNITS.map((unit) => {
@@ -468,7 +351,7 @@ try {
           } else if (unlocked) {
             circleClasses = `btn-3d ${isActive ? 'node-active-halo' : ''} ${isBoss ? 'bg-amber-400 border-amber-300 border-b-amber-600 text-amber-950' : 'bg-emerald-500 border-emerald-400 border-b-emerald-700 text-emerald-950'}`;
           } else {
-            circleClasses = 'bg-[#1C2331] border-2 border-[#262F40] text-gray-500 cursor-not-allowed';
+            circleClasses = 'bg-[#1C2331] border-2 border-[#262F40] text-gray-400 cursor-not-allowed';
           }
 
           const sizeClass = isBoss ? 'w-20 h-20 text-3xl' : 'w-16 h-16 text-2xl';
@@ -486,8 +369,8 @@ try {
                 <span>${unlocked ? (comp ? (comp.masteryTier === 3 ? '👑' : '✓') : lesson.icon) : '🔒'}</span>
               </button>
               <div class="mt-2 text-center max-w-[190px]">
-                <div class="text-xs sm:text-sm font-bold ${unlocked ? 'text-gray-100' : 'text-gray-500'}">${lesson.title}</div>
-                ${statusLabel ? html`<div class="text-[10px] font-mono font-bold ${comp.masteryTier === 3 ? 'text-amber-400' : 'text-emerald-400'} mt-0.5">${statusLabel}</div>` : html`<div class="text-[10px] font-mono text-gray-500 mt-0.5">+${lesson.xpReward} XP</div>`}
+                <div class="text-xs sm:text-sm font-bold ${unlocked ? 'text-gray-100' : 'text-gray-400'}">${lesson.title}</div>
+                ${statusLabel ? html`<div class="text-[10px] font-mono font-bold ${comp.masteryTier === 3 ? 'text-amber-400' : 'text-emerald-400'} mt-0.5">${statusLabel}</div>` : html`<div class="text-[10px] font-mono text-gray-400 mt-0.5">+${lesson.xpReward} XP</div>`}
               </div>
             </div>
           `;
@@ -559,9 +442,9 @@ try {
             <div class="grid grid-cols-3 gap-2">
               ${BADGES.map(b => {
                 const has = state.badges.includes(b.id);
-                return html`<div class="p-2 rounded-xl border text-center ${has ? 'bg-amber-500/10 border-amber-500/40' : 'bg-[#0B0E14] border-[#262F40] opacity-40'}" title="${b.title}: ${b.desc}">
-                  <div class="text-xl">${b.icon}</div>
-                  <div class="text-[10px] font-semibold text-gray-300 truncate mt-1">${b.title}</div>
+                return html`<div class="p-2 rounded-xl border text-center ${has ? 'bg-amber-500/10 border-amber-500/40' : 'bg-[#0B0E14] border-[#262F40]'}" title="${b.title}: ${b.desc}">
+                  <div class="text-xl ${has ? '' : 'grayscale'}" aria-hidden="true">${b.icon}</div>
+                  <div class="text-[10px] font-semibold ${has ? 'text-gray-300' : 'text-gray-400'} truncate mt-1">${b.title}${has ? '' : html`<span class="sr-only">, not earned yet</span>`}</div>
                 </div>`;
               })}
             </div>
@@ -600,11 +483,12 @@ try {
         state.profile.sandboxUnlockAll = e.target.checked;
         saveState();
         renderMain();
-        showToast(e.target.checked ? 'Explore Mode: All 4 Units unlocked!' : 'Standard progression restored.');
+        showToast(e.target.checked ? `Explore Mode: All ${UNITS.length} Units unlocked!` : 'Standard progression restored.');
       });
       document.getElementById('colorblind-toggle')?.addEventListener('change', (e) => {
         state.profile.colorblindCandles = e.target.checked;
         saveState();
+        renderMain();   // re-draw the view with the new setting (CA-m2)
       });
     }
 
@@ -706,7 +590,7 @@ try {
         }
       }
 
-      // 3. FVG Tap Check
+      // 3. FVG Tap Check (detectors read bars up to this one only: no lookahead)
       const patterns = detectLabPatterns(prior);
       patterns.fvgs.forEach(f => {
         if (b.l <= f.top && b.h >= f.bottom) {
@@ -714,7 +598,7 @@ try {
           findings.push({
             tag: `${f.type} TAP`,
             color: 'text-sky-300 border-sky-500/40 bg-sky-500/10',
-            text: `Price retraced into the ${f.type} Fair Value Gap (${f.bottom.toFixed(2)} – ${f.top.toFixed(2)}, 50% CE: ${ce.toFixed(2)}) and reacted.`
+            text: `Price retraced into the ${f.type} Fair Value Gap (${f.bottom.toFixed(2)} – ${f.top.toFixed(2)}, 50% CE: ${ce.toFixed(2)}) and reacted. Mitigation state at this bar: ${String(f.state || 'unknown').replace(/_/g, ' ')}.`
           });
         }
       });
@@ -728,7 +612,7 @@ try {
           findings.push({
             tag: 'BULLISH ORDER BLOCK',
             color: 'text-violet-300 border-violet-500/40 bg-violet-500/10',
-            text: `Last down-close candle (${b.o.toFixed(2)} → ${b.c.toFixed(2)}) immediately preceding strong bullish displacement.`
+            text: `Last down-close candle (${b.o.toFixed(2)} → ${b.c.toFixed(2)}) immediately preceding strong bullish displacement. This uses the next bar, so it is only visible in hindsight.`
           });
         }
       }
@@ -789,6 +673,7 @@ try {
         const cx = padL + idx * pitch + pitch / 2;
         const isBull = b.c >= b.o;
         const col = isBull ? '#10B981' : '#F43F5E';
+        const hollow = !isBull && state.profile.colorblindCandles;   // CA-m2: shape, not only colour
         const yH = yOf(b.h), yL = yOf(b.l);
         const yT = yOf(Math.max(b.o, b.c)), yB = yOf(Math.min(b.o, b.c));
         const isSel = detectiveState.selectedIdx === idx;
@@ -796,7 +681,7 @@ try {
           <g class="det-candle" data-idx="${idx}" cursor="pointer">
             ${isSel ? html`<rect x="${(cx - pitch * 0.45).toFixed(1)}" y="${padT}" width="${(pitch * 0.9).toFixed(1)}" height="${plotH}" rx="4" fill="#38BDF8" fill-opacity="0.16" stroke="#38BDF8" stroke-width="1.5" />` : ''}
             <line x1="${cx.toFixed(1)}" y1="${yH.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yL.toFixed(1)}" stroke="${col}" stroke-width="1.8" />
-            <rect x="${(cx - bodyW / 2).toFixed(1)}" y="${yT.toFixed(1)}" width="${bodyW.toFixed(1)}" height="${Math.max(2.5, yB - yT).toFixed(1)}" rx="1.5" fill="${col}" />
+            <rect x="${(cx - bodyW / 2).toFixed(1)}" y="${yT.toFixed(1)}" width="${bodyW.toFixed(1)}" height="${Math.max(2.5, yB - yT).toFixed(1)}" rx="1.5" fill="${hollow ? '#0B0E14' : col}" stroke="${col}" stroke-width="${hollow ? 2 : 0}" />
             ${bars.length <= 14 || idx % Math.ceil(bars.length / 7) === 0 ? html`<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#9CA3AF" font-size="9" font-family="JetBrains Mono, monospace">${b.t}</text>` : ''}
             <rect x="${(cx - pitch / 2).toFixed(1)}" y="${padT}" width="${pitch.toFixed(1)}" height="${plotH}" fill="transparent" />
           </g>
@@ -870,7 +755,7 @@ try {
                   <p class="text-sm font-bold text-white">Look at Bar #${selIdx + 1} (${selBar.t}). What ICT event occurred here?</p>
                   <div class="space-y-2">
                     ${QUIZ_OPTIONS.map(opt => html`
-                      <button type="button" data-ans="${opt}" class="det-quiz-opt w-full text-left p-2.5 rounded-xl bg-[#0B0E14] border border-[#262F40] hover:border-amber-400 text-xs font-semibold text-gray-200 transition ${quizLocked ? 'opacity-50' : ''}" ${quizLocked ? 'disabled' : ''}>${opt}</button>
+                      <button type="button" data-ans="${opt}" class="det-quiz-opt w-full text-left p-2.5 rounded-xl bg-[#0B0E14] border border-[#262F40] hover:border-amber-400 text-xs font-semibold transition ${quizLocked ? 'text-gray-400' : 'text-gray-200'}" ${quizLocked ? 'disabled' : ''}>${opt}</button>
                     `)}
                   </div>
                   ${challengeResult ? html`
@@ -904,12 +789,12 @@ try {
             </div>
             <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
               <span class="text-gray-400">Live feed:</span>
-              <select id="det-symbol" aria-label="Live feed symbol" class="p-2 rounded-xl bg-[#131822] border border-[#262F40] text-white">
+              <select id="det-symbol" aria-label="Live feed symbol" class="p-2 rounded-xl bg-[#131822] border border-[#6B7280] text-white">
                 <option value="BTCUSDT" ${detectiveState.symbol === 'BTCUSDT' ? 'selected' : ''}>BTC/USDT (Live)</option>
                 <option value="ETHUSDT" ${detectiveState.symbol === 'ETHUSDT' ? 'selected' : ''}>ETH/USDT (Live)</option>
                 <option value="SOLUSDT" ${detectiveState.symbol === 'SOLUSDT' ? 'selected' : ''}>SOL/USDT (Live)</option>
               </select>
-              <select id="det-interval" aria-label="Live feed interval" class="p-2 rounded-xl bg-[#131822] border border-[#262F40] text-white">
+              <select id="det-interval" aria-label="Live feed interval" class="p-2 rounded-xl bg-[#131822] border border-[#6B7280] text-white">
                 <option value="5m" ${detectiveState.interval === '5m' ? 'selected' : ''}>5m</option>
                 <option value="15m" ${detectiveState.interval === '15m' ? 'selected' : ''}>15m</option>
                 <option value="1h" ${detectiveState.interval === '1h' ? 'selected' : ''}>1h</option>
@@ -1067,57 +952,75 @@ try {
     // =========================================================================
     // 5B. VALIDATION LAB (BAR-BY-BAR CSV REPLAY)
     // =========================================================================
+    const LAB_DEMO_BARS = [
+      { t: '08:30', o: 7305.00, h: 7312.00, l: 7298.00, c: 7301.00 },
+      { t: '08:35', o: 7301.00, h: 7303.00, l: 7288.25, c: 7294.00 },
+      { t: '08:40', o: 7294.00, h: 7310.50, l: 7293.00, c: 7309.00 },
+      { t: '08:45', o: 7309.00, h: 7324.00, l: 7308.00, c: 7321.50 },
+      { t: '08:50', o: 7321.50, h: 7326.00, l: 7314.00, c: 7317.00 },
+      { t: '08:55', o: 7317.00, h: 7320.00, l: 7306.00, c: 7315.50 },
+      { t: '09:00', o: 7315.50, h: 7331.00, l: 7314.50, c: 7328.00 },
+      { t: '09:05', o: 7328.00, h: 7330.00, l: 7316.00, c: 7319.00 },
+    ];
+
+    // The replay model (fills, exits, journal, dataset tagging) is src/analysis/backtest.js
+    // (P3-08). The view owns only the controls and the labels.
     let labState = {
-      allBars: [
-        { t: '08:30', o: 7305.00, h: 7312.00, l: 7298.00, c: 7301.00 },
-        { t: '08:35', o: 7301.00, h: 7303.00, l: 7288.25, c: 7294.00 },
-        { t: '08:40', o: 7294.00, h: 7310.50, l: 7293.00, c: 7309.00 },
-        { t: '08:45', o: 7309.00, h: 7324.00, l: 7308.00, c: 7321.50 },
-        { t: '08:50', o: 7321.50, h: 7326.00, l: 7314.00, c: 7317.00 },
-        { t: '08:55', o: 7317.00, h: 7320.00, l: 7306.00, c: 7315.50 },
-        { t: '09:00', o: 7315.50, h: 7331.00, l: 7314.50, c: 7328.00 },
-        { t: '09:05', o: 7328.00, h: 7330.00, l: 7316.00, c: 7319.00 }
-      ],
-      visibleCount: 4,
+      allBars: LAB_DEMO_BARS,
+      replay: createReplay({ bars: LAB_DEMO_BARS, datasetId: datasetIdFor(LAB_DEMO_BARS, 'demo'), startIndex: 3 }),
       // Hand-made bars (CA-M9): labelled as illustrative.
       dataLabel: `ES-style 5m replay bars · ${ILLUSTRATIVE_LABEL}`,
       showFvg: true,
       showSwings: true,
-      openTrade: null, // { dir: 'long'|'short', entry, sl, tp }
-      closedTrades: [] // { dir, entry, sl, tp, rResult, outcome }
     };
 
-    function detectLabPatterns(bars) {
-      const fvgs = [];
-      const swings = [];
-      for (let i = 2; i < bars.length; i++) {
-        const c1 = bars[i - 2], c2 = bars[i - 1], c3 = bars[i];
-        if (c1.h < c3.l) {
-          fvgs.push({ type: 'BISI', startIdx: i - 2, endIdx: i, top: c3.l, bottom: c1.h });
-        } else if (c1.l > c3.h) {
-          fvgs.push({ type: 'SIBI', startIdx: i - 2, endIdx: i, top: c1.l, bottom: c3.h });
-        }
-        if (c2.h > c1.h && c2.h > c3.h) {
-          swings.push({ type: 'BSL', idx: i - 1, price: c2.h });
-        }
-        if (c2.l < c1.l && c2.l < c3.l) {
-          swings.push({ type: 'SSL', idx: i - 1, price: c2.l });
-        }
-      }
+    function labVisibleBars() {
+      return labState.allBars.slice(0, labState.replay.cursor + 1);
+    }
+
+    function loadLabBars(bars, label, name) {
+      labState.allBars = bars;
+      labState.replay = createReplay({
+        bars,
+        datasetId: datasetIdFor(bars, name),
+        startIndex: Math.min(3, bars.length - 1),
+      });
+      labState.dataLabel = label;
+    }
+
+    // The pattern detectors are pure and lookahead-free (P3-09): they only see bars up to
+    // `asOf`, which is always the last visible bar here.
+    function detectLabPatterns(bars, asOf = bars.length - 1) {
+      const fvgs = detectFVGs(bars, { asOf }).map((f) => ({
+        type: f.direction === 'bullish' ? 'BISI' : 'SIBI',
+        startIdx: f.indices[0],
+        endIdx: f.indices[2],
+        top: f.top,
+        bottom: f.bottom,
+        state: f.state,          // untouched | partially_filled | ce_reached | filled | inverted
+      }));
+      const swings = detectSwings(bars, { asOf, n: 3 }).map((s) => ({
+        type: s.kind === 'high' ? 'BSL' : 'SSL',
+        idx: s.index,
+        price: s.price,
+      }));
       return { fvgs, swings };
     }
 
+    // CSV parsing is src/analysis/csv.js (P3-07): header mapping, ISO/unix times, sorting,
+    // OHLC sanity and precision inference. Times are shown in ET (New York), never the raw
+    // offset text (CA-M7).
     function parseFuturesCSV(text) {
-      const lines = text.trim().split(/\r?\n/).filter(Boolean);
-      const bars = [];
-      for (const line of lines) {
-        const parts = line.split(',').map(x => x.trim());
-        if (parts.length < 5) continue;
-        const o = parseFloat(parts[1]), h = parseFloat(parts[2]), l = parseFloat(parts[3]), c = parseFloat(parts[4]);
-        if ([o, h, l, c].some(v => Number.isNaN(v))) continue;
-        bars.push({ t: parts[0].slice(-8), o, h, l, c });
+      let parsed;
+      try {
+        parsed = parseOHLC(text);
+      } catch (err) {
+        return [];
       }
-      return bars;
+      return parsed.bars.map((b) => ({
+        t: formatNyTime(b.t),
+        o: b.o, h: b.h, l: b.l, c: b.c,
+      }));
     }
 
     function renderLabChartSVG(bars, patterns) {
@@ -1126,9 +1029,10 @@ try {
       const plotW = W - padL - padR, plotH = H - padT - padB;
       let minP = Math.min(...bars.map(b => b.l));
       let maxP = Math.max(...bars.map(b => b.h));
-      if (labState.openTrade) {
-        minP = Math.min(minP, labState.openTrade.sl, labState.openTrade.tp);
-        maxP = Math.max(maxP, labState.openTrade.sl, labState.openTrade.tp);
+      const bracket = labState.replay.position || labState.replay.working;
+      if (bracket) {
+        minP = Math.min(minP, bracket.stop, bracket.target);
+        maxP = Math.max(maxP, bracket.stop, bracket.target);
       }
       const pad = (maxP - minP) * 0.14 || 1;
       minP -= pad; maxP += pad;
@@ -1169,34 +1073,35 @@ try {
         const cx = padL + idx * pitch + pitch / 2;
         const isBull = b.c >= b.o;
         const col = isBull ? '#10B981' : '#F43F5E';
+        const hollow = !isBull && state.profile.colorblindCandles;   // CA-m2
         const yH = yOf(b.h), yL = yOf(b.l);
         const yT = yOf(Math.max(b.o, b.c)), yB = yOf(Math.min(b.o, b.c));
         return html`
           <line x1="${cx.toFixed(1)}" y1="${yH.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yL.toFixed(1)}" stroke="${col}" stroke-width="1.8" />
-          <rect x="${(cx - bodyW / 2).toFixed(1)}" y="${yT.toFixed(1)}" width="${bodyW.toFixed(1)}" height="${Math.max(2.5, yB - yT).toFixed(1)}" rx="1.5" fill="${col}" />
+          <rect x="${(cx - bodyW / 2).toFixed(1)}" y="${yT.toFixed(1)}" width="${bodyW.toFixed(1)}" height="${Math.max(2.5, yB - yT).toFixed(1)}" rx="1.5" fill="${hollow ? '#0B0E14' : col}" stroke="${col}" stroke-width="${hollow ? 2 : 0}" />
           ${bars.length <= 16 || idx % Math.ceil(bars.length / 8) === 0 ? html`<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#9CA3AF" font-size="9" font-family="JetBrains Mono, monospace">${b.t}</text>` : ''}
         `;
       });
 
       let tradeSvg = '';
-      if (labState.openTrade) {
-        const tr = labState.openTrade;
+      if (bracket) {
+        const entry = labState.replay.working ? bracket.entry : bracket.fillPrice;
         const drawL = (p, lbl, col) => html`<line x1="${padL}" y1="${yOf(p).toFixed(1)}" x2="${W - padR}" y2="${yOf(p).toFixed(1)}" stroke="${col}" stroke-width="1.8" /><text x="${W - padR - 4}" y="${(yOf(p) - 4).toFixed(1)}" text-anchor="end" fill="${col}" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">${lbl} ${p.toFixed(2)}</text>`;
-        tradeSvg = [drawL(tr.entry, 'ENTRY', '#38BDF8'), drawL(tr.sl, 'SL', '#EF4444'), drawL(tr.tp, 'TP', '#10B981')];
+        tradeSvg = [drawL(entry, 'ENTRY', '#38BDF8'), drawL(bracket.stop, 'SL', '#EF4444'), drawL(bracket.target, 'TP', '#10B981')];
       }
 
       return html`<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl bg-[#0B0E14] border border-[#262F40]">${grid}${fvgSvg}${swingSvg}${candlesSvg}${tradeSvg}</svg>`;
     }
 
     function renderLabView(container) {
-      const visibleBars = labState.allBars.slice(0, labState.visibleCount);
+      const visibleBars = labVisibleBars();
       const patterns = detectLabPatterns(visibleBars);
       const lastBar = visibleBars[visibleBars.length - 1];
-
-      const totalTrades = labState.closedTrades.length;
-      const wins = labState.closedTrades.filter(t => t.rResult > 0).length;
-      const winRate = totalTrades ? ((wins / totalTrades) * 100).toFixed(1) : '0.0';
-      const expectancy = totalTrades ? (labState.closedTrades.reduce((a, b) => a + b.rResult, 0) / totalTrades).toFixed(2) : '0.00';
+      const summary = summarize(labState.replay.journal, { datasetId: labState.replay.datasetId });
+      const totalTrades = summary.trades;
+      const winRate = summary.winRate === null ? '0.0' : (summary.winRate * 100).toFixed(1);
+      const expectancy = summary.expectancyR === null ? '0.00' : summary.expectancyR.toFixed(2);
+      const pending = labState.replay.working;
 
       setHtml(container, html`
         <div class="space-y-6">
@@ -1245,7 +1150,7 @@ try {
             <!-- Chart & Replay Controls -->
             <div class="lg:col-span-8 p-4 rounded-2xl bg-[#131822] border border-[#262F40] space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span id="lab-data-label" class="text-xs font-mono text-gray-300">${labState.dataLabel} (${labState.visibleCount}/${labState.allBars.length} bars)</span>
+                <span id="lab-data-label" class="text-xs font-mono text-gray-300">${labState.dataLabel} (${visibleBars.length}/${labState.allBars.length} bars)</span>
                 <div class="flex items-center gap-3 text-xs">
                   <label class="flex items-center gap-1.5 cursor-pointer text-gray-300"><input id="lab-toggle-fvg" type="checkbox" class="accent-emerald-500" ${labState.showFvg ? 'checked' : ''} /> Auto-FVG (${patterns.fvgs.length})</label>
                   <label class="flex items-center gap-1.5 cursor-pointer text-gray-300"><input id="lab-toggle-swings" type="checkbox" class="accent-amber-500" ${labState.showSwings ? 'checked' : ''} /> BSL/SSL (${patterns.swings.length})</label>
@@ -1258,10 +1163,11 @@ try {
                 <div class="font-mono text-xs text-gray-400 tabular-nums">
                   Current Bar (${lastBar.t}): O <span class="text-white">${lastBar.o.toFixed(2)}</span> · H <span class="text-emerald-400">${lastBar.h.toFixed(2)}</span> · L <span class="text-rose-400">${lastBar.l.toFixed(2)}</span> · C <span class="text-white">${lastBar.c.toFixed(2)}</span>
                 </div>
-                <button id="lab-step-btn" type="button" class="btn-3d btn-primary px-5 py-2 rounded-xl text-xs font-extrabold uppercase" ${labState.visibleCount >= labState.allBars.length ? 'disabled' : ''}>
+                <button id="lab-step-btn" type="button" class="btn-3d btn-primary px-5 py-2 rounded-xl text-xs font-extrabold uppercase" ${atEnd(labState.replay) ? 'disabled' : ''}>
                   Step +1 Bar ▶
                 </button>
               </div>
+              ${pending ? html`<p class="text-[11px] font-mono text-amber-300">Pending limit order at ${pending.entry.toFixed(2)}: it fills only if a later bar trades through it.</p>` : ''}
             </div>
 
             <!-- Paper Execution & Expectancy Scorecard -->
@@ -1270,23 +1176,23 @@ try {
                 <h3 class="font-bold text-sm text-white">Paper Trade &amp; Validation Logger</h3>
                 <div class="grid grid-cols-2 gap-2 font-mono text-xs tabular-nums">
                   <div>
-                    <label class="text-[10px] text-gray-400 uppercase">Direction</label>
-                    <select id="lab-dir" class="w-full mt-1 p-2 rounded-lg bg-[#0B0E14] border border-[#262F40] text-white">
+                    <label for="lab-dir" class="text-[10px] text-gray-400 uppercase">Direction</label>
+                    <select id="lab-dir" class="w-full mt-1 p-2 rounded-lg bg-[#0B0E14] border border-[#6B7280] text-white">
                       <option value="long">LONG</option>
                       <option value="short">SHORT</option>
                     </select>
                   </div>
                   <div>
-                    <label class="text-[10px] text-gray-400 uppercase">Entry</label>
-                    <input id="lab-entry" type="number" step="0.25" value="${lastBar.c.toFixed(2)}" class="w-full mt-1 p-2 rounded-lg bg-[#0B0E14] border border-[#262F40] text-white" />
+                    <label for="lab-entry" class="text-[10px] text-gray-400 uppercase">Entry (limit)</label>
+                    <input id="lab-entry" type="number" step="0.25" value="${lastBar.c.toFixed(2)}" class="w-full mt-1 p-2 rounded-lg bg-[#0B0E14] border border-[#6B7280] text-white" />
                   </div>
                   <div>
-                    <label class="text-[10px] text-gray-400 uppercase">Stop Loss</label>
-                    <input id="lab-sl" type="number" step="0.25" value="${(lastBar.c - 10).toFixed(2)}" class="w-full mt-1 p-2 rounded-lg bg-[#0B0E14] border border-[#262F40] text-white" />
+                    <label for="lab-sl" class="text-[10px] text-gray-400 uppercase">Stop Loss</label>
+                    <input id="lab-sl" type="number" step="0.25" value="${(lastBar.c - 10).toFixed(2)}" class="w-full mt-1 p-2 rounded-lg bg-[#0B0E14] border border-[#6B7280] text-white" />
                   </div>
                   <div>
-                    <label class="text-[10px] text-gray-400 uppercase">Take Profit</label>
-                    <input id="lab-tp" type="number" step="0.25" value="${(lastBar.c + 20).toFixed(2)}" class="w-full mt-1 p-2 rounded-lg bg-[#0B0E14] border border-[#262F40] text-white" />
+                    <label for="lab-tp" class="text-[10px] text-gray-400 uppercase">Take Profit</label>
+                    <input id="lab-tp" type="number" step="0.25" value="${(lastBar.c + 20).toFixed(2)}" class="w-full mt-1 p-2 rounded-lg bg-[#0B0E14] border border-[#6B7280] text-white" />
                   </div>
                 </div>
                 <button id="lab-place-trade" type="button" class="btn-3d btn-sky w-full py-2.5 rounded-xl text-xs font-extrabold uppercase">
@@ -1309,6 +1215,7 @@ try {
                     <div class="text-base font-bold ${Number(expectancy) >= 0 ? 'text-sky-400' : 'text-rose-400'}">${expectancy}R</div>
                   </div>
                 </div>
+                <p class="text-[10px] text-gray-400 leading-relaxed">Unfilled limit orders and trades opened on already-seen bars are not scored (dataset ${labState.replay.datasetId.slice(0, 18)}…).</p>
               </div>
             </div>
           </div>
@@ -1318,47 +1225,40 @@ try {
       document.getElementById('lab-toggle-fvg').addEventListener('change', (e) => { labState.showFvg = e.target.checked; renderLabView(container); });
       document.getElementById('lab-toggle-swings').addEventListener('change', (e) => { labState.showSwings = e.target.checked; renderLabView(container); });
       document.getElementById('lab-reset-btn').addEventListener('click', () => {
-        labState.visibleCount = Math.min(4, labState.allBars.length);
-        labState.openTrade = null;
+        labState.replay = replayReset(labState.replay, { startIndex: Math.min(3, labState.allBars.length - 1) });
         renderLabView(container);
       });
       document.getElementById('lab-step-btn').addEventListener('click', () => {
-        if (labState.visibleCount >= labState.allBars.length) return;
-        labState.visibleCount += 1;
-        const bar = labState.allBars[labState.visibleCount - 1];
-        if (labState.openTrade) {
-          const tr = labState.openTrade;
-          const risk = Math.abs(tr.entry - tr.sl) || 1;
-          const rr = Math.abs(tr.tp - tr.entry) / risk;
-          const hitSL = tr.dir === 'long' ? bar.l <= tr.sl : bar.h >= tr.sl;
-          const hitTP = tr.dir === 'long' ? bar.h >= tr.tp : bar.l <= tr.tp;
-          if (hitSL) {
-            labState.closedTrades.push({ ...tr, rResult: -1, outcome: 'SL' });
-            labState.openTrade = null;
-            showToast('Paper Stop-Loss hit (-1.0R)', 'error');
-            playTone('wrong');
-          } else if (hitTP) {
-            labState.closedTrades.push({ ...tr, rResult: rr, outcome: 'TP' });
-            labState.openTrade = null;
-            showToast(`Paper Take-Profit hit (+${rr.toFixed(2)}R)!`, 'success');
-            playTone('correct');
+        if (atEnd(labState.replay)) return;
+        const { state: next, events } = replayStep(labState.replay);
+        labState.replay = next;
+        for (const ev of events) {
+          if (ev.type === 'filled') {
+            showToast(`Limit filled at ${ev.fill.price.toFixed(2)}`, 'info');
+            playTone('tap');
+          } else if (ev.type === 'closed') {
+            const r = ev.record.r;
+            showToast(`Paper trade closed (${ev.record.outcome.replace(/_/g, ' ')}): ${r > 0 ? '+' : ''}${r.toFixed(2)}R`, r > 0 ? 'success' : 'error');
+            playTone(r > 0 ? 'correct' : 'wrong');
+          } else if (ev.type === 'unfilled') {
+            showToast('The limit order never traded through: 0 trades.', 'info');
           }
         }
         renderLabView(container);
       });
       document.getElementById('lab-place-trade').addEventListener('click', () => {
-        const dir = document.getElementById('lab-dir').value;
+        const side = document.getElementById('lab-dir').value;
         const entry = parseFloat(document.getElementById('lab-entry').value);
-        const sl = parseFloat(document.getElementById('lab-sl').value);
-        const tp = parseFloat(document.getElementById('lab-tp').value);
-        if ([entry, sl, tp].some(Number.isNaN)) return;
-        const valid = dir === 'long' ? (tp > entry && entry > sl) : (tp < entry && entry < sl);
-        if (!valid) {
-          showToast(`Invalid ${dir.toUpperCase()} levels: check Entry, SL, and TP order.`, 'error');
+        const stop = parseFloat(document.getElementById('lab-sl').value);
+        const target = parseFloat(document.getElementById('lab-tp').value);
+        if ([entry, stop, target].some(Number.isNaN)) return;
+        try {
+          labState.replay = placeOrder(labState.replay, { side, type: 'limit', entry, stop, target });
+        } catch (err) {
+          showToast(`Invalid ${side.toUpperCase()} levels: check Entry, SL, and TP order.`, 'error');
           return;
         }
-        labState.openTrade = { dir, entry, sl, tp };
-        showToast(`Paper ${dir.toUpperCase()} placed @ ${entry.toFixed(2)}`, 'info');
+        showToast(`Paper ${side.toUpperCase()} limit placed @ ${entry.toFixed(2)}`, 'info');
         renderLabView(container);
       });
       document.getElementById('lab-csv-file').addEventListener('change', (e) => {
@@ -1371,10 +1271,7 @@ try {
             showToast('Could not parse CSV. Expected Date,Open,High,Low,Close rows.', 'error');
             return;
           }
-          labState.allBars = parsed.slice(-60);
-          labState.visibleCount = Math.min(6, labState.allBars.length);
-          labState.dataLabel = `Imported CSV: ${file.name}`;
-          labState.openTrade = null;
+          loadLabBars(parsed.slice(-60), `Imported CSV: ${file.name}`, file.name);
           showToast(`Loaded ${labState.allBars.length} bars from ${file.name}!`, 'success');
           renderLabView(container);
         };
@@ -1400,6 +1297,9 @@ try {
     function renderVaultView(container) {
       const KZ = WINDOWS.killzones;
       const macroVariantSources = [...new Set(WINDOWS.macros.variant_lists.flatMap(v => v.sources))];
+      // The OTE band is a policy value (content/curriculum.json policy.ote, CU-14), not a
+      // number typed into the view. The fallback keeps the legacy content adapter working.
+      const OTE = POLICY.ote || { low: 0.62, high: 0.79, sweetSpot: 0.705 };
       setHtml(container, html`
         <div class="max-w-4xl mx-auto space-y-6">
           <div>
@@ -1419,8 +1319,8 @@ try {
                 ${KZ.convention.map(w => html`<div class="flex justify-between py-1 border-b border-[#262F40]/60"><span class="text-gray-300">${w.name}</span><span class="text-white font-bold">${w.start} – ${w.end}</span></div>`)}
                 ${KZ.unsourced_legacy_windows.map(w => html`<div class="flex justify-between py-1"><span class="text-gray-300">NY Lunch (some educators avoid it; no source located)</span><span class="text-rose-400 font-bold">${w.start} – ${w.end}</span></div>`)}
               </div>
-              <p class="text-[11px] text-gray-500 pt-2">Variants: ${KZ.variants.map((v, i) => html`${i ? '; ' : ''}${killzoneName(v.window_id)} ${v.start}–${v.end} (${sourceRefs(v.sources)})`)}.</p>
-              <p class="text-[11px] text-gray-500 pt-1">${NOTICES.time_label.text}</p>
+              <p class="text-[11px] text-gray-400 pt-2">Variants: ${KZ.variants.map((v, i) => html`${i ? '; ' : ''}${killzoneName(v.window_id)} ${v.start}–${v.end} (${sourceRefs(v.sources)})`)}.</p>
+              <p class="text-[11px] text-gray-400 pt-1">${NOTICES.time_label.text}</p>
             </div>
 
             <div class="p-5 rounded-2xl bg-[#131822] border border-[#262F40]" data-windows="silver_bullet_macros">
@@ -1439,8 +1339,8 @@ try {
               <ul class="space-y-2 text-xs sm:text-sm text-gray-300">
                 <li>• <strong>BISI / SIBI (FVG):</strong> 3-candle gap where C1 &amp; C3 wicks do not overlap. <strong>50% CE</strong> is the key validation midpoint.</li>
                 <li>• <strong>Order Block (OB):</strong> Last opposing close candle before displacement + BOS/MSS.</li>
-                <li>• <strong>Breaker vs. Mitigation:</strong> Breaker sweeps liquidity first (higher probability); Mitigation fails without a sweep.</li>
-                <li>• <strong>OTE Zone:</strong> <span class="font-mono text-amber-300">0.618 – 0.786</span> retracement (sweet spot <span class="font-mono text-amber-300">0.705</span>) inside Discount (&lt;50%) for longs or Premium (&gt;50%) for shorts.</li>
+                <li>• <strong>Breaker vs. Mitigation:</strong> In this app's definition a Breaker forms after a liquidity sweep; a Mitigation Block does not. That naming difference is a convention, not a proven probability ranking.</li>
+                <li>• <strong>OTE Zone:</strong> <span class="font-mono text-amber-300">${OTE.low} – ${OTE.high}</span> retracement (sweet spot <span class="font-mono text-amber-300">${OTE.sweetSpot}</span>) inside Discount (&lt;50%) for longs or Premium (&gt;50%) for shorts. A convention, not a tested edge.</li>
               </ul>
             </div>
 
@@ -1467,16 +1367,16 @@ try {
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs tabular-nums">
               <div>
-                <label class="text-[10px] text-gray-400 uppercase">Account Equity ($)</label>
-                <input id="calc-equity" type="number" value="50000" step="1000" class="w-full mt-1 p-2.5 rounded-xl bg-[#0B0E14] border border-[#262F40] text-white" />
+                <label for="calc-equity" class="text-[10px] text-gray-400 uppercase">Account Equity ($)</label>
+                <input id="calc-equity" type="number" value="50000" step="1000" class="w-full mt-1 p-2.5 rounded-xl bg-[#0B0E14] border border-[#6B7280] text-white" />
               </div>
               <div>
-                <label class="text-[10px] text-gray-400 uppercase">Risk % / Trade</label>
-                <input id="calc-risk-pct" type="number" value="1.0" step="0.25" min="0.1" max="10" class="w-full mt-1 p-2.5 rounded-xl bg-[#0B0E14] border border-[#262F40] text-white" />
+                <label for="calc-risk-pct" class="text-[10px] text-gray-400 uppercase">Risk % / Trade</label>
+                <input id="calc-risk-pct" type="number" value="1.0" step="0.25" min="0.1" max="10" class="w-full mt-1 p-2.5 rounded-xl bg-[#0B0E14] border border-[#6B7280] text-white" />
               </div>
               <div>
-                <label class="text-[10px] text-gray-400 uppercase">Futures Contract</label>
-                <select id="calc-inst" class="w-full mt-1 p-2.5 rounded-xl bg-[#0B0E14] border border-[#262F40] text-white">
+                <label for="calc-inst" class="text-[10px] text-gray-400 uppercase">Futures Contract</label>
+                <select id="calc-inst" class="w-full mt-1 p-2.5 rounded-xl bg-[#0B0E14] border border-[#6B7280] text-white">
                   <option value="50">ES ($50/pt)</option>
                   <option value="5">MES ($5/pt)</option>
                   <option value="20">NQ ($20/pt)</option>
@@ -1484,8 +1384,8 @@ try {
                 </select>
               </div>
               <div>
-                <label class="text-[10px] text-gray-400 uppercase">Stop Loss (Pts)</label>
-                <input id="calc-sl-pts" type="number" value="5" step="0.5" min="0.5" class="w-full mt-1 p-2.5 rounded-xl bg-[#0B0E14] border border-[#262F40] text-white" />
+                <label for="calc-sl-pts" class="text-[10px] text-gray-400 uppercase">Stop Loss (Pts)</label>
+                <input id="calc-sl-pts" type="number" value="5" step="0.5" min="0.5" class="w-full mt-1 p-2.5 rounded-xl bg-[#0B0E14] border border-[#6B7280] text-white" />
               </div>
             </div>
             <div id="calc-output" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1 font-mono tabular-nums"></div>
@@ -1495,23 +1395,22 @@ try {
       `);
 
       const updateRiskCalc = () => {
+        // 0 means 0 (CA-m3): no silent floors that turn a 0% risk into a trade.
         const eq = Math.max(0, parseFloat(document.getElementById('calc-equity').value) || 0);
-        const rPct = Math.max(0.05, parseFloat(document.getElementById('calc-risk-pct').value) || 1);
-        const ptVal = parseFloat(document.getElementById('calc-inst').value) || 50;
-        const slPts = Math.max(0.25, parseFloat(document.getElementById('calc-sl-pts').value) || 1);
-        const maxDollarRisk = eq * (rPct / 100);
-        const riskPerContract = slPts * ptVal;
-        const contracts = Math.floor(maxDollarRisk / riskPerContract);
-        const dd10 = (1 - Math.pow(1 - rPct / 100, 10)) * 100;
-        const rec10 = (dd10 / (100 - dd10)) * 100;
+        const rPct = Math.max(0, parseFloat(document.getElementById('calc-risk-pct').value) || 0);
+        const ptVal = Math.max(0, parseFloat(document.getElementById('calc-inst').value) || 0);
+        const slPts = Math.max(0, parseFloat(document.getElementById('calc-sl-pts').value) || 0);
+        // src/analysis/risk.js owns the maths (P3-02).
+        const sizing = positionSize({ equity: eq, riskPct: rPct, pointValue: ptVal, stopPoints: slPts });
+        const { drawdownPct: dd10, recoveryPct: rec10 } = streakDrawdown(rPct, 10);
         setHtml(document.getElementById('calc-output'), html`
           <div class="p-3 rounded-xl bg-[#0B0E14] border border-[#262F40]">
             <div class="text-[10px] text-gray-400 uppercase">Max Risk ($)</div>
-            <div class="text-base font-bold text-rose-400 mt-0.5">$${maxDollarRisk.toLocaleString('en-US', {maximumFractionDigits: 2})}</div>
+            <div class="text-base font-bold text-rose-400 mt-0.5">$${sizing.maxRiskUsd.toLocaleString('en-US', {maximumFractionDigits: 2})}</div>
           </div>
           <div class="p-3 rounded-xl bg-[#0B0E14] border border-[#262F40]">
             <div class="text-[10px] text-gray-400 uppercase">Contracts (Floor)</div>
-            <div class="text-base font-bold text-emerald-400 mt-0.5">${contracts}</div>
+            <div class="text-base font-bold text-emerald-400 mt-0.5">${sizing.contracts}</div>
           </div>
           <div class="p-3 rounded-xl bg-[#0B0E14] border border-[#262F40]">
             <div class="text-[10px] text-gray-400 uppercase">10-Loss Streak DD</div>
@@ -1522,6 +1421,16 @@ try {
             <div class="text-base font-bold text-sky-400 mt-0.5">+${rec10.toFixed(1)}%</div>
           </div>
         `);
+        const output = document.getElementById('calc-output');
+        const actual = document.createElement('p');
+        actual.className = 'col-span-2 sm:col-span-4 text-[11px] font-mono text-gray-300';
+        actual.dataset.riskDetail = 'actual';
+        actual.textContent = sizing.contracts > 0
+          ? `Actual planned risk: $${sizing.plannedRiskUsd.toLocaleString('en-US', { maximumFractionDigits: 2 })} `
+            + `(${((sizing.plannedRiskUsd / (eq || 1)) * 100).toFixed(2)}% of equity); unused budget $${sizing.unusedUsd.toLocaleString('en-US', { maximumFractionDigits: 2 })}.`
+          : '0 contracts: your risk budget is smaller than the risk of one contract at this stop.';
+        if (sizing.contracts === 0) actual.className += ' text-rose-300';
+        output.appendChild(actual);
       };
       document.getElementById('vault-about-btn')?.addEventListener('click', () => showHonestyNotice());
       ['calc-equity', 'calc-risk-pct', 'calc-inst', 'calc-sl-pts'].forEach(id => {
@@ -1531,7 +1440,7 @@ try {
     }
 
     function renderProfileView(container) {
-      const doneCount = Object.keys(state.progression.completedLessons).length;
+      const doneCount = getAllLessonsFlat().filter(x => state.progression.completedLessons[x.lesson.id]).length;
       const totalLessons = getAllLessonsFlat().length;
       setHtml(container, html`
         <div class="max-w-4xl mx-auto space-y-6">
@@ -1579,11 +1488,11 @@ try {
               ${BADGES.map(b => {
                 const unlocked = state.badges.includes(b.id);
                 return html`
-                  <div class="p-4 rounded-xl border ${unlocked ? 'bg-amber-500/10 border-amber-500/40' : 'bg-[#0B0E14] border-[#262F40] opacity-55'}">
+                  <div class="p-4 rounded-xl border ${unlocked ? 'bg-amber-500/10 border-amber-500/40' : 'bg-[#0B0E14] border-[#262F40]'}">
                     <div class="flex items-center gap-3">
-                      <div class="text-2xl">${b.icon}</div>
+                      <div class="text-2xl ${unlocked ? '' : 'grayscale'}" aria-hidden="true">${b.icon}</div>
                       <div>
-                        <div class="font-bold text-sm text-white">${b.title}</div>
+                        <div class="font-bold text-sm ${unlocked ? 'text-white' : 'text-gray-300'}">${b.title}${unlocked ? '' : html`<span class="sr-only">, not earned yet</span>`}</div>
                         <div class="text-xs text-gray-400 mt-0.5">${b.desc}</div>
                       </div>
                     </div>
@@ -1602,7 +1511,7 @@ try {
         a.href = url;
         a.download = `ict-lingo-save-${getTodayISO()}.json`;
         a.click();
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
         showToast('Save file exported! Keep it to restore progress anytime.', 'success');
       });
 
@@ -1637,7 +1546,7 @@ try {
           <h3 class="text-lg font-extrabold text-white">Reset All Progress?</h3>
           <p class="text-sm text-gray-300 mt-2">This will clear your XP, streak, badges, and completed lessons.</p>
           <div class="flex gap-3 mt-5">
-            <button id="modal-cancel" type="button" class="btn-3d btn-neutral flex-1 py-2.5 rounded-xl font-bold text-sm">Cancel</button>
+            <button id="modal-cancel" data-dialog-dismiss type="button" class="btn-3d btn-neutral flex-1 py-2.5 rounded-xl font-bold text-sm">Cancel</button>
             <button id="modal-confirm-reset" type="button" class="btn-3d btn-danger flex-1 py-2.5 rounded-xl font-bold text-sm">Reset</button>
           </div>
         `);
@@ -1673,47 +1582,63 @@ try {
         return;
       }
       if (!session) lessonReturnFocus = document.activeElement;
-      session = {
+      session = engine.createSession({
         unit,
         lesson,
         isPracticeRefill,
         seed: randomSeed(),   // option order for this attempt (CA-M3)
-        index: 0,
-        correctCount: 0,
-        wrongCount: 0,
-        combo: 0,
-        xpEarned: 0,
         hearts: isPracticeRefill ? REFILL_DRILL.sessionHearts : state.profile.hearts,
-        checked: false,
-        finished: false,
-        showGuide: false,
-        // Stats collected during this attempt; kept only if the attempt passes (CA-B1).
-        stats: { liquiditySpotted: 0, fvgsSpotted: 0, setupsCompleted: 0, bestSetupRR: 0 },
-        // Per-exercise transient state
-        selectedOption: null,
-        selectedCandle: null,
-        revealTarget: null,
-        wrongCandle: null,
-        seqChosen: [],
-        setupStep: 'entry', // 'entry' | 'sl' | 'tp'
-        levels: { entry: null, sl: null, tp: null }
-      };
+      });
 
-      document.getElementById('lesson-overlay').classList.remove('hidden');
-      syncInert();
+      shell.showLessonOverlay();
       renderExercise();
       focusLessonStage();
+      // Record a curriculum lesson in the URL/history (P3-01): Back closes it, the URL
+      // deep-links to it. A no-op when the route already says so (deep link, Back/Forward).
+      if (!isPracticeRefill) navigate({ name: 'lesson', params: { id: lesson.id } });
     }
 
-    function closeLesson() {
+    // fromRoute: the router is already on the new route (Back button, deep link, nav), so
+    // only the player closes. Otherwise (close button, Escape, a dialog button) the lesson
+    // route is left too.
+    function closeLesson({ fromRoute = false } = {}) {
       session = null;
-      document.getElementById('lesson-overlay').classList.add('hidden');
-      syncInert();
+      shell.hideLessonOverlay();
+      if (!fromRoute) leaveLessonRoute();
       renderMain();
       restoreFocusAfterLesson();
     }
 
+    // Close button / Escape (ux_spec dialog_semantics): before any answer was checked the
+    // lesson closes at once; afterwards a confirm dialog asks first ("Keep learning" is the
+    // default and the Escape action).
+    function requestCloseLesson() {
+      if (!session || isModalOpen()) return;
+      const answered = session.index > 0 || session.checked;
+      if (!answered || session.finished) {
+        closeLesson();
+        return;
+      }
+      showModal(html`
+        <div class="text-center">
+          <h3 class="text-xl font-extrabold text-white">Quit this lesson?</h3>
+          <p class="text-sm text-gray-300 mt-2">Your answers in this attempt will not be saved.</p>
+          <div class="flex flex-col gap-2.5 mt-5">
+            <button id="modal-keep-learning" type="button" data-dialog-dismiss class="btn-3d btn-primary w-full py-3 min-h-[48px] rounded-xl font-bold text-sm">Keep learning</button>
+            <button id="modal-quit-lesson" type="button" class="btn-3d btn-neutral w-full py-2.5 min-h-[48px] rounded-xl font-bold text-sm">Quit lesson</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('modal-keep-learning').onclick = closeModal;
+      document.getElementById('modal-quit-lesson').onclick = () => {
+        closeModal();
+        closeLesson();
+      };
+    }
+
     function focusLessonStage() {
+      const scroller = document.getElementById('lesson-scroll');
+      if (scroller) scroller.scrollTop = 0;   // each exercise starts at the top (small screens)
       document.getElementById('lesson-stage')?.focus({ preventScroll: true });
     }
 
@@ -1727,6 +1652,7 @@ try {
       } else if (prev && prev.id) {
         target = document.getElementById(prev.id);
       }
+      if (!target || target.getClientRects().length === 0) target = shell.fallbackFocus();   // never <body>
       if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
     }
 
@@ -1740,16 +1666,19 @@ try {
 
     // Options in this attempt's shuffled order (same order on every re-render).
     function displayedOptions(ex) {
-      return orderOptions(ex.options, `${session.seed}:${session.index}:${ex.id}`);
+      return engine.displayedOptions(session, ex);
     }
 
-    function renderExercise() {
+    function renderExercise({ focusCandle = null } = {}) {
       const ex = currentExercise();
       if (!ex) return;
       const total = session.lesson.exercises.length;
       const pct = Math.round((session.index / total) * 100);
 
       document.getElementById('lesson-progress-bar').style.width = `${pct}%`;
+      document.getElementById('lesson-progress')?.setAttribute('aria-valuenow', String(pct));
+      document.getElementById('lesson-progress')?.setAttribute('aria-valuetext', `Question ${session.index + 1} of ${total}`);
+      document.getElementById('lesson-dialog-title').textContent = `${session.lesson.title}, question ${session.index + 1} of ${total}`;
       document.getElementById('lesson-hearts').textContent = session.hearts;
 
       const mult = getComboMultiplier(session.combo);
@@ -1762,7 +1691,7 @@ try {
       }
 
       // Reset footer
-      document.getElementById('lesson-feedback-box').classList.add('hidden');
+      document.getElementById('lesson-feedback-content').classList.add('hidden');
       document.getElementById('lesson-submit-btn').classList.remove('hidden');
       document.getElementById('lesson-continue-btn').classList.add('hidden');
 
@@ -1799,7 +1728,7 @@ try {
           if (session.checked) {
             if (opt.isCorrect) cls = 'bg-emerald-500/15 border-emerald-500 text-emerald-200';
             else if (isSel && !opt.isCorrect) cls = 'bg-rose-500/15 border-rose-500 text-rose-200';
-            else cls = 'bg-[#131822] border-[#262F40] opacity-50';
+            else cls = 'bg-[#131822] border-[#262F40] text-gray-400';
           } else if (isSel) {
             cls = 'bg-sky-500/15 border-sky-400 text-white';
           }
@@ -1824,7 +1753,7 @@ try {
           btn.addEventListener('click', () => {
             if (session.checked) return;
             playTone('tap');
-            session.selectedOption = btn.dataset.optId;
+            session = engine.selectOption(session, btn.dataset.optId);
             renderExercise();
           });
         });
@@ -1833,7 +1762,7 @@ try {
       }
 
       else if (ex.type === 'chart_spotter') {
-        const { svg } = renderCandlestickSVG(ex, {
+        const { svg } = renderChart(ex, {
           selectedCandle: session.selectedCandle,
           revealTarget: session.revealTarget,
           wrongCandle: session.wrongCandle
@@ -1848,7 +1777,7 @@ try {
             </div>
             <h2 class="text-base sm:text-xl font-extrabold text-white leading-snug">${ex.prompt}</h2>
             <div class="p-2 sm:p-3 rounded-2xl bg-[#131822] border border-[#262F40]">
-              ${chartProvenanceNote(ex)}
+              ${chartNote(ex)}
               ${svg}
               <div id="chart-hover-readout" class="mt-2 px-2 text-xs font-mono text-gray-400 flex flex-wrap justify-between gap-2">
                 <span>${sel ? `Selected: ${sel.t} (O:${sel.o} H:${sel.h} L:${sel.l} C:${sel.c})` : 'Tap any candle on the chart to select it.'}</span>
@@ -1861,17 +1790,37 @@ try {
           g.addEventListener('click', () => {
             if (session.checked) return;
             playTone('tap');
-            session.selectedCandle = Number(g.dataset.idx);
+            session = engine.selectCandle(session, Number(g.dataset.idx));
             renderExercise();
           });
         });
+
+        // Keyboard path (CA-M10): Tab reaches the chart, arrows move between candles,
+        // Enter/Space picks one. Focus is restored to the same candle after the re-render.
+        attachCandleKeyboard(document.getElementById('exercise-chart-svg'), {
+          count: ex.candles.length,
+          selected: session.selectedCandle,
+          onSelect: (idx) => {
+            if (session.checked) return;
+            playTone('tap');
+            session = engine.selectCandle(session, idx);
+            renderExercise({ focusCandle: idx });
+          },
+        });
+        if (focusCandle !== null) {
+          document.querySelector(`#exercise-chart-svg .candle-group[data-idx="${focusCandle}"]`)
+            ?.focus({ preventScroll: true });
+        }
 
         document.getElementById('lesson-submit-btn').disabled = session.selectedCandle === null;
       }
 
       else if (ex.type === 'sequence') {
         if (!session.shuffledSeq) {
-          session.shuffledSeq = [...ex.correctOrder].sort(() => Math.random() - 0.5);
+          // Seeded Fisher–Yates (CA-m5): stable while this exercise is on screen, unbiased, and
+          // different per attempt. Slots adapt to the exercise length instead of a fixed 4.
+          session.shuffledSeq = shuffle([...ex.correctOrder],
+            mulberry32(hashSeed(`${session.seed}:${session.index}:${ex.id}:seq`)));
         }
         const remaining = session.shuffledSeq.filter(item => !session.seqChosen.includes(item));
 
@@ -1882,15 +1831,15 @@ try {
 
             <div class="space-y-2 p-4 rounded-2xl bg-[#131822] border border-[#262F40]">
               <div class="text-xs font-mono text-gray-400 mb-2">Your Order (tap to remove):</div>
-              ${[0, 1, 2, 3].slice(0, ex.correctOrder.length).map(slotIdx => {
+              ${Array.from({ length: ex.correctOrder.length }, (_, i) => i).map(slotIdx => {
                 const val = session.seqChosen[slotIdx];
                 return val
                   ? html`<button type="button" data-remove-idx="${slotIdx}" class="seq-remove-btn w-full text-left p-3 rounded-xl bg-sky-500/15 border border-sky-400/60 text-white text-sm font-medium flex items-center gap-3">
                       <span class="w-6 h-6 rounded-md bg-sky-500 text-sky-950 font-mono text-xs font-bold flex items-center justify-center shrink-0">${slotIdx + 1}</span>
                       <span>${val}</span>
                     </button>`
-                  : html`<div class="p-3 rounded-xl border border-dashed border-[#262F40] text-gray-500 text-xs font-mono flex items-center gap-3">
-                      <span class="w-6 h-6 rounded-md bg-[#0B0E14] text-gray-500 font-mono text-xs font-bold flex items-center justify-center">${slotIdx + 1}</span>
+                  : html`<div class="p-3 rounded-xl border border-dashed border-[#262F40] text-gray-400 text-xs font-mono flex items-center gap-3">
+                      <span class="w-6 h-6 rounded-md bg-[#0B0E14] text-gray-400 font-mono text-xs font-bold flex items-center justify-center">${slotIdx + 1}</span>
                       <span>Select step ${slotIdx + 1} below...</span>
                     </div>`;
               })}
@@ -1910,7 +1859,7 @@ try {
           btn.addEventListener('click', () => {
             if (session.checked) return;
             playTone('tap');
-            session.seqChosen.push(btn.dataset.seqVal);
+            session = engine.addSequenceItem(session, btn.dataset.seqVal);
             renderExercise();
           });
         });
@@ -1919,7 +1868,7 @@ try {
           btn.addEventListener('click', () => {
             if (session.checked) return;
             playTone('tap');
-            session.seqChosen.splice(Number(btn.dataset.removeIdx), 1);
+            session = engine.removeSequenceItem(session, Number(btn.dataset.removeIdx));
             renderExercise();
           });
         });
@@ -1928,7 +1877,7 @@ try {
       }
 
       else if (ex.type === 'trade_setup') {
-        const { svg, meta } = renderCandlestickSVG(ex, { levels: session.levels });
+        const { svg, meta } = renderChart(ex, { levels: session.levels, interactive: false });
         const { entry, sl, tp } = session.levels;
 
         let rrText = '—';
@@ -1965,8 +1914,21 @@ try {
               </button>
             </div>
 
+            <div class="grid grid-cols-3 gap-2" aria-label="Type the three levels, or tap the chart">
+              ${[['entry', 'Entry', 'text-sky-400'], ['sl', 'Stop Loss', 'text-rose-400'], ['tp', 'Take Profit', 'text-emerald-400']].map(([step, label, tone]) => html`
+                <label class="block">
+                  <span class="text-[10px] font-mono uppercase ${tone} font-bold">${label}</span>
+                  <input id="setup-${step}" type="number" inputmode="decimal" step="${ex.tickSize || 0.25}"
+                         aria-label="${label} price"
+                         value="${session.levels[step] !== null ? session.levels[step] : ''}"
+                         class="mt-1 w-full p-2 rounded-lg bg-[#0B0E14] border border-[#6B7280] text-white font-mono text-xs tabular-nums"
+                         ${session.checked ? 'disabled' : ''} />
+                </label>
+              `)}
+            </div>
+
             <div class="p-2 rounded-2xl bg-[#131822] border border-[#262F40]">
-              ${chartProvenanceNote(ex)}
+              ${chartNote(ex)}
               ${svg}
             </div>
           </div>
@@ -1975,7 +1937,7 @@ try {
         stage.querySelectorAll('.setup-step-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             if (session.checked) return;
-            session.setupStep = btn.dataset.step;
+            session = engine.setSetupStep(session, btn.dataset.step);
             renderExercise();
           });
         });
@@ -1989,10 +1951,18 @@ try {
           const tick = ex.tickSize || 1;
           price = Math.round(price / tick) * tick;
           playTone('tap');
-          session.levels[session.setupStep] = price;
-          if (session.setupStep === 'entry' && session.levels.sl === null) session.setupStep = 'sl';
-          else if (session.setupStep === 'sl' && session.levels.tp === null) session.setupStep = 'tp';
+          session = engine.setLevel(session, session.setupStep, price);
           renderExercise();
+        });
+
+        // Keyboard entry for the same three levels (P3-04): the chart click is a pointer shortcut.
+        ['entry', 'sl', 'tp'].forEach((step) => {
+          document.getElementById(`setup-${step}`)?.addEventListener('change', (e) => {
+            const value = parseFloat(e.target.value);
+            if (!Number.isFinite(value) || session.checked) return;
+            session = engine.setLevel(session, step, value);
+            renderExercise();
+          });
         });
 
         document.getElementById('lesson-submit-btn').disabled = (entry === null || sl === null || tp === null);
@@ -2000,7 +1970,7 @@ try {
 
       document.getElementById('toggle-concept-guide-btn')?.addEventListener('click', () => {
         playTone('tap');
-        session.showGuide = !session.showGuide;
+        session = engine.toggleGuide(session);
         renderExercise();
       });
     }
@@ -2009,57 +1979,24 @@ try {
       if (!session || session.checked || session.finished) return;
       const ex = currentExercise();
       if (!ex) return;
-      let isCorrect = false;
-      let whyText = '';
 
-      if (ex.type === 'multiple_choice') {
-        const graded = gradeMultipleChoice(ex, session.selectedOption);
-        isCorrect = graded.correct;
-        whyText = graded.why;
-      } else if (ex.type === 'chart_spotter') {
-        isCorrect = session.selectedCandle === ex.target.index;
-        session.revealTarget = ex.target.index;
-        if (!isCorrect) session.wrongCandle = session.selectedCandle;
-        whyText = ex.explanation;
-        if (isCorrect && ex.statKey && Object.hasOwn(session.stats, ex.statKey)) session.stats[ex.statKey] += 1;
-      } else if (ex.type === 'sequence') {
-        isCorrect = session.seqChosen.every((val, idx) => val === ex.correctOrder[idx]);
-        whyText = ex.explanation;
-      } else if (ex.type === 'trade_setup') {
-        const { entry, sl, tp } = session.levels;
-        const vr = ex.validRanges;
-        const dirOk = ex.direction === 'long' ? (tp > entry && entry > sl) : (tp < entry && entry < sl);
-        const entryOk = entry >= vr.entry[0] && entry <= vr.entry[1];
-        const slOk = sl >= vr.sl[0] && sl <= vr.sl[1];
-        const tpOk = tp >= vr.tp[0] && tp <= vr.tp[1];
-        const rr = Math.abs(tp - entry) / Math.max(0.0001, Math.abs(entry - sl));
-        const rrOk = rr >= vr.minRR;
+      // Grading lives in the pure engine (src/lesson/engine.js + lesson/exercises).
+      const submitted = engine.submitSession(session);
+      if (!submitted.graded) return;
+      session = submitted.session;
+      const isCorrect = submitted.correct;
+      const whyText = submitted.why;
 
-        isCorrect = dirOk && entryOk && slOk && tpOk && rrOk;
-        if (!dirOk) {
-          whyText = `Invalid ${ex.direction.toUpperCase()} direction: check Entry, Stop-Loss, and Take Profit ordering.`;
-        } else if (!entryOk || !slOk || !tpOk) {
-          whyText = `One or more levels are outside the accepted zone. ${ex.explanation}`;
-        } else if (!rrOk) {
-          whyText = `R:R of 1:${rr.toFixed(2)} is below the required 1:${vr.minRR}. ${ex.explanation}`;
-        } else {
-          whyText = `1:${rr.toFixed(2)} R:R! ${ex.explanation}`;
-          session.stats.setupsCompleted += 1;
-          if (rr > session.stats.bestSetupRR) session.stats.bestSetupRR = rr;
-        }
-      }
-
-      session.checked = true;
+      session = engine.scoreAnswer(session, {
+        correct: isCorrect,
+        rr: submitted.rr,
+        statKey: submitted.statKey,
+      }, { xpForCombo: exerciseXp });
 
       if (isCorrect) {
-        session.correctCount += 1;
-        session.combo += 1;
-        session.xpEarned += exerciseXp(session.combo);
         playTone('correct');
       } else {
-        session.wrongCount += 1;
-        session.combo = 0;
-        session.hearts = loseHeart(session.hearts);
+        session = { ...session, hearts: loseHeart(session.hearts) };
         if (!session.isPracticeRefill) {
           state.profile.hearts = loseHeart(state.profile.hearts);
           saveState();
@@ -2073,7 +2010,7 @@ try {
       const continueBtn = document.getElementById('lesson-continue-btn');
       continueBtn.classList.remove('hidden');
 
-      const fbBox = document.getElementById('lesson-feedback-box');
+      const fbBox = document.getElementById('lesson-feedback-content');
       const fbIcon = document.getElementById('feedback-icon');
       const fbTitle = document.getElementById('feedback-title');
       const fbWhy = document.getElementById('feedback-why');
@@ -2084,11 +2021,13 @@ try {
         fbIcon.textContent = '✓';
         fbTitle.className = 'font-bold text-sm sm:text-base text-emerald-400';
         fbTitle.textContent = session.combo >= 3 ? `Exact Read! (${getComboMultiplier(session.combo)}x Combo)` : 'Exact Read!';
+        document.getElementById('feedback-verdict').textContent = 'Correct.';
       } else {
         fbIcon.className = 'w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 mt-0.5 bg-rose-500 text-white';
         fbIcon.textContent = '✕';
         fbTitle.className = 'font-bold text-sm sm:text-base text-rose-400';
         fbTitle.textContent = 'Not Quite — -1 Heart';
+        document.getElementById('feedback-verdict').textContent = 'Incorrect.';
       }
       fbWhy.textContent = whyText;
       updateHud();
@@ -2106,7 +2045,7 @@ try {
               <p class="text-sm text-gray-300 mt-2">Take a quick 2-question practice drill to restore +1 Heart, or restart this lesson.</p>
               <div class="flex flex-col gap-2.5 mt-5">
                 <button id="modal-practice-btn" type="button" class="btn-3d btn-primary w-full py-3 rounded-xl font-bold text-sm">❤️ Practice to Refill (+1 Heart)</button>
-                <button id="modal-exit-lesson" type="button" class="btn-3d btn-neutral w-full py-2.5 rounded-xl font-bold text-sm">Back to Path</button>
+                <button id="modal-exit-lesson" data-dialog-dismiss type="button" class="btn-3d btn-neutral w-full py-2.5 rounded-xl font-bold text-sm">Back to Path</button>
               </div>
             </div>
           `);
@@ -2127,18 +2066,9 @@ try {
       if (!session || !session.checked || session.finished) return;
       if (session.hearts <= 0) return;
 
-      session.index += 1;
-      session.checked = false;
-      session.selectedOption = null;
-      session.selectedCandle = null;
-      session.revealTarget = null;
-      session.wrongCandle = null;
-      session.seqChosen = [];
-      session.shuffledSeq = null;
-      session.setupStep = 'entry';
-      session.levels = { entry: null, sl: null, tp: null };
-
-      if (session.index >= session.lesson.exercises.length) {
+      const advanced = engine.advanceSession(session);
+      session = advanced.session;
+      if (advanced.done) {
         finishLesson();
       } else {
         renderExercise();
@@ -2159,7 +2089,17 @@ try {
     function finishLesson() {
       if (!session || session.finished) return; // idempotent (CA-B2b)
       session.finished = true;
+      // The attempt is over: leave the lesson URL now, so a reload or a shared link does not
+      // restart a finished lesson behind its result dialog. The player stays open for the
+      // result dialog, so this route change must not close it.
+      quietRouteChange = true;
+      try {
+        leaveLessonRoute();
+      } finally {
+        quietRouteChange = false;
+      }
       document.getElementById('lesson-progress-bar').style.width = '100%';
+      document.getElementById('lesson-progress')?.setAttribute('aria-valuenow', '100');
       const total = session.lesson.exercises.length;
 
       if (session.isPracticeRefill) {
@@ -2204,7 +2144,7 @@ try {
             </div>
             <div class="flex flex-col gap-2.5">
               <button id="modal-retry-btn" type="button" class="btn-3d btn-primary w-full py-3 rounded-xl font-bold text-sm uppercase">Try Again</button>
-              <button id="modal-finish-btn" type="button" class="btn-3d btn-neutral w-full py-2.5 rounded-xl font-bold text-sm uppercase">Back to Learning Path</button>
+              <button id="modal-finish-btn" data-dialog-dismiss type="button" class="btn-3d btn-neutral w-full py-2.5 rounded-xl font-bold text-sm uppercase">Back to Learning Path</button>
             </div>
           </div>
         `);
@@ -2239,7 +2179,7 @@ try {
               <div class="text-xl font-bold text-emerald-400 mt-0.5">${accuracyPct}%</div>
             </div>
           </div>
-          <button id="modal-finish-btn" type="button" class="btn-3d btn-primary w-full py-3 rounded-xl font-bold text-sm uppercase">Back to Learning Path</button>
+          <button id="modal-finish-btn" data-dialog-dismiss type="button" class="btn-3d btn-primary w-full py-3 rounded-xl font-bold text-sm uppercase">Back to Learning Path</button>
         </div>
       `);
       document.getElementById('modal-finish-btn').onclick = () => {
@@ -2265,7 +2205,7 @@ try {
             <p class="text-sm text-gray-300 mt-2">You answered ${session.correctCount} of ${total} correctly. The drill restores a heart only when every answer is right.</p>
             <div class="flex flex-col gap-2.5 mt-5">
               <button id="modal-retry-btn" type="button" class="btn-3d btn-primary w-full py-3 rounded-xl font-bold text-sm">Try the Drill Again</button>
-              <button id="modal-done-btn" type="button" class="btn-3d btn-neutral w-full py-2.5 rounded-xl font-bold text-sm">Back to Path</button>
+              <button id="modal-done-btn" data-dialog-dismiss type="button" class="btn-3d btn-neutral w-full py-2.5 rounded-xl font-bold text-sm">Back to Path</button>
             </div>
           </div>
         `);
@@ -2280,7 +2220,7 @@ try {
             <div class="text-4xl mb-2">✅</div>
             <h3 class="text-xl font-extrabold text-white">Practice Complete</h3>
             <p class="text-sm text-gray-300 mt-2">Your hearts are already full, so this drill was practice only: no heart and no XP.</p>
-            <button id="modal-done-btn" type="button" class="btn-3d btn-primary w-full py-3 rounded-xl font-bold text-sm mt-5">Continue</button>
+            <button id="modal-done-btn" data-dialog-dismiss type="button" class="btn-3d btn-primary w-full py-3 rounded-xl font-bold text-sm mt-5">Continue</button>
           </div>
         `);
       } else {
@@ -2291,7 +2231,7 @@ try {
             <div class="text-4xl mb-2">❤️</div>
             <h3 class="text-xl font-extrabold text-white">Heart Restored!</h3>
             <p class="text-sm text-gray-300 mt-2">You earned +${outcome.heartsRestored} Heart and +${outcome.xpGained} XP from your review drill.</p>
-            <button id="modal-done-btn" type="button" class="btn-3d btn-primary w-full py-3 rounded-xl font-bold text-sm mt-5">Continue</button>
+            <button id="modal-done-btn" data-dialog-dismiss type="button" class="btn-3d btn-primary w-full py-3 rounded-xl font-bold text-sm mt-5">Continue</button>
           </div>
         `);
       }
@@ -2318,45 +2258,18 @@ try {
     // =========================================================================
     // 7. MODAL, FOCUS & GLOBAL EVENT WIRING
     // =========================================================================
-    let modalReturnFocus = null;
-
+    // Dialogs are the shell's native <dialog> (ui/dialog.js, P3-05): focus trap, focus return,
+    // Escape runs the button marked data-dialog-dismiss. The shell keeps the background inert.
     function isModalOpen() {
-      return !document.getElementById('modal-backdrop').classList.contains('hidden');
+      return shell.modal.isOpen();
     }
 
-    function isLessonOverlayOpen() {
-      return !document.getElementById('lesson-overlay').classList.contains('hidden');
-    }
-
-    // While the lesson overlay or a modal is open, everything behind it is inert: it cannot
-    // be focused, clicked or activated by Enter (CA-B2a).
-    function syncInert() {
-      const modal = isModalOpen();
-      const overlay = isLessonOverlayOpen();
-      document.getElementById('top-hud').inert = modal || overlay;
-      document.getElementById('app-main').inert = modal || overlay;
-      document.getElementById('lesson-overlay').inert = modal;
-    }
-
-    function showModal(content) {
-      if (!isModalOpen()) modalReturnFocus = document.activeElement;
-      const card = document.getElementById('modal-card');
-      setHtml(card, content);
-      setModalScrollable(false);
-      document.getElementById('modal-backdrop').classList.remove('hidden');
-      syncInert();
-      card.querySelector('button, [href], input, select')?.focus({ preventScroll: true });
+    function showModal(content, opts) {
+      shell.modal.open(content, opts);
     }
 
     function closeModal() {
-      document.getElementById('modal-backdrop').classList.add('hidden');
-      setModalScrollable(false);
-      syncInert();
-      const back = modalReturnFocus;
-      modalReturnFocus = null;
-      if (back && back.isConnected && typeof back.focus === 'function' && !back.closest('[inert]')) {
-        back.focus({ preventScroll: true });
-      }
+      shell.modal.close();
     }
 
     // -------------------------------------------------------------------------
@@ -2378,45 +2291,36 @@ try {
       return `${s.title} (${s.publisher})${s.peer_review === 'preprint' ? ', preprint, not peer-reviewed' : ''}`;
     }
 
-    // The notice is taller than small screens: while it is open the backdrop scrolls and
-    // the card starts at the top (classes swapped back when any modal closes).
-    const MODAL_SCROLL_CLASSES = { on: ['items-start', 'overflow-y-auto'], off: ['items-center'] };
-    function setModalScrollable(on) {
-      const backdrop = document.getElementById('modal-backdrop');
-      backdrop.classList.remove(...(on ? MODAL_SCROLL_CLASSES.off : MODAL_SCROLL_CLASSES.on));
-      backdrop.classList.add(...(on ? MODAL_SCROLL_CLASSES.on : MODAL_SCROLL_CLASSES.off));
-    }
-
     function showHonestyNotice() {
       const n = NOTICES.onboarding_honesty;
       showModal(html`
-        <div class="text-left" data-notice="onboarding_honesty" role="document" aria-labelledby="honesty-title">
-          <h3 id="honesty-title" class="text-xl font-extrabold text-white leading-snug">${n.title}</h3>
-          <div class="mt-3 space-y-3 text-sm">
+        <div class="text-left flex flex-col flex-1 min-h-0" data-notice="onboarding_honesty" role="document" aria-labelledby="honesty-title">
+          <h3 id="honesty-title" tabindex="-1" data-autofocus class="shrink-0 text-xl font-extrabold text-white leading-snug focus:outline-none">${n.title}</h3>
+          <div class="modal-body flex-1 min-h-0 overflow-y-auto overscroll-contain mt-3 pr-1 space-y-3 text-sm" tabindex="0" role="region" aria-labelledby="honesty-title">
             ${n.points.map(pt => html`
               <section data-point="${pt.id}">
                 <h4 class="font-bold text-amber-200">${pt.heading}</h4>
                 <p class="text-gray-300 leading-relaxed mt-0.5">${pt.text}</p>
-                ${pt.sources.length ? html`<p class="text-[11px] text-gray-500 mt-1">Source: ${pt.sources.map(sourceCitation).join('; ')}</p>` : ''}
+                ${pt.sources.length ? html`<p class="text-xs text-gray-400 mt-1">Source: ${pt.sources.map(sourceCitation).join('; ')}</p>` : ''}
               </section>
             `)}
           </div>
-          <button id="honesty-ack-btn" type="button" class="btn-3d btn-primary w-full py-3 rounded-xl font-bold text-sm mt-5">${n.acknowledge_button}</button>
+          <div class="modal-actions shrink-0 pt-4">
+            <button id="honesty-ack-btn" type="button" class="btn-3d btn-primary w-full py-3 min-h-[48px] rounded-xl font-bold text-sm">${n.acknowledge_button}</button>
+          </div>
         </div>
-      `);
-      setModalScrollable(true);
-      document.getElementById('modal-backdrop').scrollTop = 0;
+      `, { persistent: !honestyAcknowledged() });
+      // The notice is taller than small screens: its body scrolls inside the dialog (max-height is
+      // the visual viewport) while the button stays pinned and visible; focus starts on the title
+      // so it is read from the top. Escape closes it only once it was acknowledged.
+      if (honestyAcknowledged()) document.getElementById('honesty-ack-btn').setAttribute('data-dialog-dismiss', '');
       document.getElementById('honesty-ack-btn').onclick = () => {
         try { STORAGE.setItem(HONESTY_NOTICE.storageKey, String(HONESTY_NOTICE.version)); } catch (e) { /* still close */ }
         closeModal();
       };
     }
 
-    document.getElementById('nav-path').addEventListener('click', () => setTab('path'));
-    document.getElementById('nav-vault').addEventListener('click', () => setTab('vault'));
-    document.getElementById('nav-lab').addEventListener('click', () => setTab('lab'));
-    document.getElementById('nav-detective').addEventListener('click', () => setTab('detective'));
-    document.getElementById('nav-badges').addEventListener('click', () => setTab('badges'));
+    // Nav buttons are wired by the shell (ui/shell.js) to the router.
     document.getElementById('hud-hearts-btn').addEventListener('click', openPracticeRefill);
     document.getElementById('sound-toggle-btn').addEventListener('click', () => {
       state.profile.soundEnabled = !state.profile.soundEnabled;
@@ -2424,7 +2328,7 @@ try {
       updateHud();
     });
 
-    document.getElementById('lesson-close-btn').addEventListener('click', closeLesson);
+    document.getElementById('lesson-close-btn').addEventListener('click', requestCloseLesson);
     document.getElementById('lesson-submit-btn').addEventListener('click', submitExercise);
     document.getElementById('lesson-continue-btn').addEventListener('click', continueExercise);
 
@@ -2433,6 +2337,12 @@ try {
     // lesson finished, on key repeat, and when a form control has focus. Enter on a focused
     // button or link is left to the browser's own activation, so it never runs twice (CA-B2).
     document.addEventListener('keydown', (e) => {
+      // Escape leaves the lesson, like the close button (CA-M10). Dialogs handle their own Escape.
+      if (e.key === 'Escape' && session && !isModalOpen() && !e.repeat) {
+        e.preventDefault();
+        requestCloseLesson();
+        return;
+      }
       if (!session || session.finished || isModalOpen()) return;
       if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
       const target = e.target instanceof Element ? e.target : null;
@@ -2456,15 +2366,19 @@ try {
       }
     });
 
-    // Boot
-    setTab('path');
-    const footer = document.getElementById('site-footer');
-    if (footer) footer.textContent = NOTICES.footer.text;
-    if (!honestyAcknowledged()) showHonestyNotice();
-    if (BOOT_LOAD.recovered) {
-      showToast('Saved progress could not be read, so the app started fresh. A copy of the old save was kept in this browser.', 'error');
-    }
-  })();
-} finally {
-  document.documentElement.dataset.appBoot = 'done';
+    // Boot (P3-01): the router renders the first route through showRoute(), then main.js
+    // calls afterFirstRender().
+    let firstRenderDone = false;
+    return {
+      showRoute,
+      afterFirstRender() {
+        if (firstRenderDone) return;
+        firstRenderDone = true;
+        shell.setFooterText(NOTICES.footer.text);
+        if (!honestyAcknowledged()) showHonestyNotice();
+        if (BOOT_LOAD.recovered) {
+          showToast('Saved progress could not be read, so the app started fresh. A copy of the old save was kept in this browser.', 'error');
+        }
+      },
+    };
 }

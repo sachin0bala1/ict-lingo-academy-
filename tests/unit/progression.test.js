@@ -114,6 +114,18 @@ test('a failed replay of a passed lesson keeps the record and best score, counts
   assert.deepEq(s.progression.completedLessons.u1_l1, { bestScore: 1, attempts: 2, masteryTier: 3 });
 });
 
+test('a passed replay pays only exercise XP and adds no badge stats (CA-m9)', () => {
+  let { state: s } = attempt(fresh(), 'u1_l1', 3, 3, { xp: 35, stats: { liquiditySpotted: 1, bestSetupRR: 2.5 } });
+  const xpBefore = s.profile.xp;
+  const liquidity = s.stats.liquiditySpotted;
+  const rr = s.stats.bestSetupRR;
+  ({ state: s } = attempt(s, 'u1_l1', 3, 3, { xp: 35, stats: { liquiditySpotted: 1, bestSetupRR: 3 } }));
+  assert.eq(s.profile.xp, xpBefore + 35, 'replay paid the lesson reward or flawless bonus again');
+  assert.eq(s.stats.liquiditySpotted, liquidity, 'replay farmed badge stats');
+  assert.eq(s.stats.bestSetupRR, rr);
+  assert.eq(s.progression.completedLessons.u1_l1.attempts, 2);
+});
+
 test('applyLessonResult does not modify its input', () => {
   const s = fresh();
   const before = JSON.stringify(s);

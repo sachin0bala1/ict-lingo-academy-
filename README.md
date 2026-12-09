@@ -7,7 +7,7 @@ A Duolingo-style interactive web app for learning authentic ICT (Inner Circle Tr
 - **Per-Step Concept Guide:** Every lesson step includes an expandable Concept Briefing with rules, formulas, invalidation criteria, and source links.
 - **Chart Detective:** Live public crypto feed (`5m`, `15m`, `1h`) + Yahoo Finance / TradingView CSV import with clickable candle diagnostics ("Why did price reverse here?"), X-Ray overlays, and Quiz Mode.
 - **Validation Lab:** Blind bar-by-bar replay with automated FVG (`BISI`/`SIBI`) & `BSL`/`SSL` detection and a Paper Trade Expectancy Scorecard.
-- **ICT Vault & Risk Calculator:** Quick-reference EST Killzones, PD Array rules, and an interactive Futures Position Size & Drawdown Calculator (`ES`, `MES`, `NQ`, `MNQ`).
+- **ICT Vault & Risk Calculator:** Quick-reference ET (New York) killzones, PD Array rules, and an interactive Futures Position Size & Drawdown Calculator (`ES`, `MES`, `NQ`, `MNQ`).
 
 ## Local Yahoo Finance Exporter
 To export live Yahoo Finance futures data (`ES=F`, `NQ=F`, `SPY`, etc.) into CSV for **Chart Detective** or **Validation Lab**:
@@ -23,15 +23,29 @@ No Node.js is needed. You need Python 3.12 (`py -3.12` on Windows), Git Bash and
 ### Project layout
 | Path | What it is |
 |---|---|
-| `index.html` | Page markup. Loads `assets/css/app.css` and `src/legacy/app.js` (an ES module). |
-| `src/legacy/app.js` | The app code, lifted from the original single-file page. `src/legacy/content.js` fetches the curriculum JSON before the app boots. |
-| `content/legacy/` | `units.json`, `guides.json`, `badges.json`: the curriculum, extracted mechanically from the original page by `tools/extract_content.py`. |
+| `index.html` | Page markup, CSP and the app shell (header, nav, lesson overlay). Loads `assets/css/app.css` and `src/main.js` (an ES module). |
+| `src/main.js` | Boot: loads the content bundle, creates the shell and the hash router, mounts the views. |
+| `src/core/` | Router (`router.js`), store and persistence (`store.js`, `persistence.js`, `schema.js`), escaping helper (`dom.js`), content loaders (`content.js`, `content-v2.js`, `legacy-content.js`), time/date helpers. |
+| `src/app/app.js` | The screens: Learn path, Vault, Profile, Validation Lab, Chart Detective, lesson player, dialogs and the honesty notice. |
+| `src/ui/` | Shell (HUD, nav, lesson overlay), `<dialog>` and toast helpers, the shared candlestick renderer (`chart.js`, keyboard-accessible). |
+| `src/lesson/` | Pure lesson engine (`engine.js`) and one grader per exercise type (`exercises/`). |
+| `src/gamification/`, `src/data/` | XP, streaks, hearts, progression, quiz ledger; the Binance market feed. |
+| `src/analysis/` | Pure CSV parsing, replay/backtest order model, pattern detectors and the risk calculator maths. Unit-tested; also used by the app. |
+| `content/curriculum.json`, `content/units/*.json` | The curriculum (schemaVersion 2): index + policy + badges + notices, and one file per unit with lessons, guides and exercises. |
+| `content/legacy/` | The pre-P3-10 shape, kept as the converter's input and for the round-trip test. Not loaded by the app. |
+| `docs/PLAN.md`, `docs/DECISIONS.md` | The roadmap and the recorded user decisions. |
 | `assets/css/input.css` | Source CSS (custom rules + `@tailwind` layers). `assets/css/fonts.css` holds the `@font-face` rules. |
 | `assets/css/app.css` | **Generated** by `tools/build-css.sh`. Committed, so GitHub Pages needs no build step. |
 | `assets/fonts/` | Self-hosted Inter and JetBrains Mono (SIL OFL 1.1, licence files and sha256 list in the same folder). |
 | `vendor/` | Self-hosted canvas-confetti 1.9.3 (ISC, licence file and sha256 in `vendor/vendor.json`). |
+| `backtest/` | The Python real-data research pipeline and `REPORT.md` (no edge found for the tested ICT setups). |
 
-The page makes no requests to third-party hosts except the optional Binance market feed in Chart Detective.
+The page makes no requests to third-party hosts except the optional Binance market feed in Chart Detective and Validation Lab. Every screen, font, image and style is served from the repo, so the app loads offline once fetched.
+
+### Data and privacy
+- Progress is saved in `localStorage` under `ictlingo:v2:state`; saves are validated on load and on import (a crafted or corrupted file cannot inject markup or break the app).
+- A Content Security Policy in `index.html` allows scripts, styles and fonts only from this site.
+- Passing marks: 80% for a checkpoint/boss, 60% for a standard lesson (`src/config.js`).
 
 ### Serve locally
 ES modules do not load over `file://`, so use a local server:

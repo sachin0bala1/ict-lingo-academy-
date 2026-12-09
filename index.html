@@ -2,100 +2,124 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- viewport-fit=cover: env(safe-area-inset-*) is non-zero on notched phones (bottom tab bar, lesson footer); interactive-widget: Chromium shrinks the layout viewport for the on-screen keyboard (P3-06). No maximum-scale: pinch zoom stays available. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <!-- Content Security Policy (CA-M12, PLAN P2-11): scripts, styles, fonts and workers only from this site; no script blocks in the page and no style attributes; network access only to this site and the public market-data feed. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://data-api.binance.vision https://api.binance.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="theme-color" content="#0B0E14" />
   <title>ICT Lingo — Smart Money Concepts &amp; Trading Academy</title>
   <link rel="stylesheet" href="assets/css/app.css" />
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col overflow-x-clip">
+  <a href="#app-main" id="skip-link" class="skip-link">Skip to content</a>
 
-  <!-- TOP HUD -->
-  <header id="top-hud" class="sticky top-0 z-30 bg-[#0B0E14]/95 backdrop-blur border-b border-[#262F40]">
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-mono font-bold text-sm">
+  <!-- TOP HUD (P3-06: compact below sm; the tab bar moves to the bottom of the screen) -->
+  <header id="top-hud" class="sticky top-0 z-30 bg-[#0B0E14]/95 sm:backdrop-blur border-b border-[#262F40] pt-[env(safe-area-inset-top)]">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <h1 id="view-heading" class="sr-only">ICT Lingo</h1>
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-mono font-bold text-xs sm:text-sm" aria-hidden="true">
           ICT
         </div>
-        <div>
-          <div class="font-extrabold tracking-tight text-sm sm:text-base leading-tight text-white">ICT Lingo</div>
-          <div class="text-[11px] text-gray-400 hidden sm:block">Smart Money Concepts Academy</div>
+        <div class="sm:hidden md:block">
+          <div class="font-extrabold tracking-tight text-sm sm:text-base leading-tight text-white whitespace-nowrap">ICT Lingo</div>
+          <div class="text-[11px] text-gray-400 hidden lg:block">Smart Money Concepts Academy</div>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
-      <nav class="flex items-center gap-1 bg-[#131822] p-1 rounded-xl border border-[#262F40]" aria-label="Main navigation">
-        <button id="nav-path" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition" type="button">Learn</button>
-        <button id="nav-vault" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition" type="button">ICT Vault</button>
-        <button id="nav-lab" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition" type="button">Validation Lab</button>
-        <button id="nav-detective" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition" type="button">Chart Detective</button>
-        <button id="nav-badges" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition" type="button">Profile</button>
+      <!-- Navigation: bottom tab bar below sm, inline in the header from sm up (one element, unique ids). -->
+      <nav id="main-nav" aria-label="Main navigation" class="fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 gap-1 px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] bg-[#131822] border-t border-[#262F40] sm:static sm:z-auto sm:flex sm:items-center sm:gap-1 sm:p-1 sm:rounded-xl sm:border sm:border-[#262F40]">
+        <button id="nav-path" type="button" class="nav-tab flex flex-col sm:flex-row items-center justify-center gap-0.5 min-h-[3rem] sm:min-h-0 px-1 sm:px-2 md:px-3 py-1 sm:py-1.5 rounded-lg border text-[11px] sm:text-sm font-semibold transition text-gray-400 hover:text-white border-transparent">
+          <span class="nav-icon text-lg leading-none sm:hidden" aria-hidden="true">🎓</span><span>Learn</span>
+        </button>
+        <button id="nav-vault" type="button" class="nav-tab flex flex-col sm:flex-row items-center justify-center gap-0.5 min-h-[3rem] sm:min-h-0 px-1 sm:px-2 md:px-3 py-1 sm:py-1.5 rounded-lg border text-[11px] sm:text-sm font-semibold transition text-gray-400 hover:text-white border-transparent">
+          <span class="nav-icon text-lg leading-none sm:hidden" aria-hidden="true">📚</span><span class="lg:hidden">Vault</span><span class="hidden lg:inline">ICT Vault</span>
+        </button>
+        <button id="nav-lab" type="button" class="nav-tab flex flex-col sm:flex-row items-center justify-center gap-0.5 min-h-[3rem] sm:min-h-0 px-1 sm:px-2 md:px-3 py-1 sm:py-1.5 rounded-lg border text-[11px] sm:text-sm font-semibold transition text-gray-400 hover:text-white border-transparent">
+          <span class="nav-icon text-lg leading-none sm:hidden" aria-hidden="true">🧪</span><span class="lg:hidden">Lab</span><span class="hidden lg:inline">Validation Lab</span>
+        </button>
+        <button id="nav-detective" type="button" class="nav-tab flex flex-col sm:flex-row items-center justify-center gap-0.5 min-h-[3rem] sm:min-h-0 px-1 sm:px-2 md:px-3 py-1 sm:py-1.5 rounded-lg border text-[11px] sm:text-sm font-semibold transition text-gray-400 hover:text-white border-transparent">
+          <span class="nav-icon text-lg leading-none sm:hidden" aria-hidden="true">🔍</span><span class="lg:hidden">Detective</span><span class="hidden lg:inline">Chart Detective</span>
+        </button>
+        <button id="nav-badges" type="button" class="nav-tab flex flex-col sm:flex-row items-center justify-center gap-0.5 min-h-[3rem] sm:min-h-0 px-1 sm:px-2 md:px-3 py-1 sm:py-1.5 rounded-lg border text-[11px] sm:text-sm font-semibold transition text-gray-400 hover:text-white border-transparent">
+          <span class="nav-icon text-lg leading-none sm:hidden" aria-hidden="true">👤</span><span>Profile</span>
+        </button>
       </nav>
 
-      <!-- Live Stats -->
-      <div class="flex items-center gap-2 sm:gap-4 font-mono text-xs sm:text-sm tabular-nums">
-        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#131822] border border-[#262F40]" title="Daily Streak">
-          <span class="text-orange-400">🔥</span>
-          <span id="hud-streak" class="font-bold text-orange-300">0</span>
+      <!-- Live Stats (compact pills below sm) -->
+      <div class="flex items-center gap-1.5 md:gap-3 font-mono text-xs sm:text-sm tabular-nums shrink-0">
+        <div class="flex items-center justify-center gap-1 sm:gap-1.5 h-11 sm:h-auto min-w-[44px] px-2 sm:px-2.5 py-1 rounded-lg bg-[#131822] border border-[#262F40]" title="Daily Streak">
+          <span class="text-orange-400" aria-hidden="true">🔥</span>
+          <span class="sr-only">Daily streak:</span>
+          <span id="hud-streak" class="font-bold text-orange-300">0</span><span class="sr-only"> days</span>
         </div>
-        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#131822] border border-[#262F40]" title="Total XP">
-          <span class="text-sky-400">⚡</span>
+        <div class="flex items-center justify-center gap-1 sm:gap-1.5 h-11 sm:h-auto min-w-[44px] px-2 sm:px-2.5 py-1 rounded-lg bg-[#131822] border border-[#262F40]" title="Total XP">
+          <span class="text-sky-400" aria-hidden="true">⚡</span>
+          <span class="sr-only">Total XP:</span>
           <span id="hud-xp" class="font-bold text-sky-300">0</span>
         </div>
-        <button id="hud-hearts-btn" type="button" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#131822] border border-[#262F40] hover:border-rose-500/50 transition" title="Hearts (Click to Practice & Refill)">
-          <span class="text-rose-500">❤️</span>
+        <button id="hud-hearts-btn" type="button" class="flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] sm:min-h-[2rem] min-w-[44px] px-2 sm:px-2.5 py-1 rounded-lg bg-[#131822] border border-[#262F40] hover:border-rose-500/50 transition" title="Hearts (Click to Practice &amp; Refill)">
+          <span class="text-rose-500" aria-hidden="true">❤️</span>
+          <span class="sr-only">Hearts:</span>
           <span id="hud-hearts" class="font-bold text-rose-300">5</span>
+          <span class="sr-only"> of 5, open the refill drill</span>
         </button>
-        <button id="sound-toggle-btn" type="button" class="hidden sm:flex items-center justify-center w-8 h-8 rounded-lg bg-[#131822] border border-[#262F40] hover:bg-[#1C2331] text-gray-300 transition" title="Toggle Sound Effects">
-          🔊
+        <button id="sound-toggle-btn" type="button" aria-pressed="true" aria-label="Sound effects" class="flex items-center justify-center w-11 h-11 sm:w-8 sm:h-8 rounded-lg bg-[#131822] border border-[#262F40] hover:bg-[#1C2331] text-gray-300 transition" title="Toggle Sound Effects">
+          <span data-sound-icon aria-hidden="true">🔊</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- MAIN CONTENT CONTAINER -->
-  <main id="app-main" class="flex-1 w-full max-w-6xl mx-auto px-4 py-6"></main>
-  <!-- Disclaimer footer (P2-19): app.js fills it from content/legacy/notices.json notices.footer.text. -->
-  <footer id="site-footer" role="contentinfo" class="w-full max-w-6xl mx-auto px-4 pb-3 text-[11px] leading-relaxed text-gray-500"></footer>
+  <!-- MAIN CONTENT CONTAINER (extra bottom padding below sm keeps content clear of the tab bar) -->
+  <main id="app-main" tabindex="-1" class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6 focus:outline-none"></main>
+  <!-- Disclaimer footer (P2-19): filled from content/legacy/notices.json notices.footer.text. -->
+  <footer id="site-footer" class="w-full max-w-6xl mx-auto px-3 sm:px-4 pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:pb-3 text-[11px] leading-relaxed text-gray-400"></footer>
 
-  <!-- LESSON PLAYER OVERLAY (100dvh distraction-free) -->
-  <div id="lesson-overlay" class="hidden fixed inset-0 z-50 bg-[#0B0E14] flex flex-col">
+  <!-- LESSON PLAYER (full visual viewport: 100dvh, footer is a flex row so it is never off-screen or over the content) -->
+  <div id="lesson-overlay" role="dialog" aria-modal="true" aria-labelledby="lesson-dialog-title" class="lesson-overlay hidden fixed inset-x-0 top-0 z-50 bg-[#0B0E14] flex flex-col">
+    <h2 id="lesson-dialog-title" class="sr-only">Lesson</h2>
     <!-- Lesson Top Bar -->
-    <div class="max-w-4xl w-full mx-auto px-4 pt-4 pb-3 flex items-center gap-4">
-      <button id="lesson-close-btn" type="button" class="w-10 h-10 rounded-xl bg-[#131822] border border-[#262F40] hover:bg-[#1C2331] flex items-center justify-center text-gray-300 font-bold text-lg" aria-label="Exit lesson">✕</button>
-      <div class="flex-1 h-3.5 bg-[#1C2331] rounded-full overflow-hidden border border-[#262F40]">
+    <div class="shrink-0 max-w-4xl w-full mx-auto px-3 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-4 pb-2 sm:pb-3 flex items-center gap-3 sm:gap-4">
+      <button id="lesson-close-btn" type="button" class="w-11 h-11 shrink-0 rounded-xl bg-[#131822] border border-[#262F40] hover:bg-[#1C2331] flex items-center justify-center text-gray-300 font-bold text-lg" aria-label="Exit lesson"><span aria-hidden="true">✕</span></button>
+      <div id="lesson-progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" class="flex-1 h-3.5 bg-[#1C2331] rounded-full overflow-hidden border border-[#262F40]">
         <div id="lesson-progress-bar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full"></div>
       </div>
-      <div id="lesson-combo-pill" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold tabular-nums">
+      <div id="lesson-combo-pill" class="hidden px-2 sm:px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold tabular-nums whitespace-nowrap">
         1.5x COMBO
       </div>
       <div class="flex items-center gap-1.5 font-mono text-sm font-bold text-rose-400 tabular-nums">
-        <span>❤️</span>
+        <span aria-hidden="true">❤️</span>
+        <span class="sr-only">Hearts left:</span>
         <span id="lesson-hearts">5</span>
       </div>
     </div>
 
-    <!-- Lesson Stage -->
-    <div id="lesson-stage" tabindex="-1" class="flex-1 overflow-y-auto max-w-4xl w-full mx-auto px-4 py-2 pb-36"></div>
+    <!-- Lesson Stage (the only scrolling part of the player) -->
+    <div id="lesson-scroll" class="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+      <div id="lesson-stage" tabindex="-1" class="max-w-4xl w-full mx-auto px-3 sm:px-4 py-2 pb-6 focus:outline-none"></div>
+    </div>
 
-    <!-- Bottom Feedback / Action Bar -->
-    <div id="lesson-footer" class="fixed bottom-0 inset-x-0 border-t border-[#262F40] bg-[#131822]/95 backdrop-blur px-4 py-4 z-50">
-      <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div id="lesson-feedback-box" class="flex-1 hidden">
-          <div class="flex items-start gap-3">
-            <div id="feedback-icon" class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 mt-0.5"></div>
-            <div>
+    <!-- Bottom Feedback / Action Bar: always inside the visual viewport, above the home indicator -->
+    <div id="lesson-footer" class="shrink-0 border-t border-[#262F40] bg-[#131822]/95 px-3 sm:px-4 pt-3 sm:pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-4">
+      <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 has-[#lesson-feedback-content.hidden]:gap-0 sm:has-[#lesson-feedback-content.hidden]:gap-3">
+        <!-- Answer feedback (P3-05): the live region is always displayed; only its content is hidden between answers. -->
+        <div id="lesson-feedback-box" role="status" aria-live="polite" aria-atomic="true" class="flex-1 min-w-0">
+          <div id="lesson-feedback-content" class="hidden flex items-start gap-3">
+            <div id="feedback-icon" aria-hidden="true" class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 mt-0.5"></div>
+            <div class="min-w-0">
+              <span id="feedback-verdict" class="sr-only"></span>
               <div id="feedback-title" class="font-bold text-sm sm:text-base"></div>
-              <p id="feedback-why" class="text-xs sm:text-sm text-gray-300 mt-0.5 leading-relaxed"></p>
+              <p id="feedback-why" class="text-xs sm:text-sm text-gray-300 mt-0.5 leading-relaxed max-h-[30dvh] overflow-y-auto"></p>
             </div>
           </div>
         </div>
         <div id="lesson-hint-slot" class="text-xs text-gray-400 hidden sm:block"></div>
         <div class="flex items-center gap-2 sm:ml-auto">
-          <button id="lesson-submit-btn" type="button" class="btn-3d btn-primary px-6 py-3 rounded-xl font-bold text-sm tracking-wide uppercase w-full sm:w-auto">
+          <button id="lesson-submit-btn" type="button" class="btn-3d btn-primary px-6 py-3 min-h-[48px] rounded-xl font-bold text-sm tracking-wide uppercase w-full sm:w-auto">
             Check Answer
           </button>
-          <button id="lesson-continue-btn" type="button" class="hidden btn-3d btn-sky px-6 py-3 rounded-xl font-bold text-sm tracking-wide uppercase w-full sm:w-auto">
+          <button id="lesson-continue-btn" type="button" aria-describedby="feedback-verdict feedback-title feedback-why" class="hidden btn-3d btn-sky px-6 py-3 min-h-[48px] rounded-xl font-bold text-sm tracking-wide uppercase w-full sm:w-auto">
             Continue
           </button>
         </div>
@@ -103,14 +127,14 @@
     </div>
   </div>
 
-  <!-- GENERIC MODAL (Out of Hearts / Lesson Complete / Confirm) -->
-  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div id="modal-card" class="bg-[#131822] border border-[#262F40] rounded-2xl max-w-md w-full p-6 shadow-2xl animate-slide-up"></div>
-  </div>
+  <!-- MODAL DIALOG (Out of Hearts / Lesson Complete / Confirm / honesty notice): native <dialog>, src/ui/dialog.js -->
+  <dialog id="app-dialog" class="app-dialog bg-[#131822] text-gray-100 border border-[#262F40] rounded-2xl shadow-2xl p-0 w-[calc(100%-1.5rem)] max-w-md overflow-hidden backdrop:bg-black/75">
+    <div id="modal-card" class="flex flex-col min-h-0 max-h-[inherit] overflow-y-auto overscroll-contain p-5 sm:p-6 animate-slide-up"></div>
+  </dialog>
 
-  <!-- TOAST -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- TOASTS: polite live region (moved into the dialog while one is open, src/ui/toast.js) -->
+  <div id="toast-container" role="status" aria-live="polite" aria-atomic="false" class="toast-stack fixed z-50 inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] sm:inset-x-auto sm:right-5 sm:bottom-5 flex flex-col items-stretch sm:items-end gap-2 pointer-events-none"></div>
 
-  <script type="module" src="src/legacy/app.js"></script>
+  <script type="module" src="src/main.js"></script>
 </body>
 </html>

@@ -1,0 +1,365 @@
+{
+  "schemaVersion": 1,
+  "id": "ux_spec_phase3",
+  "title": "ICT Lingo UX, accessibility, chart interaction and gamification spec for P3-04, P3-05, P3-06",
+  "status": "ready-for-implementation",
+  "date": "2026-12-08",
+  "author_role": "UX & Gamification Designer",
+  "implements_plan_tasks": ["P3-04", "P3-05", "P3-06"],
+  "ledger_issues_addressed": ["CA-M10", "CA-M11", "CA-m2", "CA-m6", "CA-m7"],
+  "inputs": [
+    "docs/PLAN.md §2.2 G7/G8, §3.1, §6 Phase 3, §7.1a",
+    "docs/audit/code_audit.md M10, M11, m2, m6, m7 and the 'Accessibility' / 'Mobile' notes",
+    "docs/ledger/issues.json",
+    "index.html, src/legacy/app.js, assets/css/input.css, src/gamification/*.js, src/config.js, content/legacy/policy.json",
+    "tests/e2e/test_known_bugs.py (deferred xfails for M10, M11), tests/e2e/conftest.py"
+  ],
+  "conventions": {
+    "breakpoint": "Mobile = below Tailwind 'sm' (640 px). Unprefixed classes are mobile; 'sm:' classes restore the desktop layout. The desktop layout at >= 640 px stays visually as it is today except for the contrast and focus fixes in this spec.",
+    "tailwind": "v3.4.17 standalone CLI. Every new class must appear as a complete literal string in index.html, src/**/*.js or content/**/*.json (tailwind.config.js content globs). Rebuild with bash tools/build-css.sh and keep '--check' green. Rules that are awkward as utilities (dialog resets, ::backdrop, 100dvh fallback, reduced motion, focus ring, SVG focus states) go in assets/css/input.css ABOVE the @tailwind lines, like the existing custom rules.",
+    "csp": "The CSP forbids style attributes in markup and inline <style>. Dynamic sizes are set through CSSOM (el.style.setProperty) as applyLayoutStyles() already does. SVG presentation attributes (fill, stroke, stroke-dasharray) are allowed and stay in use.",
+    "ids_kept_for_tests": ["#top-hud", "#app-main", "#site-footer", "#nav-path", "#nav-vault", "#nav-lab", "#nav-detective", "#nav-badges", "#hud-streak", "#hud-xp", "#hud-hearts", "#hud-hearts-btn", "#sound-toggle-btn", "#lesson-overlay", "#lesson-stage", "#lesson-footer", "#lesson-feedback-box", "#feedback-icon", "#feedback-title", "#feedback-why", "#lesson-submit-btn", "#lesson-continue-btn", "#lesson-close-btn", "#lesson-progress-bar", "#lesson-hearts", "#modal-card", "#toast-container", "#exercise-chart-svg", ".candle-group[data-idx]", "#detective-svg", ".det-candle[data-idx]", ".mc-opt-btn[data-opt-id]", ".seq-add-btn", "[data-lesson-id]"],
+    "dialog_id_note": "The in-progress shell (see reconciliation_with_in_progress_work) already replaced #modal-backdrop with <dialog id=\"app-dialog\"> and updated the tests. Wherever this spec says '#modal-backdrop' read '#app-dialog'.",
+    "numbers_in_this_file": "Every pixel, ratio and colour below is either a design target or was measured/computed for this spec on 2026-12-08 (Playwright 1.65.3 driving installed Edge against a local dev server on a free port; WCAG 2.x relative-luminance formula). No trading statistics appear in this file."
+  },
+
+  "grounding": {
+    "method": "Served the repo with tests/devserver.py on a random free 127.0.0.1 port (not 8080, not the preview folder), emulated 390x844 and 360x740 (is_mobile, has_touch, DPR 2) and 1280x800 desktop, screenshotted every tab, the first-run honesty notice, the lesson overlay and the answer feedback, and measured element boxes. Scripts lived outside the repo.",
+    "observations": [
+      {"id": "G-1", "finding": "At 390x844 and 360x740 the document is 657 px wide (scrollWidth 657). Because of that the mobile layout viewport grows to 657x1422 (390 px device) / 657x1351 (360 px device), i.e. a real phone renders the whole app zoomed out or with sideways scrolling.", "cause": "Only the header: with the desktop <nav> and the HUD stats hidden by script, every view (Learn, Vault, Lab, Detective, Profile) and the lesson overlay measured scrollWidth == device width (390 / 360) with 0 elements past the right edge.", "ledger": "CA-M11"},
+      {"id": "G-2", "finding": "In the mobile header the 5 nav buttons wrap to two lines ('ICT / Vault', 'Validation / Lab', 'Chart / Detective'), heights 28-44 px, and the streak/XP/hearts pills and Profile tab sit past x=390.", "ledger": "CA-M11"},
+      {"id": "G-3", "finding": "Lesson footer heights measured: 81 px idle; 174 px after a wrong answer at 390 px and 360 px wide (feedback text wraps to 3 lines). The stage reserves pb-36 = 144 px, so the footer covers ~30 px of the last option.", "ledger": "CA-M11 / code_audit 'Mobile' note"},
+      {"id": "G-4", "finding": "Because of G-1, with mobile emulation the fixed lesson footer is laid out at y=1288-1341 inside a 1422 px layout viewport while the visible viewport is 844 px tall: the Check/Continue button is off-screen until the user zooms or scrolls.", "ledger": "CA-M11"},
+      {"id": "G-5", "finding": "The first-run honesty notice card is 448 px wide (max-w-md) and 1281 px tall; on a 360x740 phone it is cut on the right and the acknowledge button is far below the fold. Playwright could not click the acknowledge button by pointer at 390x844 (other notice text intercepted the hit test) and had to dispatch the click from script.", "ledger": "CA-M11 (new detail)"},
+      {"id": "G-6", "finding": "The sound toggle is 'hidden sm:flex': phones have no way to turn sound effects off.", "ledger": "CA-M11 (new detail)"},
+      {"id": "G-7", "finding": "After 'Check Answer' the unselected wrong MC options get opacity-50 (gray-200 at 50% on #131822 = 4.48:1, just under AA). Locked lesson titles and '+20 XP' labels use text-gray-500 (4.00:1 on canvas, 3.68:1 on surface). The site footer disclaimer uses 11 px text-gray-500 on canvas (4.00:1). Honesty-notice source lines use 11 px text-gray-500 on surface (3.68:1).", "ledger": "CA-m6"},
+      {"id": "G-8", "finding": "Lesson chart viewBox is 640 units wide; inside a ~342 px card on a 390 px phone it scales by ~0.53, so the 11-unit axis text renders at ~6 px and 10-unit overlay labels at ~5 px.", "ledger": "CA-M10 / code_audit 'Mobile' note"},
+      {"id": "G-9", "finding": "Lesson-node buttons get their accessible name from the emoji inside (e.g. a droplet or a padlock); the lesson title is only a title attribute and a sibling div.", "ledger": "code_audit 'Accessibility' note"},
+      {"id": "G-10", "finding": "Desktop 1280x800 renders as designed: nav centred, HUD pills right, footer bar 81 px, Detective chart with BISI/SIBI boxes distinguished by colour only.", "ledger": "CA-m2"}
+    ]
+  },
+
+  "reconciliation_with_in_progress_work": {
+    "context": "While this spec was being written, the Frontend Engineer's uncommitted Phase 3 shell (index.html, assets/css/input.css, src/main.js, src/ui/dialog.js, src/ui/toast.js, src/ui/shell.js) landed in the working tree. Re-measured on 2026-12-08 with the same method (DPR 3). This section takes precedence over the sections below where they differ.",
+    "measured_now": [
+      {"check": "scrollWidth at 390x844 / 360x740, every state probed", "value": "390 / 360 (= device width)", "verdict": "pass (CA-M11 core fixed)"},
+      {"check": "bottom tab buttons", "value": "73x48 px at 390, 67x48 px at 360; aria-current=page on the active tab", "verdict": "pass (>= 44x44)"},
+      {"check": "#hud-hearts-btn", "value": "46x32 px", "verdict": "GAP: below the 44 px target; add 'min-h-[44px] sm:min-h-[2rem]' (the 56 px header fits it)"},
+      {"check": "#lesson-close-btn", "value": "40x40 px", "verdict": "GAP: use 'w-11 h-11' (44 px); 40 px passes the 24 px AA minimum, so this is a target, not a blocker"},
+      {"check": "#lesson-footer after an answer", "value": "top 679 + height 166 at 844 px tall; top 575 + 166 at 740 px", "verdict": "pass within rounding (in-flow flex footer); UX-T03 should allow +0.5 px"},
+      {"check": "#app-dialog box", "value": "366x820 at 390x844; 336x716 at 360x740", "verdict": "pass (fits)"},
+      {"check": "first-run honesty notice", "value": "card 1496 px (390) / 1607 px (360) tall; the whole dialog scrolls and the acknowledge button starts at y=1441 / 1552", "verdict": "GAP: actions must stay visible: header + scrolling .modal-body + pinned actions (mobile_layout.dialogs.card_structure)"},
+      {"check": "#sound-toggle-btn", "value": "visible on mobile in the header with aria-pressed and aria-label", "verdict": "pass: G-6 resolved; the Profile sound switch is now optional"},
+      {"check": "site footer text", "value": "text-gray-400", "verdict": "pass (CA-m6 part)"},
+      {"check": ".btn-danger", "value": "#DC2626 / #B91C1C / #7F1D1D", "verdict": "pass (CA-m6 part); still change the hover from a brightness filter to background #B91C1C"},
+      {"check": ":focus-visible ring, reduced-motion block", "value": "present in input.css", "verdict": "pass; still add the static halo ring and confetti disableForReducedMotion (accessibility.reduced_motion)"}
+    ],
+    "alternatives_accepted": [
+      {"spec_item": "separate #mobile-tabbar + desktop nav", "accepted": "One <nav id=\"main-nav\"> restyled by breakpoint (fixed bottom below sm, inline in the header from sm). Condition: #top-hud must have no backdrop-filter, filter or transform below sm (it uses 'sm:backdrop-blur' today), or the fixed nav would be positioned against the header. Add a test that checks the computed backdrop-filter of #top-hud is 'none' at 390 px."},
+      {"spec_item": "inline SVG tab icons", "accepted": "Emoji icons in aria-hidden spans are acceptable. SVG is preferred for the same look on every platform, but not required."},
+      {"spec_item": "lesson overlay as native <dialog>", "accepted": "A div with role=\"dialog\" aria-modal=\"true\" is acceptable if: background inert while open (already done), a name (aria-label=\"Lesson\" today; better aria-labelledby the sr-only title with question i of n), the Escape -> confirm-quit behaviour, and focus return. The generic modal stays a native <dialog> (#app-dialog)."},
+      {"spec_item": "per-dialog toast hosts", "accepted": "Moving #toast-container into the open dialog (src/ui/toast.js) is acceptable if an e2e test confirms the container keeps role=status/aria-live after the move and a toast raised while a dialog is open is visible above the dialog. Keep the id so test helpers work."},
+      {"spec_item": ".lesson-shell class name / src/core/dialog.js path", "accepted": "Use the in-progress names (.lesson-overlay, src/ui/dialog.js)."}
+    ],
+    "open_gaps_to_implement": [
+      "#lesson-feedback-box has role=status but still toggles 'hidden' on itself: keep the box displayed and toggle an inner wrapper (accessibility.live_regions.answer_feedback). The aria-describedby on #lesson-continue-btn is already in place.",
+      "Honesty/long dialogs: pinned actions area (see measured_now).",
+      "44 px targets: #hud-hearts-btn height, #lesson-close-btn.",
+      "visualViewport --vvh/--vv-top handling for the lesson overlay before the trade-setup number inputs ship (the iOS keyboard case).",
+      "Escape behaviours and the focus-return fallback chain (UX-T06).",
+      "All of 'charts' (P3-04) and the remaining contrast_fixes rows (locked titles, MC opacity-50, badge opacity, Detective quiz opacity, ob colour, input borders) and the lint guard."
+    ]
+  },
+
+  "gamification_rules": {
+    "status": "confirmed: the rules below are what src/gamification/*.js and src/config.js implement today. Phase 3 changes no rule; the UI copy must match them.",
+    "pass_thresholds": {
+      "boss": 0.8,
+      "standard": 0.6,
+      "source": "src/config.js PASS_THRESHOLDS (user decision U2)",
+      "comparison": "accuracy + 1e-9 >= threshold (progression.js isPassingScore), so 3/5 passes a 60% lesson.",
+      "short_lessons": "The 'Not Passed Yet' dialog states the requirement in answers (correctNeededToPass), e.g. a 2-question standard lesson needs 2 of 2.",
+      "below_threshold": "No completion record, no unlock, no badge stats, no lesson reward XP, no flawless bonus, no streak change. The attempt is logged with passed=false."
+    },
+    "xp": {
+      "per_correct_answer": "round(10 x combo multiplier); multiplier 1.0 below combo 3, 1.5 at 3-4, 2.0 at 5-6, 3.0 at 7+ (xp.js).",
+      "wrong_answer": "0 XP and the combo resets to 0.",
+      "failed_attempt": "Keeps only the XP of its correct answers (exerciseXp). This is the confirmed rule 'XP on failed attempts for correct answers only'.",
+      "passed_attempt": "exerciseXp + lesson xpReward + 10 flawless bonus when wrongCount == 0.",
+      "refill_drill": "+15 XP and +1 heart only when every drill answer is correct AND a heart was missing; otherwise 0.",
+      "detective_quiz": "+15 XP at most once per (dataset, bar).",
+      "ui_copy": "Result dialogs show '+N XP' with N = outcome.xp.total. The failed dialog must not imply lesson XP was paid. Optional copy for the failed dialog: 'XP from correct answers: +N'."
+    },
+    "streak": {
+      "rule": "Only a passed lesson updates the streak (progression.js applyLessonResult -> nextStreak inside the passed branch). Failed lessons, the refill drill, Detective quizzes and the Lab never touch it.",
+      "display": "effectiveStreak(): a streak whose last day is before yesterday shows 0.",
+      "day_boundary": "Local calendar day of the device (getTodayISO), unchanged."
+    },
+    "hearts": {
+      "status": "unchanged for now (PLAN §7.4 Q2 still open)",
+      "rules": "Max 5. Each wrong lesson answer costs 1 real heart immediately. At 0 hearts a lesson cannot start and the out-of-hearts dialog offers the refill drill. The drill uses 3 session hearts and never costs real hearts. No time-based regeneration."
+    },
+    "mastery_tier": "3 at 100%, 2 at >= 75%, else 1 (display only).",
+    "known_open_item": "CA-m9 (replays pay full XP and re-increment badge stats) is scheduled for P3-10 and is NOT changed by this spec."
+  },
+
+  "design_tokens": {
+    "surfaces": {"canvas": "#0B0E14", "surface": "#131822", "elevated": "#1C2331", "border": "#262F40"},
+    "text": {
+      "primary": "#F3F4F6",
+      "secondary": "#D1D5DB (gray-300; 13.11 / 12.06 / 10.68 :1 on canvas / surface / elevated)",
+      "muted": "#9CA3AF (gray-400; 7.61 / 7.00 / 6.20 :1). The smallest allowed text colour on any surface.",
+      "forbidden_for_text": ["text-gray-500 (#6B7280: 4.00 / 3.68 / 3.26 :1)", "text-gray-600 and darker", "any opacity utility below 100 on an element that contains informational text"]
+    },
+    "focus_ring": {"color": "#38BDF8", "width_px": 2, "offset_px": 2, "contrast": "9.02:1 vs canvas, 8.30:1 vs surface; drawn in the offset gap so it never sits on the emerald button face (1.18:1)."},
+    "control_border": {"color": "#6B7280", "use": "Borders of text/number inputs, checkboxes and the new price inputs (WCAG 1.4.11 non-text >= 3:1): 4.00:1 on canvas, 3.68:1 on surface."},
+    "chart_palette": {
+      "default": {"bull": "#10B981 (7.61:1 on canvas)", "bear": "#F43F5E (5.26:1)", "selected": "#38BDF8", "answer_correct": "#22C55E", "answer_wrong": "#EF4444", "axis_text": "#9CA3AF", "grid": "#1F2937 (decorative)", "fvg_line": "#38BDF8", "ob": "#C084FC (was #A855F7, 4.88:1; new 7.31:1)", "bsl": "#F59E0B", "ssl": "#38BDF8", "entry": "#38BDF8", "stop": "#EF4444", "target": "#10B981"},
+      "colorblind": {"bull": "#60A5FA (blue-400, 7.60:1 on canvas)", "bear": "#FB923C (orange-400, 8.53:1)", "selected": "#F3F4F6", "answer_correct": "#60A5FA", "answer_wrong": "#FB923C", "stop_zone_pattern": "diagonal hatch", "note": "Blue/orange stays distinguishable for red-green colour vision deficiencies; shape cues below make colour non-essential in both modes."}
+    }
+  },
+
+  "contrast_fixes": {
+    "target": "WCAG 2.2 AA: text >= 4.5:1 (>= 3:1 only for >= 18.66 px bold / 24 px regular), non-text UI boundaries and focus indicators >= 3:1. Disabled controls are exempt but text that conveys an answer or status is not.",
+    "changes": [
+      {"where": "src/legacy/app.js renderPathView: locked lesson title and '+N XP' label", "from": "text-gray-500", "to": "text-gray-400", "ratio_after": "7.61:1 canvas"},
+      {"where": "src/legacy/app.js renderVaultView: killzone variants and time-label paragraphs", "from": "text-gray-500", "to": "text-gray-400", "ratio_after": "7.00:1 surface"},
+      {"where": "src/legacy/app.js sequence empty slot text and slot number", "from": "text-gray-500", "to": "text-gray-400", "ratio_after": "7.00:1 surface"},
+      {"where": "src/legacy/app.js showHonestyNotice source line", "from": "text-[11px] text-gray-500", "to": "text-xs text-gray-400", "ratio_after": "7.00:1 surface"},
+      {"where": "index.html #site-footer", "from": "text-[11px] text-gray-500", "to": "text-xs text-gray-400", "ratio_after": "7.61:1 canvas"},
+      {"where": "src/legacy/app.js MC options after check (not chosen, not correct)", "from": "bg-[#131822] border-[#262F40] opacity-50", "to": "bg-[#131822] border-[#262F40] text-gray-400", "ratio_after": "7.00:1 surface"},
+      {"where": "src/legacy/app.js Detective quiz option when locked", "from": "opacity-50 (gray-200 at 50% = 4.50:1, borderline)", "to": "text-gray-400 without opacity (button stays disabled)", "ratio_after": "7.61:1 canvas"},
+      {"where": "src/legacy/app.js badge tiles not yet earned (path rail opacity-40, profile opacity-55)", "from": "opacity-40 / opacity-55 (gray-300 at 40% = 2.96:1)", "to": "no opacity; text-gray-400; emoji wrapper gets 'grayscale' and aria-hidden; visually hidden suffix ', not earned yet'", "ratio_after": "7.61:1 canvas"},
+      {"where": "assets/css/input.css .btn-danger", "from": "background #EF4444 (white 3.76:1), border #DC2626, border-bottom #991B1B", "to": "background #DC2626 (white 4.83:1), border #B91C1C, border-bottom #7F1D1D; :hover:not(:disabled) background #B91C1C (6.47:1) instead of a brightness filter", "ratio_after": "4.83:1"},
+      {"where": "chart overlay colour 'ob'", "from": "#A855F7 (4.88:1)", "to": "#C084FC (7.31:1)", "ratio_after": "7.31:1 canvas"},
+      {"where": "all text inputs, number inputs, selects, checkboxes", "from": "border-[#262F40] (1.32-1.44:1)", "to": "border-[#6B7280]", "ratio_after": "3.68:1 surface (non-text)"},
+      {"where": "global focus indicator", "from": "browser default (often invisible on the dark theme)", "to": "assets/css/input.css: ':focus-visible { outline: 2px solid #38BDF8; outline-offset: 2px; }' plus 'button:focus:not(:focus-visible){outline:none}'", "ratio_after": "8.30-9.02:1"}
+    ],
+    "unchanged_and_passing": "gray-400 on all surfaces 6.20-7.61; emerald-400 8.19-10.05; sky-400 7.35-9.02; rose-400 5.85-7.18; amber-300 10.92-13.40; violet-400 5.78-7.10; btn-primary #052e16 on #10B981 5.88; btn-sky #082F49 on #38BDF8 6.48; emerald-950 on emerald-500 5.97; toast text rose-200 on rose-950 11.08 and emerald-200 on emerald-950 11.81.",
+    "regression_guard": "tests/content/test_lint.py: fail on 'text-gray-500', 'text-gray-600', 'text-gray-700' and on 'opacity-[1-5][0-9]' / 'opacity-[0-9]\\b' in index.html and src/**/*.js (allow-list only with a comment naming a decorative element)."
+  },
+
+  "mobile_layout": {
+    "applies_below_px": 640,
+    "test_viewports": [{"w": 390, "h": 844, "dpr": 3, "label": "iPhone 12-15 class"}, {"w": 360, "h": 740, "dpr": 3, "label": "small Android"}],
+    "viewport_meta": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content\" /> (viewport-fit=cover makes env(safe-area-inset-*) non-zero on notched iPhones; interactive-widget makes Chromium/Firefox shrink the layout viewport when the keyboard opens; Safari ignores it and is covered by the visualViewport fallback below). Never set maximum-scale or user-scalable=no.",
+    "safety_net": "body gets 'overflow-x-clip' (Tailwind v3.4 has overflow-x-clip) only as a safety net; the M11 test must still pass with it removed.",
+    "top_hud": {
+      "element": "#top-hud (sticky top-0 z-30), unchanged id",
+      "mobile": {
+        "height": "h-14 (56 px) plus pt-[env(safe-area-inset-top)]",
+        "left": "logo badge w-8 h-8 + 'ICT Lingo' wordmark text-sm; subtitle stays 'hidden sm:block'",
+        "center": "desktop <nav> is 'hidden sm:flex' (it moves to the bottom tab bar)",
+        "right": "three compact pills in a 'flex items-center gap-1.5' row: streak, XP, hearts. Each pill: 'h-11 min-w-[44px] px-2 rounded-lg bg-[#131822] border border-[#262F40] flex items-center justify-center gap-1 font-mono text-xs tabular-nums'. Hearts pill is the existing #hud-hearts-btn button (44 px tall target). Streak and XP pills are not interactive.",
+        "sound_toggle": "#sound-toggle-btn stays 'hidden sm:flex' in the header; a 'Sound effects' switch (input type=checkbox role=switch, label text visible) is added to the Profile view settings and shown at every width, bound to the same state.profile.soundEnabled.",
+        "number_format": "#hud-xp shows the full integer up to 9,999; from 10,000 on, below sm only, a compact form via Intl.NumberFormat('en-US', {notation:'compact', maximumFractionDigits:1}) (e.g. 12.3K) with the full value in a visually hidden span. Tests that read #hud-xp use values < 10,000.",
+        "width_budget": "logo 32 + gap 8 + wordmark ~66 + 3 pills x 44-60 + gaps 12 + padding 32 = ~330 px at worst, fits 360 px."
+      },
+      "accessible_names": "Each pill: <span class=\"sr-only\">Daily streak</span><span aria-hidden=\"true\">🔥</span><span id=\"hud-streak\">N</span><span class=\"sr-only\"> days</span>; XP: 'Total XP'; hearts button: aria-label is NOT used (it would hide the number from tests reading text), instead sr-only text 'Hearts' + number + sr-only ' of 5, open the refill drill'. #hud-streak / #hud-xp / #hud-hearts keep only the number as their text."
+    },
+    "bottom_tab_bar": {
+      "element": "<nav id=\"mobile-tabbar\" aria-label=\"Main\" class=\"sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#131822]/95 backdrop-blur border-t border-[#262F40] pb-[env(safe-area-inset-bottom)]\"> placed in the DOM directly after #site-footer (so it is last in tab order) and NOT inside #top-hud (a backdrop-filter ancestor would become the containing block of a fixed child).",
+      "desktop_nav": "The existing header <nav> gets 'hidden sm:flex' and aria-label=\"Main\". Only one of the two navs is rendered at a time, so there is never a duplicate landmark in the accessibility tree.",
+      "grid": "inner <ul class=\"grid grid-cols-5 h-16\"> with <li> per tab (list semantics announce '5 items').",
+      "tabs": [
+        {"tab": "path", "id": "tabbar-path", "label": "Learn", "icon": "home"},
+        {"tab": "vault", "id": "tabbar-vault", "label": "Vault", "icon": "book"},
+        {"tab": "lab", "id": "tabbar-lab", "label": "Lab", "icon": "flask"},
+        {"tab": "detective", "id": "tabbar-detective", "label": "Detective", "icon": "magnifier"},
+        {"tab": "badges", "id": "tabbar-badges", "label": "Profile", "icon": "person"}
+      ],
+      "button": "<button type=\"button\" data-tab=\"{tab}\" class=\"tabbar-btn w-full h-16 min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold leading-tight text-gray-400 relative\">. Each column is >= 72 px wide at 360 px (360/5) and 64 px tall, above the 44x44 target. Label text is always visible (no icon-only tabs).",
+      "active_state": "aria-current=\"page\" on the active button only (both navs); classes for active: 'text-emerald-300' and a 3 px indicator bar 'before:absolute before:top-0 before:inset-x-5 before:h-[3px] before:rounded-b before:bg-emerald-400' (shape cue, not colour alone). Use Tailwind 'aria-[current=page]:' variants so the style follows the attribute.",
+      "icons": {
+        "format": "inline <svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">, written directly in index.html (no icon library, no external files).",
+        "paths": {
+          "home": "M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z",
+          "book": "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5",
+          "flask": "M9 3h6M10 3v6l-5.5 10a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7.5 15h9",
+          "magnifier": "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5",
+          "person": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"
+        }
+      },
+      "wiring": "setTab(tab) updates every element matching [data-tab] (both navs): aria-current, classes. The desktop buttons get data-tab too. Listeners are attached by [data-tab] instead of five getElementById calls.",
+      "document_title": "setTab also sets document.title to '{Label} · ICT Lingo'.",
+      "hidden_when": "While the lesson dialog or any modal dialog is open the tab bar is inert (add #mobile-tabbar to syncInert) and visually covered by the top-layer dialog."
+    },
+    "page_padding": {
+      "body_or_main": "#app-main: 'pb-[calc(4rem+env(safe-area-inset-bottom)+1rem)] sm:pb-6' so the last card and #site-footer clear the tab bar; #site-footer: 'pb-[calc(4rem+env(safe-area-inset-bottom)+0.75rem)] sm:pb-3'.",
+      "sticky_unit_banner": "Path unit banners: 'sticky top-14 sm:top-16' (HUD is 56 px below sm). Add 'scroll-mt-16' to anchors."
+    },
+    "path_view": "The sine-wave node offset (+-58 px) plus the 190 px label box fits a 328 px content column at 360 px; keep, but clamp offsetPx to +-40 below sm (use matchMedia('(min-width: 640px)') at render time). The right rail stacks under the path below lg (already).",
+    "lesson_overlay": {
+      "element": "<dialog id=\"lesson-overlay\" aria-labelledby=\"lesson-dialog-title\" class=\"lesson-shell\"> opened with showModal(). Inner wrapper <div class=\"flex flex-col h-full\"> carries the flex layout (never put 'flex' on the <dialog> itself: an author 'display:flex' overrides the UA 'dialog:not([open]){display:none}').",
+      "title": "A visually hidden <h2 id=\"lesson-dialog-title\" class=\"sr-only\">{lesson title}, question {i} of {n}</h2> updated on each exercise.",
+      "height": "assets/css/input.css: '.lesson-shell { position: fixed; inset: 0; width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #0B0E14; color: inherit; } .lesson-shell::backdrop { background: #0B0E14; }'. When the visualViewport API exists, a listener on visualViewport 'resize' and 'scroll' sets '--vvh' (visualViewport.height px) and '--vv-top' (visualViewport.offsetTop px) on the dialog through CSSOM, and the CSS uses 'height: var(--vvh, 100dvh); top: var(--vv-top, 0)'. This keeps the footer inside the visual viewport when the on-screen keyboard opens on iOS Safari, which ignores interactive-widget.",
+      "regions": [
+        {"name": "top bar", "classes": "shrink-0 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3 flex items-center gap-3", "content": "#lesson-close-btn 'w-11 h-11' (44 px) with aria-label 'Exit lesson'; progress bar; combo pill; hearts"},
+        {"name": "stage", "id": "lesson-stage", "classes": "flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-2", "note": "Remove 'pb-36'. scroll-padding-bottom: var(--lesson-footer-h) via CSS so focus scrolling never hides an element under the footer."},
+        {"name": "footer", "id": "lesson-footer", "classes": "shrink-0 border-t border-[#262F40] bg-[#131822]/95 backdrop-blur px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]", "note": "NOT position:fixed any more: it is the last flex child, so it can never overlap the stage and can never leave the dialog box, whose height tracks the visual viewport. Alpha stays >= 0.9 (CA-M13 test)."}
+      ],
+      "dynamic_padding": "A ResizeObserver on #lesson-footer writes '--lesson-footer-h' (its border-box height in px) on #lesson-overlay through CSSOM. Used for: stage scroll-padding-bottom; the toast stack offset inside the lesson ('bottom: calc(var(--lesson-footer-h) + 0.75rem)'); and as the value checked by tests. Measured footer heights to design for: 81 px idle, 174 px with a 3-line wrong-answer explanation at 360-390 px.",
+      "footer_content_mobile": "Feedback block above a full-width action button. Buttons 'h-12 w-full sm:w-auto' (48 px). #feedback-why gets 'max-h-[30dvh] overflow-y-auto' so a very long explanation scrolls inside the footer instead of pushing the stage to zero height. #lesson-hint-slot stays 'hidden sm:block'.",
+      "progressbar": "Wrapper of #lesson-progress-bar: role=\"progressbar\" aria-label=\"Lesson progress\" aria-valuemin=\"0\" aria-valuemax=\"{n}\" aria-valuenow=\"{answered}\" aria-valuetext=\"Question {i} of {n}\"."
+    },
+    "dialogs": {
+      "element": "<dialog id=\"modal-backdrop\" class=\"app-dialog\" aria-labelledby=\"modal-title\"> containing <div id=\"modal-card\" class=\"flex flex-col max-h-[inherit] bg-[#131822] border border-[#262F40] rounded-2xl shadow-2xl\">. The id 'modal-backdrop' is kept for the existing tests; the dimming moves to ::backdrop.",
+      "css": "assets/css/input.css: '.app-dialog { width: min(28rem, calc(100vw - 2rem)); max-width: none; max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); margin: auto; padding: 0; border: 0; background: transparent; color: inherit; overflow: visible; } .app-dialog::backdrop { background: rgb(0 0 0 / 0.75); backdrop-filter: blur(4px); }'",
+      "card_structure": "header (h2/h3 with id=\"modal-title\", shrink-0, px-6 pt-6) + body (div.modal-body 'flex-1 min-h-0 overflow-y-auto overscroll-contain px-6') + actions (div 'shrink-0 px-6 pt-4 pb-6 flex flex-col gap-2.5'). Every showModal() content must provide an element with id=\"modal-title\". The actions area is always visible; only the body scrolls.",
+      "fit": [
+        {"viewport": "390x844", "max_width_px": 358, "max_height_px": "812 minus safe-area insets"},
+        {"viewport": "360x740", "max_width_px": 328, "max_height_px": "708 minus safe-area insets"}
+      ],
+      "honesty_notice": "Uses the same card: title in the header, points in the scrolling body, acknowledge button in the always-visible actions. setModalScrollable() and the items-start/overflow-y-auto class swap are deleted (update tests/e2e/test_content_wiring.py::test_vault_about_button_reopens_the_notice, which asserts the old 'items-center' class).",
+      "buttons": "Dialog buttons 'w-full min-h-[48px]' below sm.",
+      "nesting": "Modal dialogs open on top of the lesson dialog via showModal() (top layer stacks in open order). A small dialog helper (src/core/dialog.js, DOM module) keeps a stack: open(dialogEl, {returnFocus, onCancel}), close(dialogEl). syncInert() keeps setting the inert property on #top-hud, #app-main, #site-footer, #mobile-tabbar and, while a modal is open, #lesson-overlay (existing test test_background_is_inert_while_the_lesson_or_a_modal_is_open reads these properties)."
+    },
+    "toasts": {
+      "position_mobile": "#toast-container: 'fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.75rem)] z-50 flex flex-col items-center gap-2 pointer-events-none sm:inset-x-auto sm:right-5 sm:bottom-5 sm:items-end'. Toasts 'max-w-full sm:max-w-sm'.",
+      "inside_dialogs": "A modal <dialog> makes everything outside it inert and paints over it, so a toast in #toast-container would be invisible and silent while a dialog is open. Each dialog shell (lesson overlay, modal) contains its own static '<div data-toast-host role=\"status\" aria-live=\"polite\" class=\"toast-host ...\"></div>'. showToast() writes to the host of the top-most open dialog, else to #toast-container. In the lesson the host sits above the footer (bottom: calc(var(--lesson-footer-h) + 0.75rem)).",
+      "timing": "5000 ms for info/success, 8000 ms for error (was 3200). At most 3 toasts per host; the oldest is removed first. Toasts contain no interactive content.",
+      "test_helper_change": "tests/e2e/conftest.py toast_text() should read '#toast-container, [data-toast-host]' (all_inner_texts joined)."
+    }
+  },
+
+  "accessibility": {
+    "landmarks_and_skip_link": "First focusable element: <a href=\"#app-main\" class=\"sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-[#131822] focus:text-white\">Skip to content</a>. #app-main gets tabindex=\"-1\". Landmarks: header (#top-hud, banner), nav 'Main' (one visible), main, footer (contentinfo).",
+    "focus_order": {
+      "desktop": ["skip link", "header nav tabs (Learn, ICT Vault, Validation Lab, Chart Detective, Profile)", "#hud-hearts-btn", "#sound-toggle-btn", "#app-main content in DOM order", "#site-footer links (if any)"],
+      "mobile": ["skip link", "#hud-hearts-btn", "#app-main content", "#site-footer", "#mobile-tabbar tabs left to right"],
+      "lesson_dialog": ["#lesson-close-btn", "concept-guide toggle", "exercise controls (MC options in shown order; candle radiogroup = ONE tab stop; sequence chips; price inputs and their step buttons)", "#lesson-submit-btn or #lesson-continue-btn"],
+      "rule": "DOM order equals visual order at every width; no positive tabindex anywhere."
+    },
+    "dialog_semantics": {
+      "element": "Native <dialog> + showModal() for the lesson overlay, the generic modal and the honesty notice (native focus containment, Escape, top layer, inert outside).",
+      "naming": "aria-labelledby on every dialog (lesson: #lesson-dialog-title; modal: #modal-title).",
+      "initial_focus": [
+        {"dialog": "lesson overlay", "target": "#lesson-stage (tabindex=-1, autofocus) so a screen reader starts at the question; Tab then reaches the first control. Unchanged from P2-13."},
+        {"dialog": "Lesson Complete / Not Passed Yet / Out of Hearts / Drill result", "target": "the primary action button (autofocus). Keeps test_phase2_fixes expecting #modal-finish-btn focused."},
+        {"dialog": "honesty notice", "target": "#modal-title (tabindex=-1) so the notice is read from the top; Tab reaches the acknowledge button."}
+      ],
+      "escape_cancel": [
+        {"dialog": "lesson overlay", "behaviour": "Escape fires 'cancel': preventDefault() and open a confirm dialog 'Quit this lesson? Your answers in this attempt will not be saved.' with 'Keep learning' (autofocus, also the Escape action) and 'Quit lesson'. #lesson-close-btn opens the same confirm only after at least one answer was checked; otherwise it closes immediately (current behaviour)."},
+        {"dialog": "Lesson Complete", "behaviour": "Escape = 'Back to Learning Path'."},
+        {"dialog": "Not Passed Yet", "behaviour": "Escape = 'Back to Learning Path' (not 'Try Again')."},
+        {"dialog": "Out of Hearts", "behaviour": "Escape = 'Back to Path' (closes the modal AND the lesson; leaving only the modal closed would strand the user in a 0-heart lesson)."},
+        {"dialog": "Drill results", "behaviour": "Escape = the 'Continue'/'Back to Path' button."},
+        {"dialog": "honesty notice, first run", "behaviour": "preventDefault() on 'cancel' (acknowledgement wanted). If the browser closes it anyway (repeated Escape without user activation), the acknowledgement is NOT stored, so the notice shows again on the next load."},
+        {"dialog": "honesty notice from the Vault", "behaviour": "Escape closes it."}
+      ],
+      "focus_return": "On close, focus goes to the element that opened the dialog if it is still connected, visible and not inert. Fallback chain: (1) the lesson stage if the lesson dialog is still open; (2) for a closed lesson, the [data-lesson-id] node of that lesson (existing restoreFocusAfterLesson); (3) the visible [data-tab][aria-current=page]; (4) #app-main. Never leave focus on <body>."
+    },
+    "live_regions": {
+      "answer_feedback": "#lesson-feedback-box gets role=\"status\" aria-live=\"polite\" aria-atomic=\"true\" and is ALWAYS displayed (no 'hidden' toggle on it; a live region that goes from display:none to visible in the same task is announced unreliably). Its inner wrapper #lesson-feedback-content toggles 'hidden'. Order in submitExercise: fill #feedback-title and #feedback-why, unhide the inner wrapper, then focus #lesson-continue-btn, which has aria-describedby=\"feedback-title feedback-why\" so the verdict is read on focus even if a screen reader drops the polite announcement. Title text must carry the verdict in words ('Correct' / 'Not quite'), never only the icon or colour; #feedback-icon is aria-hidden.",
+      "toasts": "#toast-container and each [data-toast-host]: role=\"status\" aria-live=\"polite\" aria-atomic=\"false\". Emoji inside toast text are wrapped in <span aria-hidden=\"true\">.",
+      "other_status": ["Detective 'Why did price react here?' panel content: role=\"status\" aria-live=\"polite\" (updates after a candle is chosen)", "Detective quiz feedback: role=\"status\"", "Lab journal summary after each step: role=\"status\"", "Trade-setup R:R readout and tick-snap note: aria-live=\"polite\" (updated on 'change', not on every keystroke)"],
+      "not_announced": "HUD number changes (streak/XP/hearts) are not live regions, to avoid chatter; the dialogs and feedback already carry those outcomes."
+    },
+    "navigation": "aria-current=\"page\" on the active tab in both navs (CA 'Accessibility' note). Lesson-node buttons: aria-label '{lesson title}: {status}' with status one of 'start here', 'completed, best {pct}%', 'mastered', 'locked, complete the previous lesson first'; the emoji inside is aria-hidden. Locked nodes keep aria-disabled=\"true\" (still focusable, the click explains the lock via toast).",
+    "decorative_emoji": "Every emoji used as an icon (HUD, buttons, badge tiles, dialog headers, guide toggle) is wrapped in <span aria-hidden=\"true\">. Where the emoji is the only content, add visible or sr-only text.",
+    "reduced_motion": {
+      "media_query": "@media (prefers-reduced-motion: reduce) block in assets/css/input.css",
+      "rules": [
+        ".node-active-halo: animation none; replaced by a static 'box-shadow: 0 0 0 4px rgba(16,185,129,0.55)' ring so the active lesson is still marked",
+        ".float-pill: animation none",
+        ".animate-slide-up: animation none (element appears at its final position, opacity 1)",
+        "#lesson-progress-bar and other 'transition' utilities: '*, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }'",
+        "The 2 px press-down of .btn-3d stays (tiny, user-initiated, no vestibular risk) but without the transition",
+        "canvas-confetti: create the cannon with { resize: true, useWorker: false, disableForReducedMotion: true } (option exists in vendor/canvas-confetti-1.9.3.mjs)"
+      ],
+      "no_in_app_toggle": "Follow the OS setting only (no new setting in this phase)."
+    },
+    "colorblind_mode": {
+      "setting": "Existing state.profile.colorblindCandles (keep the key for save compatibility). Label becomes 'Color-blind friendly charts' with helper text 'Blue/orange candles, hollow bearish candles, patterned stop zones'. Lives in the Profile settings (and the path rail toggle stays).",
+      "scope": "Applied by the ONE shared renderer (P3-04) to every chart: lesson chart_spotter and trade_setup/price_line, Chart Detective, Validation Lab, and any future evidence/episode chart.",
+      "rerender": "Changing the toggle re-renders the current view (and the open lesson exercise) immediately (CA-m2 'toggle does not re-render').",
+      "encodings_always_on": [
+        "Candles: bearish bodies hollow in colour-blind mode (fill = canvas, stroke 2); bullish filled. The OHLC label of each candle includes the word 'bullish', 'bearish' or 'unchanged'.",
+        "FVG boxes: BISI (bullish) solid 1 px border with label '▲ BISI'; SIBI (bearish) dashed border stroke-dasharray '4 3' with label '▼ SIBI'. Labels always shown, both modes.",
+        "Liquidity lines: BSL dashed '6 3' with right-end label 'BSL'; SSL dotted '1.5 3' with label 'SSL'.",
+        "Trade setup: stop (risk) zone filled with an SVG <pattern> of diagonal hatching in colour-blind mode, target (reward) zone plain fill; lines always labelled ENTRY / STOP LOSS / TAKE PROFIT with price.",
+        "Answer reveal: correct candle gets a label '✓ Answer' above it; the wrongly chosen candle gets '✗ Your pick'; MC options after check get a visible tag 'Correct answer' / 'Your answer' (not colour alone)."
+      ],
+      "palette": "design_tokens.chart_palette.colorblind; selection highlight #F3F4F6 in colour-blind mode because sky-400 vs blue-400 is only 1.19:1."
+    },
+    "targets": "All interactive targets >= 24x24 CSS px everywhere (WCAG 2.2 SC 2.5.8, G8); >= 44x44 for the tab bar, HUD hearts, lesson close, footer buttons, dialog buttons, price stepper buttons and candle hit areas on coarse pointers.",
+    "axe": "G8: 0 serious/critical axe-core violations on each view, the lesson overlay (each exercise type) and each dialog, at 1280x900 and 390x844."
+  },
+
+  "charts": {
+    "renderer": {
+      "module": "src/charts/candles-svg.js (DOM string builder via core/dom.js html``) + src/charts/scale.js [PURE] (price<->y, index<->x, tick snapping, label formatting).",
+      "api": "renderCandles({ id, bars, width, mode: 'select'|'price'|'view', overlays, levels, selectedIndex, reveal: {target, wrong}, colorblind, tick, title, description, labelFor }) -> { svg, meta }",
+      "viewbox": "width = container clientWidth in CSS px (rounded to a multiple of 8, clamped 300-720) so 1 SVG unit ~ 1 CSS px and font sizes are real pixels. Height: lessons clamp(round(width*0.6), 220, 320); Detective/Lab clamp(round(width*0.55), 240, 340). padR (price axis) 56 below 480 px width, else 74. Axis/label font-size >= 11 units, overlay labels >= 11, never smaller. A ResizeObserver on the chart container re-renders when the 8 px bucket changes (debounced 100 ms) and is disconnected on view change.",
+      "title_desc": "<svg role=\"group\" (select mode) or role=\"img\" (view mode) aria-labelledby=\"{id}-title\" aria-describedby=\"{id}-desc\"> with <title id=\"{id}-title\">{symbol} candlestick chart{, illustrative}</title> and <desc id=\"{id}-desc\">{n} candles from {first label} to {last label}; lowest low {min}, highest high {max}; overlays: {overlay labels}.</desc>. The description never reveals the answer, the target index or reveal bars before the answer is checked. Ids are unique per chart instance."
+    },
+    "candle_radiogroup": {
+      "applies_to": "chart_spotter exercises and the Chart Detective chart (mode 'select'). Lab chart is mode 'view' (role=img, no focus stops).",
+      "markup": "Candles wrapped in <g role=\"radiogroup\" aria-labelledby=\"exercise-prompt\" aria-describedby=\"{id}-desc\">; each candle '<g class=\"candle-group\" data-idx=\"i\" role=\"radio\" aria-checked=\"true|false\" tabindex=\"0|-1\" aria-label=\"...\">' (Detective keeps class det-candle). The prompt <h2> gets id=\"exercise-prompt\".",
+      "label_format": "'Candle {i+1} of {n}, {time}, open {o}, high {h}, low {l}, close {c}, {bullish|bearish|unchanged}'. {time}: if bar.t is a UTC epoch number, Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}) + ' ET'; if it is a legacy text label ('08:45', 'C3', 'Asia 1'), use it verbatim (do not add a time zone the content does not state). Prices formatted with the chart's precision (P3-07 data-driven formatPrice).",
+      "roving_tabindex": "Exactly one candle has tabindex=0: the checked one, else the first. All others -1. The group is one Tab stop.",
+      "keys": [
+        {"key": "ArrowRight / ArrowDown", "action": "move focus to the next candle and check it (wrap from last to first), per the ARIA APG radio-group pattern"},
+        {"key": "ArrowLeft / ArrowUp", "action": "previous candle, wrap"},
+        {"key": "Home / End", "action": "first / last candle"},
+        {"key": "Space", "action": "check the focused candle if not checked"},
+        {"key": "Enter", "action": "not handled by the group; it bubbles to the lesson keydown handler, which submits when an answer is selected (existing rule: Enter on BUTTON/A is left to the browser)"}
+      ],
+      "after_check": "Candles get aria-disabled=\"true\"; arrows still move focus (to read OHLC) but do not change the answer.",
+      "focus_visual": "assets/css/input.css: '.candle-group:focus { outline: none } .candle-group:focus-visible .candle-focus { stroke: #F3F4F6; stroke-width: 2; stroke-dasharray: 4 2; }' where .candle-focus is a full-height rect 2 units larger than the hit area, transparent by default. Selection keeps the solid sky (colour-blind: #F3F4F6 solid) rect plus a '▼' marker above the candle.",
+      "readout": "#chart-hover-readout shows 'Selected: {label}' and, while a candle has keyboard focus, 'Focused: {label}' so sighted keyboard users see OHLC too. Not a live region (the radio label already speaks).",
+      "rerender_focus": "After a re-render triggered by selection, focus is restored to the candle with the same data-idx (the current code re-renders the whole stage, which would drop focus)."
+    },
+    "touch_hit_areas": {
+      "rule": "Each candle's transparent hit rect spans the full plot height and the full pitch (plotW / n). Minimum pitch: 24 CSS px always; 44 CSS px when matchMedia('(pointer: coarse)') matches.",
+      "lesson_charts": "Legacy lesson charts have 5-6 candles; at 390 px (plotW ~ 270) pitch ~ 45 px and at 360 px (plotW ~ 240) ~ 40 px. If pitch < 44 on coarse pointers, reduce padR to 48 and padL to 8 before anything else; 40 px still passes the 24 px AA minimum.",
+      "long_series": "When n x minPitch > plotW (Detective live feed: 32 bars), the candle SVG is rendered at width n x minPitch + padL inside a scroller '<div class=\"overflow-x-auto overscroll-x-contain\" tabindex=\"-1\">' and the price axis is a separate narrow SVG pinned to the right edge (same yScale). Initial scrollLeft = scrollWidth (newest bars visible). Arrow-key focus moves call scrollIntoView({inline:'nearest', block:'nearest'}). The scroller keeps document scrollWidth equal to the viewport.",
+      "pointer_events": "Use 'pointerup' with a 10 px movement tolerance (so a horizontal pan in the scroller does not select a candle) and set 'touch-action: pan-x pan-y' on the SVG; no hover-only information."
+    },
+    "price_inputs": {
+      "applies_to": "trade_setup items (renamed price_line in P3-03): entry, stop loss, take profit.",
+      "markup": "Under the chart, a fieldset <fieldset><legend class=\"sr-only\">Trade levels</legend> with three rows. Each row: <label for=\"lvl-entry\">Entry price</label> <button type=\"button\" aria-label=\"Lower entry by one tick\">-</button> <input id=\"lvl-entry\" type=\"number\" inputmode=\"decimal\" step=\"{uiStep}\" min=\"{chart min}\" max=\"{chart max}\" aria-describedby=\"lvl-entry-hint lvl-snap-note\"> <button type=\"button\" aria-label=\"Raise entry by one tick\">+</button>. Same for 'Stop-loss price' (lvl-sl) and 'Take-profit price' (lvl-tp). Stepper buttons and inputs are h-11 (44 px); inputs 'w-full font-mono tabular-nums text-base' (16 px avoids iOS zoom-on-focus) with border #6B7280.",
+      "step": "uiStep = item.uiStep ?? item.tickSize (legacy field; P3-03 renames it), which content/legacy/policy.json requires to be a multiple of the instrument tick (ES/NQ 0.25). Display decimals = max(decimals(uiStep), chart precision).",
+      "snapping": "On 'change' (blur/Enter) and on chart taps: value = round(v / uiStep) x uiStep, then fixed to the step's decimals to remove float noise (e.g. 20021.37 -> 20021.25 with step 0.25). If the value changed, a polite note '#lvl-snap-note' says 'Rounded to 20,021.25 (step 0.25)'. Values outside [min,max] are clamped with the note 'Kept on the chart: 19,975.00'. Empty or non-numeric: aria-invalid=\"true\", inline error 'Enter a price', Check Answer disabled.",
+      "keys": "ArrowUp/ArrowDown change by one step (native number input). PageUp/PageDown change by 10 steps (custom keydown). The lesson keydown handler already ignores keys when an INPUT has focus, so Enter in an input commits the value but does not submit; Check Answer is reached with Tab.",
+      "chart_link": "The existing tap-on-chart flow stays: tapping sets the active level (step pills = which input is active) and fills the matching input. Typing redraws the line immediately ('input' event) without snapping; snapping happens on 'change'. The active input is highlighted on the chart line label.",
+      "rr_readout": "'R:R 1 : x.xx' pill with aria-live=\"polite\", recomputed on 'change'. The required minimum is shown from content/legacy/policy.json risk.min_rr_label ('1:2'), never typed into the UI code.",
+      "grading": "Unchanged rules (direction order, validRanges, minRR from policy). Grading reads the snapped numbers."
+    },
+    "keyboard_completion_acceptance": "Every chart exercise type can be completed without a pointer: chart_spotter via Tab to the radiogroup, arrows, Enter; trade_setup via Tab through the three inputs (type or arrow keys), Tab to Check Answer, Enter."
+  },
+
+  "implementation_order": [
+    {"step": 1, "task": "P3-05 foundations", "work": "focus-visible ring, contrast changes, reduced-motion block, lint guard; keep every test tier green."},
+    {"step": 2, "task": "P3-06", "work": "viewport meta, compact HUD, #mobile-tabbar + [data-tab] wiring + aria-current, page padding, sound switch in Profile; flip test_m11_no_horizontal_overflow_on_390px_phone to a passing test."},
+    {"step": 3, "task": "P3-05 dialogs", "work": "src/core/dialog.js; #modal-backdrop and #lesson-overlay become <dialog>; lesson shell flex layout with in-flow footer, --lesson-footer-h, visualViewport vars; per-dialog toast hosts; live regions; Escape/focus-return rules; flip test_m10_dialog_and_live_region_semantics."},
+    {"step": 4, "task": "P3-04", "work": "shared renderer with width-matched viewBox, title/desc, radiogroup candles, colour-blind everywhere, hit areas, long-series scroller, price inputs; flip test_m10_chart_spotter_candles_are_keyboard_focusable."}
+  ],
+
+  "acceptance_tests": [
+    {"id": "UX-T01", "tier": "e2e", "file": "tests/e2e/test_known_bugs.py", "what": "test_m11_no_horizontal_overflow_on_390px_phone loses its deferred xfail and passes (scrollWidth <= 390 and <= innerWidth)."},
+    {"id": "UX-T02", "tier": "e2e", "file": "tests/e2e/test_mobile.py (new)", "what": "At 390x844 and 360x740 (is_mobile, has_touch): for every tab and for the lesson overlay at each exercise type, document.documentElement.scrollWidth <= device width; #mobile-tabbar visible and the header nav hidden; each [data-tab] in the tab bar has a box >= 44x44 fully inside the viewport; clicking each reaches its view and sets aria-current=page on exactly one visible tab; the HUD pills are inside the viewport."},
+    {"id": "UX-T03", "tier": "e2e", "file": "tests/e2e/test_mobile.py", "what": "Lesson footer: after a wrong answer on u1_l1 at 360x740, #lesson-footer bottom <= visualViewport.height + 0.5, the last MC option can be scrolled so its bottom <= footer top, and --lesson-footer-h equals the footer's measured height within 1 px. Continue is clickable by pointer (no script dispatch)."},
+    {"id": "UX-T04", "tier": "e2e", "file": "tests/e2e/test_mobile.py", "what": "Dialogs at 390x844 and 360x740: honesty notice (first_run=True), Lesson Complete, Not Passed Yet, Out of Hearts: #modal-card box inside the viewport and its primary button visible without scrolling the page; the honesty acknowledge button is clickable by pointer."},
+    {"id": "UX-T05", "tier": "e2e", "file": "tests/e2e/test_known_bugs.py", "what": "test_m10_dialog_and_live_region_semantics passes (lesson overlay is <dialog>, #lesson-feedback-box role=status, #toast-container aria-live)."},
+    {"id": "UX-T06", "tier": "e2e", "file": "tests/e2e/test_a11y_dialogs.py (new)", "what": "Escape behaviours listed in accessibility.dialog_semantics.escape_cancel; focus returns to the opener or the fallback chain; focus is never on <body> after any close; nested modal over the lesson keeps the lesson inert and restores focus inside the lesson afterwards."},
+    {"id": "UX-T07", "tier": "e2e", "file": "tests/e2e/test_known_bugs.py + tests/e2e/test_charts_keyboard.py (new)", "what": "test_m10_chart_spotter_candles_are_keyboard_focusable passes; keyboard-only chart_spotter: Tab lands on one candle (tabindex 0), ArrowRight moves focus and aria-checked, Home/End work, Enter submits, the correct target gives 'Correct'. Each candle has an aria-label matching 'Candle \\d+ of \\d+, .*open .*high .*low .*close'."},
+    {"id": "UX-T08", "tier": "e2e", "file": "tests/e2e/test_charts_keyboard.py", "what": "Keyboard-only trade setup (u2_b1, u4_b1): type off-tick values, blur, the inputs show snapped values (multiples of 0.25) and the snap note; Check Answer by keyboard grades with the snapped numbers; PageUp moves 10 steps."},
+    {"id": "UX-T09", "tier": "e2e", "file": "tests/e2e/test_charts_keyboard.py", "what": "Colour-blind mode on: lesson chart, Detective and Lab charts all render bearish bodies with fill == canvas and the colour-blind palette; FVG labels contain '▲ BISI' / '▼ SIBI'; toggling re-renders without reload."},
+    {"id": "UX-T10", "tier": "e2e", "file": "tests/e2e/test_a11y_motion_contrast.py (new)", "what": "Context reduced_motion='reduce': .node-active-halo computed animation-name is 'none' and confetti is created with disableForReducedMotion; btn-danger computed background rgb(220, 38, 38); computed colour of locked lesson titles, #site-footer and the honesty source line is rgb(156, 163, 175); a contrast pass over visible text nodes on each view finds none below 4.5:1 (WCAG formula, effective background walked up the tree)."},
+    {"id": "UX-T11", "tier": "e2e", "file": "tests/e2e/test_axe.py (new, when axe-core licence is cleared per PLAN G8)", "what": "0 serious/critical axe violations on each view, lesson overlay per exercise type and each dialog at 1280x900 and 390x844."},
+    {"id": "UX-T12", "tier": "content", "file": "tests/content/test_lint.py", "what": "Bans text-gray-500/600/700 and sub-60 opacity utilities on text (regression_guard above)."},
+    {"id": "UX-T13", "tier": "unit", "file": "tests/unit/scale.test.js (new)", "what": "src/charts/scale.js: snapToStep (0.25, 0.0001, 1; float noise; negative), clamp, decimalsOf, candle label formatting (epoch -> ET via America/New_York incl. a DST date, legacy text labels verbatim), pitch/viewBox computation for widths 300/342/390/720 and n = 5, 6, 32."},
+    {"id": "UX-T14", "tier": "e2e", "file": "existing tests to update with the change", "what": "test_content_wiring.py::test_vault_about_button_reopens_the_notice (drop the 'items-center' class assertion; assert the dialog closed instead); conftest.py toast_text() reads all toast hosts; conftest helper tab(name) clicks the visible '[data-tab=name]' so mobile tests can use it."}
+  ],
+
+  "ledger_updates_expected_after_implementation": [
+    {"id": "CA-M10", "status": "fixed-unverified", "regression_test": "UX-T05, UX-T06, UX-T07, UX-T08"},
+    {"id": "CA-M11", "status": "fixed-unverified", "regression_test": "UX-T01, UX-T02, UX-T03, UX-T04"},
+    {"id": "CA-m2", "status": "fixed-unverified", "regression_test": "UX-T09"},
+    {"id": "CA-m6", "status": "fixed-unverified", "regression_test": "UX-T10, UX-T12"},
+    {"id": "CA-m7", "status": "fixed-unverified", "regression_test": "UX-T10"}
+  ],
+
+  "phone_testing_note": "tools/serve.sh binds 127.0.0.1 by default, which a phone cannot reach. For on-device testing run it with HOST=0.0.0.0 on a free port other than 8080 (e.g. 'HOST=0.0.0.0 bash tools/serve.sh 8123') on a trusted network, open http://<PC LAN IP>:8123/ on the phone, and stop it afterwards. Windows Firewall may prompt. Real-device iOS Safari / Android Chrome checks remain a human task (PLAN §7.4 Q17)."
+}

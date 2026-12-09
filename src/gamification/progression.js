@@ -81,7 +81,13 @@ export function applyLessonResult(state, attempt) {
   const accuracy = accuracyOf(correctCount, total);
   const passed = isPassingScore(accuracy, lesson, thresholds);
   const tier = masteryTier(accuracy);
-  const xp = lessonXp({ exerciseXpEarned, xpReward: lesson.xpReward, wrongCount, passed });
+  const prev = next.progression.completedLessons[lesson.id];
+  // A replay of an already-completed lesson pays only the exercise XP actually earned: no
+  // lesson reward, no flawless bonus, and no new badge stats (CA-m9, no farming).
+  const xp = prev
+    ? { exerciseXp: Math.max(0, Math.round(Number(exerciseXpEarned) || 0)), lessonReward: 0, flawlessBonus: 0,
+        total: Math.max(0, Math.round(Number(exerciseXpEarned) || 0)) }
+    : lessonXp({ exerciseXpEarned, xpReward: lesson.xpReward, wrongCount, passed });
 
   next.profile.xp += xp.total;
   next.progression.attemptLog.push({
@@ -89,7 +95,6 @@ export function applyLessonResult(state, attempt) {
   });
   next.progression.attemptLog = next.progression.attemptLog.slice(-ATTEMPT_LOG_LIMIT);
 
-  const prev = next.progression.completedLessons[lesson.id];
   let bossCleared = false;
   let unlockedUnitId = null;
   if (passed) {
@@ -99,9 +104,11 @@ export function applyLessonResult(state, attempt) {
       attempts: prev ? prev.attempts + 1 : 1,
       masteryTier: prev ? Math.max(prev.masteryTier, tier) : tier,
     };
-    for (const key of STAT_COUNTERS) next.stats[key] += Math.max(0, Math.floor(Number(statsDelta[key]) || 0));
-    const rr = Number(statsDelta.bestSetupRR) || 0;
-    if (rr > next.stats.bestSetupRR) next.stats.bestSetupRR = rr;
+    if (!prev) {
+      for (const key of STAT_COUNTERS) next.stats[key] += Math.max(0, Math.floor(Number(statsDelta[key]) || 0));
+      const rr = Number(statsDelta.bestSetupRR) || 0;
+      if (rr > next.stats.bestSetupRR) next.stats.bestSetupRR = rr;
+    }
 
     if (lesson.type === 'boss') {
       bossCleared = true;

@@ -1,7 +1,9 @@
 // Loads the legacy curriculum JSON (P2-08). The files were extracted mechanically
-// from the v0-legacy literals by tools/extract_content.py.
+// from the v0-legacy literals by tools/extract_content.py. Since P3-10 the running app reads
+// schemaVersion 2 (core/content-v2.js); this adapter keeps the pre-P3-10 shape reachable for
+// tests and for the converter's round-trip proof.
+//
 //   units.json  -> UNITS, guides.json -> LESSON_GUIDES, badges.json -> BADGES (without check functions)
-// Integration of P2-16 / P2-18 / P2-19 adds the copy and data the UI must not hard-code:
 //   legacy/notices.json  honesty notice, Vault banner/subtitle, calculator warning, footer,
 //                        illustrative-chart label, time label
 //   legacy/policy.json   one app-wide minimum R:R

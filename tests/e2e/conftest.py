@@ -213,7 +213,7 @@ class App:
 
     def wait_booted(self) -> None:
         """Since P2-08 the app fetches content/legacy/*.json (top-level await) before it
-        boots, and the load event does not wait for that. src/legacy/app.js sets
+        boots, and the load event does not wait for that. src/app/app.js sets
         <html data-app-boot="done|error"> once its boot code has run (also when boot
         throws), so wait for it before interacting."""
         self.page.wait_for_selector("#app-main", state="attached")
@@ -268,7 +268,7 @@ class App:
 
     def modal_text(self) -> str:
         loc = self.page.locator("#modal-card")
-        return loc.inner_text() if self.page.locator("#modal-backdrop").is_visible() else ""
+        return loc.inner_text() if self.page.locator("#app-dialog").is_visible() else ""
 
     def wait_modal(self, text: str) -> None:
         self.page.locator("#modal-card", has_text=text).wait_for(state="visible")

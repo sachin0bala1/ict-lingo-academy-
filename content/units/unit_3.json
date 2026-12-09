@@ -1,0 +1,336 @@
+{
+  "schemaVersion": 2,
+  "unit": {
+    "id": "unit_3",
+    "number": 3,
+    "title": "Time & Price: Killzones, PO3 & Macros",
+    "level": "Advanced",
+    "color": "amber",
+    "description": "Learn ICT's time vocabulary: killzones, macro and Silver Bullet windows in ET (New York), and the Power of 3 (AMD) / Judas swing. These are teaching conventions, not proven edges."
+  },
+  "lessons": [
+    {
+      "id": "u3_l1",
+      "kind": "standard",
+      "title": "ICT Killzones & Time-First Rule",
+      "icon": "🕒",
+      "xpReward": 30,
+      "guide": {
+        "summary": "ICT anchors its windows to New York local time, shown here as ET (New York) (UTC−5 in winter, UTC−4 while US daylight saving time is in effect). This app's killzone convention (app convention; variants exist): Asian Range (20:00–00:00), London Open (02:00–05:00), NY AM (07:00–11:00), London Close (10:00–12:00), NY PM (13:30–16:00). Other sources list variants: Asian 19:00–22:00 or 20:00–02:00, NY AM 07:00–10:00 or 07:00–09:00.",
+        "rules": [
+          "ICT convention: look for setups inside a killzone or macro window.",
+          "Some educators avoid the New York lunch period (this app uses 12:00–13:30 ET (New York); no source located for these exact times)."
+        ],
+        "invalidation": [
+          "ICT treats setups outside these windows as lower quality. That is a convention, not a tested fact: this app's own ES/NQ backtests of killzone timing found no measurable edge."
+        ],
+        "link": {"source": "S7", "label": "Backtrex: ICT Killzone Schedule (third-party, not affiliated with ICT)"},
+        "sources": [
+          "S7",
+          "S2",
+          "S11"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u3_l1_e1",
+          "type": "multiple_choice",
+          "prompt": "In this app's killzone convention (all times ET (New York); other sources list variants), which window is the NY AM Killzone?",
+          "options": [
+            {
+              "id": "a",
+              "text": "12:00–13:30 ET (New York)",
+              "why": "That is the New York lunch period, which many ICT educators avoid. No source was located for these exact times; it is not a killzone."
+            },
+            {
+              "id": "b",
+              "text": "20:00–00:00 ET (New York)",
+              "why": "That is the Asian Range / Asian Killzone in this app's convention."
+            },
+            {
+              "id": "c",
+              "text": "07:00–11:00 ET (New York) (includes the 09:30 NYSE open)",
+              "why": "Correct for this app's convention (S7). Some sources use 07:00–10:00 instead (S2, S11), so treat the exact edges as convention."
+            },
+            {"id": "d", "text": "02:00–05:00 ET (New York)", "why": "That is the London Open Killzone."}
+          ],
+          "correct": "c",
+          "sources": [
+            "S2",
+            "S7",
+            "S11"
+          ]
+        },
+        {
+          "id": "u3_l1_e2",
+          "type": "multiple_choice",
+          "prompt": "Some educators avoid the New York lunch period (this app shows it as 12:00–13:30 ET (New York); no source located for these exact times). You spot a textbook FVG + MSS on ES at 12:35 ET (New York). What does a trader who follows that time filter do?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Double your risk because nobody else is watching",
+              "why": "Doubling risk on a setup your own rules reject is the opposite of discipline."
+            },
+            {
+              "id": "b",
+              "text": "Skip it: the setup falls inside the lunch window that their time filter excludes",
+              "why": "That is what the filter says, but it is a teaching rule, not a tested fact, and no source was located for the exact 12:00–13:30 window. Intraday volume and volatility do follow time-of-day patterns (S18), yet this app's own ES/NQ backtests of killzone timing found no measurable edge."
+            },
+            {
+              "id": "c",
+              "text": "Enter immediately with no stop-loss",
+              "why": "Never trade without a stop-loss, especially outside Killzones."
+            },
+            {
+              "id": "d",
+              "text": "Switch to the 1-second chart to force an entry",
+              "why": "Forcing trades in dead zones is overtrading."
+            }
+          ],
+          "correct": "b",
+          "sources": [
+            "S18"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u3_l2",
+      "kind": "standard",
+      "title": "Power of 3 (AMD) & Judas Swing",
+      "icon": "🎭",
+      "xpReward": 30,
+      "guide": {
+        "summary": "Power of 3 (AMD) maps daily candle anatomy: Accumulation (Asian range), Manipulation / Judas Swing (London false move sweeping one side of Asia), and Distribution (NY true directional expansion).",
+        "rules": [
+          "Bullish day = OLHC (Open-Low-High-Close): London sweeps Asian Low, NY rallies.",
+          "Bearish day = OHLC (Open-High-Low-Close): London sweeps Asian High, NY drops."
+        ],
+        "invalidation": [
+          "If price displaces outside Asia and holds without reversing, treat it as a trend day rather than a Judas Swing."
+        ],
+        "link": {
+          "source": "S11",
+          "label": "theinnercircletraders.com: Power of 3 (third-party, not affiliated with ICT)"
+        },
+        "sources": [
+          "S11",
+          "S10"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u3_l2_e1",
+          "type": "sequence",
+          "prompt": "Order the 3 phases of a Bullish Power of 3 (OLHC) daily candle:",
+          "correctOrder": [
+            "Accumulation: Tight Asian Range consolidation (20:00–00:00 ET (New York))",
+            "Manipulation (Judas Swing): London Open sweeps Asian Low (SSL)",
+            "Distribution: NY expansion rallies above Asian High (BSL)"
+          ],
+          "explanation": "On a bullish day (Open-Low-High-Close), Asia accumulates, London manipulates downward (Judas Swing) to form the Low of Day, and NY distributes higher."
+        },
+        {
+          "id": "u3_l2_e2",
+          "type": "chart_spotter",
+          "prompt": "Asian Range is 1.2700–1.2720. Tap the London Open Judas Swing candle that sweeps Asian SSL (wick below 1.2700, body closes back inside the range) before the NY Distribution.",
+          "chart": {
+            "symbol": "GBP/USD · 15M session summary (selected bars, not consecutive)",
+            "candles": [
+              {"t": "Asia 1", "o": 1.2708, "h": 1.272, "l": 1.2702, "c": 1.2714},
+              {"t": "Asia 2", "o": 1.2714, "h": 1.2718, "l": 1.27, "c": 1.271},
+              {"t": "Lon 03:00", "o": 1.271, "h": 1.2712, "l": 1.2682, "c": 1.2704},
+              {"t": "Lon 03:30", "o": 1.2704, "h": 1.2726, "l": 1.2702, "c": 1.2724},
+              {"t": "NY 08:30", "o": 1.2724, "h": 1.2725, "l": 1.2708, "c": 1.2716},
+              {"t": "NY 09:30", "o": 1.2716, "h": 1.2758, "l": 1.2715, "c": 1.2754}
+            ],
+            "overlays": [
+              {"label": "Asian High / BSL (1.2720)", "price": 1.272, "style": "bsl"},
+              {"label": "Asian Low / SSL (1.2700)", "price": 1.27, "style": "ssl"}
+            ],
+            "dataProvenance": {"kind": "illustrative"}
+          },
+          "target": {"kind": "candle", "index": 2},
+          "statKey": "liquiditySpotted",
+          "explanation": "The 03:00 London candle is the Judas Swing: its wick runs the Asian Low (1.2700) down to 1.2682 and its body closes back inside the range at 1.2704, so by the Unit 1 rule it is a sweep, not a bearish BOS. The 03:30 candle then closes at 1.2724, above the Asian High (1.2720). These six candles are a session summary (selected 15M bars), not consecutive bars."
+        }
+      ]
+    },
+    {
+      "id": "u3_l3",
+      "kind": "standard",
+      "title": "Macro Times & Silver Bullet",
+      "icon": "🎯",
+      "xpReward": 30,
+      "guide": {
+        "summary": "Macro times are short windows from a commonly taught list (S1), in ET (New York): 02:33–03:00, 04:03–04:30, 08:50–09:10, 09:50–10:10, 10:50–11:10, 11:50–12:10, 13:10–13:40, 15:15–15:45. They are not hourly, and other sources list different times (S8). Silver Bullet windows are three commonly taught one-hour windows: London (03:00–04:00), NY AM (10:00–11:00) and NY PM (14:00–15:00) (S3, S7).",
+        "rules": [
+          "Wait for a liquidity sweep + FVG inside the 60-minute Silver Bullet window.",
+          "Do not force a trade once the window closes."
+        ],
+        "invalidation": [
+          "An FVG formed at 11:15 ET (New York) is outside the 10:00–11:00 NY AM Silver Bullet."
+        ],
+        "link": {
+          "source": "S1",
+          "label": "innercircletrader.net: ICT Macro Times (third-party, not affiliated with ICT)"
+        },
+        "sources": [
+          "S1",
+          "S3",
+          "S7",
+          "S8"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u3_l3_e1",
+          "type": "multiple_choice",
+          "prompt": "Which three one-hour windows (ET (New York)) are commonly taught as the ICT Silver Bullet windows?",
+          "options": [
+            {
+              "id": "a",
+              "text": "03:00–04:00 (London), 10:00–11:00 (NY AM), and 14:00–15:00 (NY PM)",
+              "why": "Correct. Third-party ICT sources agree on these three windows in New York time (S3, S7). They are a convention: this app's own backtest of the NY AM window on ES/NQ found no measurable edge."
+            },
+            {
+              "id": "b",
+              "text": "00:00–01:00, 06:00–07:00, and 18:00–19:00",
+              "why": "Those are outside the Silver Bullet execution hours."
+            },
+            {
+              "id": "c",
+              "text": "12:00–13:00 (NY Lunch) only",
+              "why": "12:00–13:00 is not one of the three commonly taught Silver Bullet windows."
+            },
+            {
+              "id": "d",
+              "text": "Any 60 minutes after a 50-pip move",
+              "why": "Silver Bullet windows are fixed to the clock, not arbitrary pip moves."
+            }
+          ],
+          "correct": "a",
+          "sources": [
+            "S3",
+            "S7"
+          ]
+        },
+        {
+          "id": "u3_l3_e2",
+          "type": "multiple_choice",
+          "prompt": "Which of these windows appears in the commonly taught ICT macro list (times in ET (New York))? Lists differ between sources.",
+          "options": [
+            {
+              "id": "a",
+              "text": "12:30–12:50",
+              "why": "Not in the commonly taught list; the nearest listed window is 11:50–12:10."
+            },
+            {
+              "id": "b",
+              "text": "09:50–10:10",
+              "why": "Correct. The commonly taught list (S1) has eight windows: 02:33–03:00, 04:03–04:30, 08:50–09:10, 09:50–10:10, 10:50–11:10, 11:50–12:10, 13:10–13:40, 15:15–15:45. They are not hourly: the London windows start at :33 and :03 and the two afternoon windows last 30 minutes. Another site lists different times (S8), so treat this as convention, not fact."
+            },
+            {
+              "id": "c",
+              "text": "06:50–07:10",
+              "why": "Not in the list. Macros are not an every-hour rule at ten to and ten past; there is no listed window between 04:30 and 08:50."
+            },
+            {
+              "id": "d",
+              "text": "21:50–22:10",
+              "why": "Not in the list. The commonly taught macros run from 02:33 to 15:45; none is listed in the evening."
+            }
+          ],
+          "correct": "b",
+          "sources": [
+            "S1",
+            "S8"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u3_boss",
+      "kind": "checkpoint",
+      "title": "Unit 3 Boss: Time & Price Execution",
+      "icon": "👑",
+      "xpReward": 70,
+      "guide": {
+        "summary": "Unit 3 practises reading the clock in ET (New York) alongside Power of 3 daily candle anatomy.",
+        "rules": [
+          "ICT treats the clock as a filter; this app's own ES/NQ backtests of time windows found no measurable edge, so learn the windows as vocabulary, not proof.",
+          "Never shift your chart time zone to justify an out-of-window trade."
+        ],
+        "invalidation": [
+          "Trading outside Killzones/Macros breaks the time-first rule."
+        ],
+        "link": {
+          "source": "S7",
+          "label": "Backtrex: Killzones & Silver Bullet (third-party, not affiliated with ICT)"
+        },
+        "sources": [
+          "S7",
+          "S3"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u3_b1",
+          "type": "multiple_choice",
+          "prompt": "Boss Challenge 1/2: You are waiting for a NY AM Silver Bullet (10:00–11:00 ET (New York)). An FVG forms at 11:18 ET (New York). What do you do?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Enter anyway and call it a Silver Bullet",
+              "why": "If it is outside 10:00–11:00 ET (New York), it is not a NY AM Silver Bullet."
+            },
+            {
+              "id": "b",
+              "text": "Move your chart to UTC to make it fit",
+              "why": "Changing the chart's display time zone does not change the New York time of the bar: 11:18 ET stays 11:18 ET."
+            },
+            {
+              "id": "c",
+              "text": "Pass on the setup: it formed outside the 10:00–11:00 ET (New York) Silver Bullet window",
+              "why": "Correct by the model's own rule: 11:18 is outside the window, so it is not a Silver Bullet setup."
+            },
+            {
+              "id": "d",
+              "text": "Fade the FVG automatically",
+              "why": "No-trade means staying flat, not blindly fading."
+            }
+          ],
+          "correct": "c"
+        },
+        {
+          "id": "u3_b2",
+          "type": "multiple_choice",
+          "prompt": "Boss Challenge 2/2: On a Bearish Power of 3 day (OHLC), what should London Open typically do?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Manipulate upward (Judas Swing) above the Asian High to sweep BSL before NY drops",
+              "why": "Exact! On a bearish day (Open-High-Low-Close), London engineers the High of Day above Asia before Distribution down."
+            },
+            {
+              "id": "b",
+              "text": "Sweep Asian Low and rally all day",
+              "why": "That describes a Bullish PO3 day (OLHC)."
+            },
+            {
+              "id": "c",
+              "text": "Stay completely flat until 16:00 ET (New York)",
+              "why": "London Open is the primary Manipulation window."
+            },
+            {
+              "id": "d",
+              "text": "Close the market for European lunch",
+              "why": "The London Open killzone is 02:00–05:00 ET (New York) in this app's convention; there is no 'European lunch' close."
+            }
+          ],
+          "correct": "a"
+        }
+      ]
+    }
+  ]
+}

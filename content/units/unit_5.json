@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 2,
+  "unit": {
+    "id": "unit_5",
+    "number": 5,
+    "title": "Risk Management & Expectancy",
+    "level": "All Levels · Essential",
+    "color": "rose",
+    "description": "Protect capital first. Master fixed-fractional futures sizing (ES/NQ/MES/MNQ), R-multiple expectancy and its sampling error, drawdown recovery maths, and correlation limits."
+  },
+  "lessons": [
+    {
+      "id": "u5_l1",
+      "kind": "standard",
+      "title": "Fixed Fractional & Futures Sizing",
+      "icon": "⚖️",
+      "xpReward": 30,
+      "guide": {
+        "summary": "Fixed-fractional sizing risks a constant percentage (e.g., 0.5%–1%) of current equity per trade. For CME futures: ES = $50/pt (MES = $5/pt), NQ = $20/pt (MNQ = $2/pt). Always round contract count DOWN.",
+        "rules": [
+          "Contracts = floor((Equity × Risk%) / (Stop Points × Point Value)).",
+          "Use Micros (MES/MNQ) when E-mini contracts exceed your dollar risk budget."
+        ],
+        "invalidation": [
+          "Never round up or tighten a structural stop just to fit extra contracts."
+        ],
+        "link": {"source": "S32", "label": "TakeProfitTrader blog (prop firm): Futures Position Sizing"},
+        "sources": [
+          "S32",
+          "S12"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u5_l1_e1",
+          "type": "multiple_choice",
+          "prompt": "You have a $50,000 account and risk 1% ($500) per trade. On E-mini S&P 500 (ES, $50/point), your structural stop-loss is 5.0 points away. How many ES contracts do you trade?",
+          "options": [
+            {
+              "id": "a",
+              "text": "5 ES contracts ($1,250 risk)",
+              "why": "5 ES contracts with a 5-point stop risks $1,250 (2.5%), more than double your 1% limit."
+            },
+            {
+              "id": "b",
+              "text": "2 ES contracts (5 pts × $50 = $250 risk/contract → $500 / $250 = 2)",
+              "why": "Exact! Contracts = (Equity × Risk%) / (Stop Points × Point Value) = $500 / $250 = 2 ES contracts."
+            },
+            {
+              "id": "c",
+              "text": "10 ES contracts ($2,500 risk)",
+              "why": "10 ES contracts risks $2,500 (5%). You would trade 20 Micro ES (MES, $5/pt) for $500 risk, not 10 ES."
+            },
+            {
+              "id": "d",
+              "text": "1 ES contract ($250 risk) only",
+              "why": "1 ES only uses 0.5% risk; 2 ES matches your exact 1% ($500) budget."
+            }
+          ],
+          "correct": "b"
+        },
+        {
+          "id": "u5_l1_e2",
+          "type": "multiple_choice",
+          "prompt": "On E-mini Nasdaq-100 (NQ, $20/point), your stop-loss is 12 points and your max risk is $400. What does fixed-fractional sizing dictate?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Round up to 2 NQ contracts ($480 risk)",
+              "why": "Rounding up breaches your $400 max risk rule by 20%."
+            },
+            {
+              "id": "b",
+              "text": "Tighten your structural stop from 12 pts to 8 pts just to fit 2 contracts",
+              "why": "Never move a structural stop inside liquidity just to force extra contracts."
+            },
+            {
+              "id": "c",
+              "text": "Trade 2 NQ and remove the stop-loss",
+              "why": "Trading without a stop-loss invites account ruin."
+            },
+            {
+              "id": "d",
+              "text": "1 NQ contract ($240 risk) or 8 Micro MNQ ($2/pt = $192, or 16 MNQ = $384) — always round down, never up",
+              "why": "Correct! $400 / (12 × $20 = $240) = 1.67 contracts (1.666…). Always round down (1 NQ) or use Micros (MNQ) so you never exceed max risk."
+            }
+          ],
+          "correct": "d"
+        }
+      ]
+    },
+    {
+      "id": "u5_l2",
+      "kind": "standard",
+      "title": "Expectancy & R-Multiples",
+      "icon": "📈",
+      "xpReward": 30,
+      "guide": {
+        "summary": "The expectancy formula E = (Win% × Avg Win R) − (Loss% × Avg Loss R) gives your average result per unit of risk. There is no official benchmark: one journal guide calls +0.2R to +0.8R per trade 'a common rule of thumb' and treats anything under 100 trades as preliminary (S14).",
+        "rules": [
+          "High win rate alone does not guarantee profit if losers are larger than winners.",
+          "Measure in R-multiples so strategies scale across any account size."
+        ],
+        "invalidation": [
+          "A small sample proves little: for a 40%-win, +2.5R/−1R system (the example in this lesson), even 50 trades still leave a 95% confidence interval that includes zero, so compute it (mean ± 1.96 × SD / √n) before trusting an edge."
+        ],
+        "link": {"source": "S14", "label": "JournalPlus (trading-journal vendor): Expectancy"},
+        "sources": [
+          "S14"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u5_l2_e1",
+          "type": "multiple_choice",
+          "prompt": "Using the expectancy formula E = (Win% × Avg Win R) − (Loss% × Avg Loss R), which trader actually makes more money over 100 trades?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Trader A: 65% Win Rate, 0.8R Avg Win, 1.2R Avg Loss",
+              "why": "Check the math: (0.65 × 0.8) − (0.35 × 1.2) = 0.52 − 0.42 = +0.10R, four times weaker than Trader B!"
+            },
+            {
+              "id": "b",
+              "text": "Trader B: 40% Win Rate, 2.5R Avg Win, 1.0R Avg Loss (+0.40R expectancy)",
+              "why": "Math wins! Trader B: (0.40 × 2.5) − (0.60 × 1.0) = +0.40R per trade. Trader A: (0.65 × 0.8) − (0.35 × 1.2) = +0.10R. Trader A would only fall to break-even if the average loss grew to about 1.49R (0.52 / 0.35)."
+            },
+            {
+              "id": "c",
+              "text": "Win rate alone determines profitability",
+              "why": "A high win rate with poor R:R or oversized losses can still have negative expectancy."
+            },
+            {
+              "id": "d",
+              "text": "Both make identical returns",
+              "why": "+0.40R vs +0.10R is a 4× difference in edge."
+            }
+          ],
+          "correct": "b"
+        },
+        {
+          "id": "u5_l2_e2",
+          "type": "multiple_choice",
+          "prompt": "Why should you measure expectancy in R-multiples rather than raw dollars?",
+          "options": [
+            {
+              "id": "a",
+              "text": "R-multiples hide losing trades from your journal",
+              "why": "Every loss is explicitly logged as -1.0R (or worse if slipped)."
+            },
+            {
+              "id": "b",
+              "text": "Brokers calculate commissions in R-multiples",
+              "why": "R-multiples are a risk-management metric, not a broker fee."
+            },
+            {
+              "id": "c",
+              "text": "R-multiples normalize performance independent of account size, so results from different accounts and position sizes are directly comparable",
+              "why": "Spot on! +0.40R means earning $0.40 for every $1.00 risked whether your account is $10,000 or $500,000."
+            },
+            {
+              "id": "d",
+              "text": "You only need 3 trades to confirm positive expectancy",
+              "why": "Three trades say almost nothing, and even 50 is not much: for a 40%-win, +2.5R/−1R system the 95% confidence interval for expectancy at 50 trades is about −0.08R to +0.88R, which still includes zero; about 71 trades are needed before the lower bound clears zero. One guide treats anything under 100 trades as preliminary (S14)."
+            }
+          ],
+          "correct": "c",
+          "sources": [
+            "S14"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u5_l3",
+      "kind": "standard",
+      "title": "Drawdown Asymmetry & Streaks",
+      "icon": "📉",
+      "xpReward": 30,
+      "guide": {
+        "summary": "Losses and gains are asymmetric: Gain Needed % = DD / (100 − DD) × 100. A 20% drawdown needs +25%; a 50% drawdown needs +100%. At a 55% loss rate a 10-loss streak has about a 29% chance within 300 trades and about 68% within 1,000; at 1% risk that streak costs 9.6%, vs. 40.1% at 5% risk.",
+        "rules": [
+          "Keep per-trade risk at 0.5%–1% to survive 10+ loss streaks.",
+          "Drawdown after n losses = 1 − (1 − risk)^n."
+        ],
+        "invalidation": [
+          "Increasing risk during a losing streak accelerates ruin."
+        ],
+        "link": {"source": "S33", "label": "TMGM Academy (broker): Drawdown Recovery Maths"},
+        "sources": [
+          "S33"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u5_l3_e1",
+          "type": "multiple_choice",
+          "prompt": "Because percentage losses and gains are asymmetric, if an account suffers a 50% drawdown, what percentage gain is required just to get back to breakeven?",
+          "options": [
+            {
+              "id": "a",
+              "text": "50% gain",
+              "why": "+50% on $5,000 only brings you to $7,500—still 25% below your peak."
+            },
+            {
+              "id": "b",
+              "text": "100% gain (doubling the remaining capital)",
+              "why": "Exact! Gain Needed % = DD / (100 - DD) × 100. Losing 50% of $10k leaves $5k; turning $5k back into $10k requires +100%."
+            },
+            {
+              "id": "c",
+              "text": "66.7% gain",
+              "why": "66.7% is the gain needed to recover from a 40% drawdown."
+            },
+            {"id": "d", "text": "25% gain", "why": "25% is the gain needed to recover from a 20% drawdown."}
+          ],
+          "correct": "b"
+        },
+        {
+          "id": "u5_l3_e2",
+          "type": "multiple_choice",
+          "prompt": "A 45% win-rate strategy has about a 29% chance of at least one 10-loss streak within 300 trades, and about 68% within 1,000 trades. Compare 10 consecutive losses at 1% risk vs. 5% risk:",
+          "options": [
+            {
+              "id": "a",
+              "text": "1% risk = 9.6% drawdown (needs 10.6% to recover); 5% risk = 40.1% drawdown (needs 67% to recover)",
+              "why": "Correct! Using 1 - (1 - r)^10, risking 1% keeps a 10-loss streak under 10%, while 5% risk puts you in a 40.1% hole."
+            },
+            {
+              "id": "b",
+              "text": "1% risk = 10% drawdown; 5% risk = 50% drawdown exactly",
+              "why": "Because fixed fractional scales down on remaining equity, it is 9.6% vs 40.1%—still devastating at 5%."
+            },
+            {
+              "id": "c",
+              "text": "10-loss streaks never happen to ICT strategies",
+              "why": "Long streaks are likely over large samples: at a 55% loss rate there is about a 68% chance of a 10-loss streak within 1,000 trades, whatever the strategy is called."
+            },
+            {
+              "id": "d",
+              "text": "5% risk recovers faster during a losing streak",
+              "why": "Higher risk deepens drawdowns exponentially and increases risk of ruin."
+            }
+          ],
+          "correct": "a"
+        }
+      ]
+    },
+    {
+      "id": "u5_l4",
+      "kind": "standard",
+      "title": "Correlation & Daily Loss Limits",
+      "icon": "🛑",
+      "xpReward": 30,
+      "guide": {
+        "summary": "ES and NQ (or EUR/USD and GBP/USD) move together during Killzones. Taking full 1% risk on both simultaneously doubles your effective risk on a single macro move. Pair correlation awareness with a hard -2R daily loss limit.",
+        "rules": [
+          "Split risk (0.5% + 0.5%) or trade only the stronger/weaker pair via SMT.",
+          "Stop trading for the day if you hit -2R."
+        ],
+        "invalidation": [
+          "Revenge trading after a -2R day breaks all statistical edge."
+        ],
+        "link": {"source": "S34", "label": "CME Group education: Trade & Risk Management"},
+        "sources": [
+          "S34"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u5_l4_e1",
+          "type": "multiple_choice",
+          "prompt": "Your max risk per trade is 1%. You see a Bullish 2022 Model on ES and an identical setup on NQ at 10:05 ET (New York). If you put 1% risk on ES AND 1% risk on NQ simultaneously, what is your true portfolio risk?",
+          "options": [
+            {
+              "id": "a",
+              "text": "~2% correlated risk on the same US equity index move—split 0.5% + 0.5% or pick the stronger asset via SMT",
+              "why": "Smart! ES and NQ are heavily positively correlated. Putting 1% on each doubles your effective exposure to one macro move."
+            },
+            {
+              "id": "b",
+              "text": "0% because they hedge each other",
+              "why": "Going long both ES and NQ compounds exposure, it does not hedge."
+            },
+            {
+              "id": "c",
+              "text": "1% total because they are different tickers",
+              "why": "Correlated assets move together during Killzones; treat combined exposure as one bet."
+            },
+            {
+              "id": "d",
+              "text": "You should always trade 3 correlated pairs at 2% each",
+              "why": "That creates 6% single-event risk!"
+            }
+          ],
+          "correct": "a"
+        },
+        {
+          "id": "u5_l4_e2",
+          "type": "sequence",
+          "prompt": "Order the institutional Daily Risk Protocol when you hit your -2R Daily Loss Limit:",
+          "correctOrder": [
+            "Close the losing trade at the pre-defined structural Stop-Loss",
+            "Stop trading for the day (hard -2R daily circuit breaker)",
+            "Log HTF bias, session, and execution errors in your journal",
+            "Return fresh at the next day's Killzone with normal 0.5%–1% size"
+          ],
+          "explanation": "A hard -2R daily circuit breaker eliminates revenge trading and protects your equity curve from emotional tilt."
+        }
+      ]
+    },
+    {
+      "id": "u5_boss",
+      "kind": "checkpoint",
+      "title": "Unit 5 Boss: Risk Management Mastery",
+      "icon": "👑",
+      "xpReward": 80,
+      "guide": {
+        "summary": "Risk Management Mastery: cut unit risk during drawdowns (the reported Turtle rule: 20% smaller units for every 10% of drawdown, S13) and judge expectancy with a confidence interval, not a single number.",
+        "rules": [
+          "Scale down unit risk during drawdowns: 1% → 0.8% after a 10% drawdown, → 0.64% after 20% (Turtle rule, S13).",
+          "Compute E = (Win% × AvgWin) − (Loss% × AvgLoss) and its 95% confidence interval; if the lower bound is below zero, the edge is not yet distinguishable from zero."
+        ],
+        "invalidation": [
+          "Martingale sizing or unlogged outlier losses destroy long-term compounding."
+        ],
+        "link": {"source": "S13", "label": "TurtleTrader.com: Drawdown Recovery"},
+        "sources": [
+          "S13",
+          "S14"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u5_b1",
+          "type": "multiple_choice",
+          "prompt": "Boss Challenge 1/2: You risk 1% per trade and are now in a 15% drawdown. The Turtle traders reportedly cut their trading unit by 20% for every 10% of drawdown. What does that rule suggest?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Double your risk to 2%–4% to win it back in one trade",
+              "why": "Martingale sizing during a drawdown is the #1 cause of blown accounts."
+            },
+            {
+              "id": "b",
+              "text": "Switch to 1-minute charts with 10x leverage",
+              "why": "Increasing frequency and leverage during a drawdown accelerates ruin."
+            },
+            {
+              "id": "c",
+              "text": "Widen stops without reducing contract size",
+              "why": "Wider stops with the same contracts increases dollar risk."
+            },
+            {
+              "id": "d",
+              "text": "Scale risk down to about 0.8% per trade (one 20% cut after the first 10% of drawdown) until equity recovers",
+              "why": "Correct. A 15% drawdown completes one 10% step, so 1% × (1 − 0.20) = 0.8%. This is a documented heuristic (S13), not an institutional standard; cutting further is a more conservative personal choice."
+            }
+          ],
+          "correct": "d",
+          "sources": [
+            "S13"
+          ]
+        },
+        {
+          "id": "u5_b2",
+          "type": "multiple_choice",
+          "prompt": "Boss Challenge 2/2: Over 50 Silver Bullet trades, you have 22 wins averaging +2.2R and 28 losses averaging -1.0R. What is your R-Expectancy?",
+          "options": [
+            {
+              "id": "a",
+              "text": "-0.12R — losing strategy because win rate is below 50%",
+              "why": "A win rate below 50% does not make a system lose: with +2.2R winners the sample expectancy is +0.408R."
+            },
+            {
+              "id": "b",
+              "text": "+1.20R per trade",
+              "why": "Remember to weight by Win% (0.44) and Loss% (0.56)."
+            },
+            {"id": "c", "text": "0.00R breakeven", "why": "0.968 − 0.56 = +0.408R."},
+            {
+              "id": "d",
+              "text": "+0.408R per trade: positive in this sample, but 50 trades cannot yet rule out zero",
+              "why": "Exact! Win% = 22/50 = 0.44; Loss% = 0.56. E = (0.44 × 2.2) − (0.56 × 1.0) = 0.968 − 0.56 = +0.408R. The 95% confidence interval is about −0.04R to +0.85R, so this sample cannot yet tell the edge apart from zero. There is no official benchmark; one guide calls +0.2R to +0.8R per trade a common rule of thumb (S14)."
+            }
+          ],
+          "correct": "d",
+          "sources": [
+            "S14"
+          ]
+        }
+      ]
+    }
+  ]
+}

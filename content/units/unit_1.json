@@ -1,0 +1,479 @@
+{
+  "schemaVersion": 2,
+  "unit": {
+    "id": "unit_1",
+    "number": 1,
+    "title": "Foundations: Liquidity & Market Structure",
+    "level": "Beginner",
+    "color": "emerald",
+    "description": "Learn where institutional orders rest (BSL/SSL), how inducement traps retail traders, and how to separate a wick sweep from a real BOS or MSS."
+  },
+  "lessons": [
+    {
+      "id": "u1_l1",
+      "kind": "standard",
+      "title": "Where Stops Hide (BSL & SSL)",
+      "icon": "💧",
+      "xpReward": 20,
+      "guide": {
+        "summary": "In ICT, liquidity means resting stop-loss and pending breakout orders clustered at obvious highs and lows. Buy-Side Liquidity (BSL) sits above Swing Highs, Equal Highs (EQH), and Previous Day High (PDH); Sell-Side Liquidity (SSL) sits below Swing Lows, Equal Lows (EQL), and Previous Day Low (PDL).",
+        "rules": [
+          "Institutions target BSL/SSL pools to find counterparties for large orders.",
+          "Look for clean Equal Highs (EQH) or Equal Lows (EQL) as prime magnets."
+        ],
+        "invalidation": [
+          "If price sweeps a level and closes with energetic displacement beyond it, treat it as trend expansion rather than a reversal sweep."
+        ],
+        "link": {
+          "source": "S25",
+          "label": "theinnercircletraders.com: Liquidity (third-party, not affiliated with ICT)"
+        },
+        "sources": [
+          "S25"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u1_l1_e1",
+          "type": "multiple_choice",
+          "prompt": "In ICT methodology, what does \"Liquidity\" actually refer to?",
+          "options": [
+            {
+              "id": "a",
+              "text": "High MACD histogram volume bars during consolidation",
+              "why": "Retail indicators like MACD do not define ICT liquidity. Liquidity is resting order pools above highs and below lows."
+            },
+            {
+              "id": "b",
+              "text": "The bid-ask spread charged by a retail broker",
+              "why": "Spread is transaction cost, whereas ICT liquidity refers to pools of resting stop and breakout orders."
+            },
+            {
+              "id": "c",
+              "text": "Resting stop-loss orders and pending breakout orders clustered at obvious highs and lows",
+              "why": "Correct! Institutions need counterparties to fill large positions, so algorithms seek resting buy-stops (BSL) and sell-stops (SSL)."
+            },
+            {
+              "id": "d",
+              "text": "Moving average crossovers on the 1-hour chart",
+              "why": "Moving averages are lagging indicators; ICT focuses on raw price levels where stops cluster (EQH, EQL, PDH, PDL)."
+            }
+          ],
+          "correct": "c"
+        },
+        {
+          "id": "u1_l1_e2",
+          "type": "chart_spotter",
+          "prompt": "Tap the candle that sweeps Sell-Side Liquidity (SSL) resting below the Equal Lows (1.0820).",
+          "chart": {
+            "symbol": "EUR/USD · 15M",
+            "candles": [
+              {"t": "08:00", "o": 1.0834, "h": 1.0838, "l": 1.082, "c": 1.0826},
+              {"t": "08:15", "o": 1.0826, "h": 1.0844, "l": 1.0824, "c": 1.084},
+              {"t": "08:30", "o": 1.084, "h": 1.0842, "l": 1.082, "c": 1.083},
+              {"t": "08:45", "o": 1.083, "h": 1.0836, "l": 1.0811, "c": 1.0828},
+              {"t": "09:00", "o": 1.0828, "h": 1.0852, "l": 1.0827, "c": 1.085},
+              {"t": "09:15", "o": 1.085, "h": 1.0864, "l": 1.0846, "c": 1.086}
+            ],
+            "overlays": [
+              {"label": "SSL / EQL (1.0820)", "price": 1.082, "style": "ssl"}
+            ],
+            "dataProvenance": {"kind": "illustrative"}
+          },
+          "target": {"kind": "candle", "index": 3},
+          "statKey": "liquiditySpotted",
+          "explanation": "The 08:45 candle wicks down to 1.0811, sweeping the Equal Lows at 1.0820 (triggering sell-stops) before closing back inside at 1.0828."
+        },
+        {
+          "id": "u1_l1_e3",
+          "type": "multiple_choice",
+          "prompt": "Where does Buy-Side Liquidity (BSL) rest on a price chart?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Below Swing Lows and Previous Day Low (PDL)",
+              "why": "Sell-Side Liquidity (SSL) rests below lows. Buy-Side Liquidity rests above highs."
+            },
+            {
+              "id": "b",
+              "text": "Strictly at the 50% midpoint of an Asian range",
+              "why": "The 50% midpoint is Equilibrium; liquidity pools sit at the range extremes (highs and lows)."
+            },
+            {
+              "id": "c",
+              "text": "Only at round psychological numbers ending in .00",
+              "why": "While round numbers can attract orders, BSL specifically clusters above structural highs (EQH, PDH, PWH)."
+            },
+            {
+              "id": "d",
+              "text": "Above Swing Highs, Equal Highs (EQH), and Previous Day High (PDH)",
+              "why": "Spot on! Short sellers place buy-stop losses above highs, and breakout buyers place buy-stop entries there."
+            }
+          ],
+          "correct": "d"
+        }
+      ]
+    },
+    {
+      "id": "u1_l2",
+      "kind": "standard",
+      "title": "Inducement vs. True POI",
+      "icon": "🪤",
+      "xpReward": 20,
+      "guide": {
+        "summary": "In ICT/SMC terminology, Inducement (IDM) is an obvious internal swing high or low (often the first pullback inside a leg) described as a trap: early traders enter there, and their stop-losses form a fresh pool just in front of the true Point of Interest (POI).",
+        "rules": [
+          "Wait for the internal inducement swing to be swept before entering at the deeper Order Block or FVG.",
+          "Ask yourself: where are early buyers/sellers hiding their stops?"
+        ],
+        "invalidation": [
+          "Entering on the first pullback before inducement is swept exposes your stop-loss to the institutional stop-run."
+        ],
+        "link": {
+          "source": "S26",
+          "label": "theinnercircletraders.com: Inducement (IDM) (third-party, not affiliated with ICT)"
+        },
+        "sources": [
+          "S26"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u1_l2_e1",
+          "type": "multiple_choice",
+          "prompt": "What is the purpose of Inducement (IDM) in Smart Money Concepts?",
+          "options": [
+            {
+              "id": "a",
+              "text": "An obvious internal swing engineered to entice early retail entries before sweeping their stops into the true institutional POI",
+              "why": "Exactly. Inducement baits impatient traders to enter early, creating fresh liquidity just ahead of the real Order Block or FVG."
+            },
+            {
+              "id": "b",
+              "text": "A signal to double your position size on the first pullback",
+              "why": "Entering aggressively on the first pullback before inducement is swept is how traders become the liquidity."
+            },
+            {
+              "id": "c",
+              "text": "A broker fee applied during high-volatility news releases",
+              "why": "Inducement is a price-action liquidity concept, not a fee."
+            },
+            {
+              "id": "d",
+              "text": "A guaranteed reversal pattern that never gets swept",
+              "why": "By definition, inducement is meant to be swept before the true move begins."
+            }
+          ],
+          "correct": "a"
+        },
+        {
+          "id": "u1_l2_e2",
+          "type": "chart_spotter",
+          "prompt": "Price is bullish. The true Bullish Order Block zone (1.2640–1.2652) formed before this window. Tap the internal Swing Low acting as Inducement (IDM) just above that zone.",
+          "chart": {
+            "symbol": "GBP/USD · 15M",
+            "candles": [
+              {"t": "07:00", "o": 1.2654, "h": 1.266, "l": 1.2653, "c": 1.2658},
+              {"t": "07:15", "o": 1.2658, "h": 1.2665, "l": 1.2656, "c": 1.2662},
+              {"t": "07:30", "o": 1.2662, "h": 1.2672, "l": 1.2654, "c": 1.2668},
+              {"t": "07:45", "o": 1.2668, "h": 1.2688, "l": 1.2666, "c": 1.2685},
+              {"t": "08:00", "o": 1.2685, "h": 1.2686, "l": 1.2642, "c": 1.2658},
+              {"t": "08:15", "o": 1.2658, "h": 1.2696, "l": 1.2656, "c": 1.2692}
+            ],
+            "overlays": [
+              {"label": "Bullish OB zone top (1.2652)", "price": 1.2652, "style": "ob"},
+              {"label": "Bullish OB zone bottom (1.2640)", "price": 1.264, "style": "ob"}
+            ],
+            "dataProvenance": {"kind": "illustrative"}
+          },
+          "target": {"kind": "candle", "index": 2},
+          "statKey": "liquiditySpotted",
+          "explanation": "The 07:30 candle's low (1.2654) is below both neighbouring lows (07:15: 1.2656; 07:45: 1.2666), so it is a 3-bar swing low sitting just above the Order Block zone: the Inducement. The 08:00 candle runs those stops (low 1.2642) into the OB zone (1.2640–1.2652) and closes back above the IDM low at 1.2658 before the 08:15 rally."
+        },
+        {
+          "id": "u1_l2_e3",
+          "type": "sequence",
+          "prompt": "Order the institutional inducement sequence from start to finish:",
+          "correctOrder": [
+            "Price forms an obvious internal swing low (Inducement)",
+            "Early retail buyers place stops below the internal low",
+            "Price sweeps Inducement into the deeper Bullish POI",
+            "Price displaces upward toward opposing BSL"
+          ],
+          "explanation": "Institutions engineer an internal swing (IDM), allow retail stops to build below it, sweep that liquidity into the true POI, and then expand."
+        }
+      ]
+    },
+    {
+      "id": "u1_l3",
+      "kind": "standard",
+      "title": "BOS vs. Liquidity Sweep",
+      "icon": "📐",
+      "xpReward": 20,
+      "guide": {
+        "summary": "A Break of Structure (BOS) confirms trend continuation only when a candle BODY closes beyond the prior structural swing. A wick-only poke that closes back inside the range is a Liquidity Sweep, not a BOS.",
+        "rules": [
+          "BOS = Candle body close beyond prior Swing High (uptrend) or Swing Low (downtrend).",
+          "Sweep = Wick pierces the level, body closes back inside.",
+          "Convention, not law: the cited page calls a body close beyond structure 'preferred', not mandatory."
+        ],
+        "invalidation": [
+          "A bullish BOS leg is invalidated if price closes a candle body below the protected Higher Low."
+        ],
+        "link": {
+          "source": "S27",
+          "label": "theinnercircletraders.com: Market Structure Shift vs Liquidity Grab (third-party, not affiliated with ICT)"
+        },
+        "sources": [
+          "S27"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u1_l3_e1",
+          "type": "multiple_choice",
+          "prompt": "How do you distinguish a valid Break of Structure (BOS) from a Liquidity Sweep?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A valid BOS requires a candle body close beyond the prior swing; a wick-only breach closing back inside is a sweep",
+              "why": "Correct! Body closes show acceptance and continuation; wick rejections closing back inside the range signal a stop-run (sweep)."
+            },
+            {
+              "id": "b",
+              "text": "Any 1-pip wick above a swing high counts as a confirmed BOS",
+              "why": "Treating wick-only pokes as BOS is a classic retail trap that leads to buying tops and selling bottoms."
+            },
+            {
+              "id": "c",
+              "text": "A BOS only occurs on the Weekly timeframe",
+              "why": "BOS and sweeps occur fractally across all timeframes (1M to Monthly)."
+            },
+            {
+              "id": "d",
+              "text": "A sweep always has higher volume than a BOS",
+              "why": "Volume is not the defining rule in ICT; candle body close vs. wick rejection is the structural criterion."
+            }
+          ],
+          "correct": "a"
+        },
+        {
+          "id": "u1_l3_e2",
+          "type": "chart_spotter",
+          "prompt": "Tap the exact candle that confirms a valid Bullish BOS with a body close above the 20,050 Swing High.",
+          "chart": {
+            "symbol": "NAS100 · 5M",
+            "candles": [
+              {"t": "09:30", "o": 20030, "h": 20050, "l": 20026, "c": 20046},
+              {"t": "09:35", "o": 20046, "h": 20053, "l": 20034, "c": 20038},
+              {"t": "09:40", "o": 20038, "h": 20044, "l": 20028, "c": 20032},
+              {"t": "09:45", "o": 20032, "h": 20048, "l": 20030, "c": 20045},
+              {"t": "09:50", "o": 20045, "h": 20068, "l": 20044, "c": 20064},
+              {"t": "09:55", "o": 20064, "h": 20076, "l": 20058, "c": 20072}
+            ],
+            "overlays": [
+              {"label": "Swing High (20,050)", "price": 20050, "style": "bsl"}
+            ],
+            "dataProvenance": {"kind": "illustrative"}
+          },
+          "target": {"kind": "candle", "index": 4},
+          "explanation": "Notice 09:35 only wicked above 20,050 (20,053) and closed back at 20,038. The 09:50 candle closed its body at 20,064 > 20,050, confirming the BOS."
+        }
+      ]
+    },
+    {
+      "id": "u1_l4",
+      "kind": "standard",
+      "title": "MSS & Displacement",
+      "icon": "⚡",
+      "xpReward": 25,
+      "guide": {
+        "summary": "A Market Structure Shift (MSS) signals an institutional reversal. Unlike a weak counter-trend poke, a valid MSS follows a Liquidity Sweep and features energetic Displacement candles that close beyond the opposing swing and leave behind a Fair Value Gap (FVG).",
+        "rules": [
+          "Sequence: Liquidity Sweep → Displacement → Body-Close MSS → FVG creation.",
+          "Large, clean-bodied candles confirm institutional sponsorship."
+        ],
+        "invalidation": [
+          "Slow, overlapping candles without an FVG fail the displacement test."
+        ],
+        "link": {
+          "source": "S27",
+          "label": "theinnercircletraders.com: Market Structure Shift vs Liquidity Grab (third-party, not affiliated with ICT)"
+        },
+        "sources": [
+          "S27"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u1_l4_e1",
+          "type": "multiple_choice",
+          "prompt": "What separates a high-probability Market Structure Shift (MSS) from a weak counter-trend break?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A slow 10-candle grind with overlapping wicks",
+              "why": "Slow overlapping price action indicates low conviction and consolidation, not institutional displacement."
+            },
+            {
+              "id": "b",
+              "text": "A single Doji candle at the swing high",
+              "why": "A Doji shows indecision, not energetic institutional displacement."
+            },
+            {
+              "id": "c",
+              "text": "Energetic Displacement candles that close beyond the opposing swing and leave a Fair Value Gap (FVG)",
+              "why": "Yes! Displacement proves institutional sponsorship. Slow, overlapping candles without an FVG fail the displacement test."
+            },
+            {
+              "id": "d",
+              "text": "Breaking structure during the Asian lunch dead zone",
+              "why": "Dead-zone breaks frequently fail; displacement after a liquidity sweep is key."
+            }
+          ],
+          "correct": "c"
+        },
+        {
+          "id": "u1_l4_e2",
+          "type": "chart_spotter",
+          "prompt": "C3 swept SSL below 1.0820. Tap the displacement candle that closes above C2's Swing High (1.0850) to confirm the Bullish MSS.",
+          "chart": {
+            "symbol": "EUR/USD · 5M",
+            "candles": [
+              {"t": "C1", "o": 1.083, "h": 1.0836, "l": 1.082, "c": 1.0824},
+              {"t": "C2", "o": 1.0824, "h": 1.085, "l": 1.0822, "c": 1.0842},
+              {"t": "C3", "o": 1.0842, "h": 1.0844, "l": 1.0812, "c": 1.0828},
+              {"t": "C4", "o": 1.0828, "h": 1.0848, "l": 1.0826, "c": 1.0846},
+              {"t": "C5", "o": 1.0846, "h": 1.0872, "l": 1.0845, "c": 1.0868},
+              {"t": "C6", "o": 1.0868, "h": 1.088, "l": 1.0862, "c": 1.0876}
+            ],
+            "overlays": [
+              {"label": "Swing High / MSS Level (1.0850)", "price": 1.085, "style": "bsl"},
+              {"label": "SSL (1.0820)", "price": 1.082, "style": "ssl"}
+            ],
+            "dataProvenance": {"kind": "illustrative"}
+          },
+          "target": {"kind": "candle", "index": 4},
+          "explanation": "C5 is a large-bodied bullish displacement candle closing at 1.0868 above C2's high (1.0850), confirming the Bullish MSS."
+        },
+        {
+          "id": "u1_l4_e3",
+          "type": "sequence",
+          "prompt": "Arrange the 4 steps of a confirmed Market Structure Shift:",
+          "correctOrder": [
+            "Liquidity Sweep of an obvious Swing High or Low",
+            "Energetic Displacement candle(s) in the opposite direction",
+            "Body close beyond the opposing structural swing (MSS)",
+            "Creation of a Fair Value Gap (FVG) for retracement entry"
+          ],
+          "explanation": "A textbook ICT reversal flows: Sweep → Displacement → Body-Close MSS → FVG creation."
+        }
+      ]
+    },
+    {
+      "id": "u1_boss",
+      "kind": "checkpoint",
+      "title": "Unit 1 Boss: Structure & Liquidity Mastery",
+      "icon": "👑",
+      "xpReward": 60,
+      "guide": {
+        "summary": "Unit 1 Mastery combines BSL/SSL mapping, wick-vs-body BOS verification, and post-sweep MSS with displacement.",
+        "rules": [
+          "Never confuse a wick sweep with a body-close BOS.",
+          "Always look for an opposing liquidity sweep before expecting an MSS."
+        ],
+        "invalidation": [
+          "Losing the protected structural swing invalidates the active trend leg."
+        ],
+        "link": {
+          "source": "S25",
+          "label": "theinnercircletraders.com: Liquidity (third-party, not affiliated with ICT)"
+        },
+        "sources": [
+          "S25",
+          "S27"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u1_b1",
+          "type": "chart_spotter",
+          "prompt": "Boss Challenge 1/3: Tap the candle that executes the Sell-Side Liquidity Sweep below 5880.00.",
+          "chart": {
+            "symbol": "ES · 15M (London Open)",
+            "candles": [
+              {"t": "02:00", "o": 5886, "h": 5894, "l": 5880, "c": 5890},
+              {"t": "02:15", "o": 5890, "h": 5896, "l": 5884, "c": 5888},
+              {"t": "02:30", "o": 5888, "h": 5890, "l": 5874, "c": 5883},
+              {"t": "02:45", "o": 5883, "h": 5898, "l": 5882, "c": 5897},
+              {"t": "03:00", "o": 5897, "h": 5908, "l": 5896, "c": 5906}
+            ],
+            "overlays": [
+              {"label": "SSL (5880)", "price": 5880, "style": "ssl"}
+            ],
+            "dataProvenance": {"kind": "illustrative"}
+          },
+          "target": {"kind": "candle", "index": 2},
+          "statKey": "liquiditySpotted",
+          "explanation": "The 02:30 candle dips to 5874 below 5880 SSL and closes back at 5883, trapping breakout sellers."
+        },
+        {
+          "id": "u1_b2",
+          "type": "multiple_choice",
+          "prompt": "Boss Challenge 2/3: Price wicks 4 pips above a Daily High and immediately closes back below it. What happened?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A confirmed Bullish BOS",
+              "why": "A BOS requires a candle body close beyond the level."
+            },
+            {
+              "id": "b",
+              "text": "A Mitigation Block",
+              "why": "A mitigation block is an order-block term (educators define it differently), not the name for a wick above a high that closes back below it."
+            },
+            {
+              "id": "c",
+              "text": "A Buy-Side Liquidity Sweep (not a confirmed BOS)",
+              "why": "Correct! Without a body close above the Daily High, it is a liquidity sweep."
+            },
+            {
+              "id": "d",
+              "text": "Equilibrium balance",
+              "why": "Daily Highs are external liquidity, not equilibrium."
+            }
+          ],
+          "correct": "c"
+        },
+        {
+          "id": "u1_b3",
+          "type": "multiple_choice",
+          "prompt": "Boss Challenge 3/3: When is a Bullish BOS invalidated?",
+          "options": [
+            {
+              "id": "a",
+              "text": "When price retraces 30% into the impulse leg",
+              "why": "Retracements are normal price delivery."
+            },
+            {
+              "id": "b",
+              "text": "When a single bearish candle forms on the 1M chart",
+              "why": "Minor pullbacks do not invalidate structural swings."
+            },
+            {
+              "id": "c",
+              "text": "During the London Close",
+              "why": "Session close alone does not invalidate structure."
+            },
+            {
+              "id": "d",
+              "text": "When price closes its body below the protected Higher Low that created the BOS",
+              "why": "Correct! Losing the protected structural swing invalidates the bullish continuation leg."
+            }
+          ],
+          "correct": "d"
+        }
+      ]
+    }
+  ]
+}

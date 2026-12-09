@@ -8,10 +8,9 @@ means a broken test (timeout, missing selector) shows up as FAILED, not XFAIL.
 Phase 2 scope: B1, B2, B3, B4, B5, M1-M6, M13, all fixed (now regular tests, still
 tagged with their ``ca`` marker): B1 (P2-12), B2 (P2-13), B3 and M4 (P2-10), B4 and M13
 (P2-06), B5 and M6 (P2-15), M1, M2, M3, M5 (P2-14; M2 hardened in Fixes Gate round 1, see
-test_qa_gate_findings.py). The M3 runtime shuffle is fixed here; the stored answer positions
-(tests/content/test_invariants.py::test_mc_answer_position_balance) stay an xfail for P3-10.
-``deferred=True`` marks repros for bugs scheduled after Phase 2: M11 (header overflow on a
-390 px phone, PLAN P3-06), M7, M8, M10, m14; select them with ``-m deferred``.
+test_qa_gate_findings.py).
+Phase 3 fixed M11 (P3-06), M7 (P3-07), M8 (P3-08) and the chart half of M10 (P3-04); those
+are regular tests now too. Only m14 (favicon) stays a strict xfail for Phase 4.
 """
 import datetime as dt
 import json
@@ -82,9 +81,11 @@ def test_b1_standard_lesson_below_60_percent_not_completed(app):
 def test_b2a_enter_after_mouse_click_does_not_restart_lesson(app):
     app.goto()
     app.open_lesson("u1_l1")          # legacy: focus stayed on the node behind the overlay
-    # Options are shuffled per attempt (M3 fix), so press the digit of a wrong option.
+    # Options are shuffled per attempt (M3 fix) and the correct id is content-driven: press the
+    # digit of an option that is not the correct one.
+    correct = U1_L1_CORRECT[0][1]
     wrong_key = app.page.eval_on_selector_all(
-        ".mc-opt-btn", "els => String(els.findIndex(e => e.dataset.optId !== 'a') + 1)")
+        ".mc-opt-btn", "(els, c) => String(els.findIndex(e => e.dataset.optId !== c) + 1)", correct)
     app.page.keyboard.press(wrong_key)  # select a wrong option
     app.page.keyboard.press("Enter")    # submit
     app.page.wait_for_timeout(200)
@@ -115,7 +116,7 @@ def test_b2b_finish_via_keyboard_awards_xp_once(app):
     app.open_lesson("u1_l1")
     app.page.evaluate("document.activeElement && document.activeElement.blur()")
     play(app, U1_L1_CORRECT[:2])
-    app.pick_option("b")
+    app.pick_option(U1_L1_CORRECT[2][1])
     app.submit()
     app.page.locator("#lesson-continue-btn").focus()
     app.page.keyboard.press("Enter")
@@ -401,8 +402,10 @@ def test_m6_empty_feed_response_does_not_crash(app):
 
 
 # =========================================================================== M11
-# Fix scheduled in P3-06 (mobile layout), so this stays a strict xfail through Phase 2.
-@known_bug("M11", "the header overflows a 390 px phone (document ~657 px wide)", deferred=True)
+# Fixed in P3-06 (was a strict xfail: the header overflowed a 390 px phone, document ~657 px
+# wide). Below sm the tabs are a bottom tab bar and the HUD is compact. More widths and the
+# reachability of every tab: tests/e2e/test_mobile_layout.py.
+@pytest.mark.ca("M11")
 def test_m11_no_horizontal_overflow_on_390px_phone(make_app):
     app = make_app(viewport={"width": 390, "height": 844}, device_scale_factor=2,
                    is_mobile=True, has_touch=True)
@@ -427,7 +430,8 @@ def test_m13_lesson_footer_background_is_opaque(app):
 
 
 # =========================================================================== deferred (after Phase 2)
-@known_bug("M7", "companion-script CSV timestamps render as '00-05:00' for every bar", deferred=True)
+# Fixed in P3-07 (was a strict xfail: companion-script CSV timestamps rendered as '00-05:00').
+@pytest.mark.ca("M7")
 def test_m7_yfinance_csv_time_labels(app):
     app.goto()
     app.tab("lab")
@@ -436,8 +440,8 @@ def test_m7_yfinance_csv_time_labels(app):
     assert "00-05:00" not in app.main_text()
 
 
-@known_bug("M8", "a limit entry far from price is filled immediately (+12.50R on a price never traded)",
-           deferred=True)
+# Fixed in P3-08 (was a strict xfail: a limit entry far from price was filled immediately).
+@pytest.mark.ca("M8")
 def test_m8_unreached_limit_entry_is_not_filled(app):
     app.goto()
     app.tab("lab")
@@ -450,8 +454,9 @@ def test_m8_unreached_limit_entry_is_not_filled(app):
     assert re.search(r"\b0 Trades", app.main_text()), "unfilled limit order produced a closed trade"
 
 
-@known_bug("M10", "lesson overlay/modal have no dialog semantics; feedback and toasts are not announced",
-           deferred=True)
+# Dialog/live-region half of M10 fixed in P3-05 (was a strict xfail: no dialog semantics,
+# feedback and toasts not announced). The chart half (focusable candles) is still open, below.
+@pytest.mark.ca("M10")
 def test_m10_dialog_and_live_region_semantics(app):
     app.goto()
     app.open_lesson("u1_l1")
@@ -465,7 +470,8 @@ def test_m10_dialog_and_live_region_semantics(app):
     assert a11y == {"dialog": True, "feedbackLive": True, "toastLive": True}, a11y
 
 
-@known_bug("M10", "chart-spotter candles have 0 keyboard-focusable elements", deferred=True)
+# Fixed in P3-04 (was a strict xfail: chart-spotter candles had no keyboard-focusable element).
+@pytest.mark.ca("M10")
 def test_m10_chart_spotter_candles_are_keyboard_focusable(app):
     app.goto()
     app.open_lesson("u1_l1")

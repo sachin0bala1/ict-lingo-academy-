@@ -65,11 +65,13 @@ body {
 .btn-sky:hover:not(:disabled) { filter: brightness(1.08); }
 
 .btn-danger {
-  background-color: #EF4444;
-  border-color: #DC2626;
-  border-bottom-color: #991B1B;
+  /* CA-m6: white on #EF4444 was 3.76:1; on #DC2626 it is 4.83:1 (WCAG AA 4.5:1). */
+  background-color: #DC2626;
+  border-color: #B91C1C;
+  border-bottom-color: #7F1D1D;
   color: #FFFFFF;
 }
+.btn-danger:hover:not(:disabled) { background-color: #B91C1C; }
 
 .btn-neutral {
   background-color: #1C2331;
@@ -108,6 +110,93 @@ body {
 ::-webkit-scrollbar-track { background: #0B0E14; }
 ::-webkit-scrollbar-thumb { background: #262F40; border-radius: 9999px; }
 ::-webkit-scrollbar-thumb:hover { background: #374357; }
+
+/* ---- App shell (P3-01 / P3-05 / P3-06) ---- */
+
+/* Skip link: hidden until it receives keyboard focus. */
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 60;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.75rem;
+  background: #10B981;
+  color: #052e16;
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+.skip-link:focus { top: 0.75rem; }
+
+/* Lesson player fills the visual viewport. 100vh first for browsers without dvh units;
+   100dvh follows the mobile URL bar, so the footer is never pushed below the screen. */
+.lesson-overlay {
+  height: 100vh;
+  height: 100dvh;
+}
+/* src/ui/shell.js sets --vvh / --vv-top from window.visualViewport (only at zoom 1), so the
+   footer stays above an on-screen keyboard in browsers that ignore interactive-widget. */
+.lesson-overlay.has-vvh {
+  height: var(--vvh);
+  top: var(--vv-top);
+}
+/* Toasts float above the lesson footer while the player is open (--lesson-footer-h is the
+   footer's measured height, written by a ResizeObserver in src/ui/shell.js). */
+html.lesson-open .toast-stack {
+  bottom: calc(var(--lesson-footer-h, 6rem) + 0.75rem);
+}
+
+/* While the lesson player or a dialog is open the page behind does not scroll
+   (no scroll bleed on touch screens). */
+html.overlay-open,
+html.overlay-open body { overflow: hidden; }
+
+/* Native <dialog> (src/ui/dialog.js): centred by the UA stylesheet; dim + blur behind. The
+   open dialog is a flex column no taller than the visual viewport, so a long body scrolls
+   while a pinned actions row (.modal-actions) stays visible. */
+.app-dialog {
+  margin: auto;
+  max-height: calc(100vh - 1.5rem);
+  max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+.app-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.app-dialog::backdrop {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+/* Visible keyboard focus everywhere (the dark theme hides the default ring on some controls). */
+:focus-visible {
+  outline: 2px solid #38BDF8;
+  outline-offset: 2px;
+}
+button:focus:not(:focus-visible) { outline: none; }
+
+/* Keyboard focus on a chart candle (P3-04): outline does not paint on SVG groups. */
+.candle-group:focus-visible { filter: drop-shadow(0 0 4px #38BDF8); outline: none; }
+
+/* Toast stack sits above the bottom tab bar on phones; toasts themselves never block taps. */
+.toast-stack > .toast { max-width: 28rem; }
+
+/* CA-m7: honour prefers-reduced-motion (pulsing halo, floating pill, slide-ups, transitions). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .float-pill,
+  .animate-slide-up { animation: none !important; }
+  /* the active lesson keeps a static ring instead of the pulse */
+  .node-active-halo {
+    animation: none !important;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.55) !important;
+  }
+}
 
 /* ---- Tailwind (was generated at runtime by cdn.tailwindcss.com/3.4.17) ---- */
 @tailwind base;

@@ -18,9 +18,9 @@ FIX = Path(__file__).resolve().parent / "fixtures"
 V2_KEY = "ictlingo:v2:state"
 V1_KEY = "ict_lingo_v1"
 BACKUP_KEY = "ictlingo:v2:unreadable-backup"
-# Single source of the hand-made-chart label: content/legacy/notices.json (integration step).
-ILLUSTRATIVE = json.loads((REPO / "content" / "legacy" / "notices.json").read_text(encoding="utf-8"))[
-    "notices"]["illustrative_chart_label"]["text"]
+# Single source of the hand-made-chart label: content/curriculum.json notices (v2).
+ILLUSTRATIVE = json.loads((REPO / "content" / "curriculum.json").read_text(encoding="utf-8"))[
+    "notices"]["items"]["illustrative_chart_label"]["text"]
 XSS_IMG = '<img src=x onerror="window.__xss=1">'
 
 CSP_RECORDER = """
@@ -32,7 +32,8 @@ document.addEventListener('securitypolicyviolation', (e) => {
 
 
 def units():
-    return json.loads((REPO / "content" / "legacy" / "units.json").read_text(encoding="utf-8"))
+    index = json.loads((REPO / "content" / "curriculum.json").read_text(encoding="utf-8"))
+    return [json.loads((REPO / "content" / entry["file"]).read_text(encoding="utf-8")) for entry in index["units"]]
 
 
 def first_all_mc_lesson():
@@ -44,6 +45,8 @@ def first_all_mc_lesson():
 
 
 def correct_option(ex):
+    if "correct" in ex:                     # v2 shape
+        return ex["correct"]
     return next(o["id"] for o in ex["options"] if o.get("isCorrect"))
 
 
@@ -116,8 +119,11 @@ def test_import_of_a_newer_schema_version_is_rejected(app, tmp_path):
 
 # =========================================================================== P2-11 escaping + CSP
 @pytest.mark.ca("M12")
-def test_csv_file_name_and_cells_render_as_text_in_detective_and_lab(app):
-    rows = ["Date,Open,High,Low,Close"] + [f"<i>a</i>,{100 + i},{102 + i},{99 + i},{101 + i}" for i in range(6)]
+def test_csv_file_name_renders_as_text_in_detective_and_lab(app):
+    """The untrusted file name is the string the CSV path renders (P3-07 now rejects bad
+    time cells before they can reach the DOM, so the file name carries the payload)."""
+    rows = ["Date,Open,High,Low,Close"]
+    rows += [f"2026-12-07 09:{i * 5:02d}:00,{100 + i},{102 + i},{99 + i},{101 + i}" for i in range(6)]
     payload = {"name": f"{XSS_IMG}.csv", "mimeType": "text/csv", "buffer": "\n".join(rows).encode()}
     app.goto()
     app.tab("detective")
@@ -125,15 +131,25 @@ def test_csv_file_name_and_cells_render_as_text_in_detective_and_lab(app):
     app.page.get_by_text("Imported CSV:").first.wait_for()
     assert XSS_IMG in app.main_text(), "file name should be shown literally"
     assert app.page.locator("#app-main img, #app-main i").count() == 0
-    assert "<i>a</i>" in app.page.locator("#detective-svg").text_content() or "<i>a</i>" in app.main_text()
 
     app.tab("lab")
     app.page.set_input_files("#lab-csv-file", files=[payload])
     app.page.locator("#lab-data-label", has_text="Imported CSV:").wait_for()
     assert XSS_IMG in app.page.locator("#lab-data-label").inner_text()
-    assert "Current Bar (<i>a</i>)" in app.main_text()
     assert app.page.locator("#app-main img, #app-main i").count() == 0
     assert app.page.evaluate("window.__xss") is None
+    assert app.errors() == []
+
+
+@pytest.mark.ca("M12")
+def test_invalid_csv_is_rejected_with_a_friendly_message(app):
+    bad = {"name": "bad.csv", "mimeType": "text/csv",
+           "buffer": b"Date,Open,High,Low,Close\n<i>a</i>,100,102,99,101\n"}
+    app.goto()
+    app.tab("lab")
+    app.page.set_input_files("#lab-csv-file", files=[bad])
+    app.page.get_by_text("Could not parse CSV").first.wait_for()
+    assert app.page.locator("#app-main img, #app-main i").count() == 0
     assert app.errors() == []
 
 

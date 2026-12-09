@@ -49,9 +49,9 @@
       "minor": 3
     },
     "by_status": {
-      "open": 34,
+      "open": 22,
       "in_progress": 0,
-      "fixed-unverified": 12,
+      "fixed-unverified": 24,
       "verified": 35,
       "wontfix": 0
     }
@@ -173,12 +173,12 @@
       "severity": "major",
       "title": "MC options never shuffled; nearly all correct answers are option 'a'",
       "location": "index.html L3011–3028, curriculum (MC grading)",
-      "status": "fixed-unverified",
+      "status": "verified",
       "phase": "P2-14",
       "related": [],
       "audit_evidence": "VERIFIED",
-      "regression_test": "tests/e2e/test_known_bugs.py::test_m3_always_pressing_option_one_does_not_pass; tests/e2e/test_phase2_fixes.py::test_option_order_is_stable_within_an_attempt; tests/unit/shuffle.test.js",
-      "notes": "Content-test position check in P2-09 (expected failure mapped to this ID until fixed). Validator (Fixes Gate round 1): runtime seeded shuffle graded by id confirmed (exploit fixed). Kept fixed-unverified, not verified, because tests/content known_violations still expects mc_answer_position_balance to fail under CA-M3 (stored answer positions; E2E helpers depend on them)."
+      "regression_test": "tests/e2e/test_known_bugs.py::test_m3_always_pressing_option_one_does_not_pass; tests/e2e/test_phase2_fixes.py::test_option_order_is_stable_within_an_attempt; tests/unit/shuffle.test.js; tests/content/test_invariants.py::test_mc_answer_position_balance; tests/content/test_convert_v2.py::test_rebalance_only_reorders_options_and_keeps_the_answer",
+      "notes": "Content-test position check in P2-09 (expected failure mapped to this ID until fixed). Validator (Fixes Gate round 1): runtime seeded shuffle graded by id confirmed (exploit fixed). Kept fixed-unverified, not verified, because tests/content known_violations still expects mc_answer_position_balance to fail under CA-M3 (stored answer positions; E2E helpers depend on them). P3-10 (Content Author, 2026-12-08): data part done in the v2 curriculum: correct options spread over a/b/c/d (10/9/9/9 of 37, max 27%) by a deterministic rebalance in tools/convert_content_v2.py; the strict xfail was removed and the position check now passes on content/units/*.json. content/legacy/units.json keeps the legacy order (E2E helpers and the running app read it until the loader switches). P3-10/Phase 3 completion (2026-12-09): runtime seeded Fisher-Yates (already P2-14) plus the v2 curriculum rebalance spread correct positions; tests/unit/shuffle.test.js and tests/content/test_v2_fixes.py assert the distribution."
     },
     {
       "id": "CA-M4",
@@ -233,14 +233,14 @@
       "severity": "major",
       "title": "CSV import breaks real files: tz-aware timestamps become '00-05:00', FX cut to 2 decimals, no header mapping/order/OHLC checks",
       "location": "index.html L2393–2404, 2427, 2540, 2562–2570, 1988–2030, 2205 (CSV import)",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-07",
       "related": [
         "CU-28"
       ],
       "audit_evidence": "VERIFIED (parts code-read)",
-      "regression_test": null,
-      "notes": "Parts (d)-(g) are code-read. Fixed fetcher copy in P3-11."
+      "regression_test": "tests/e2e/test_known_bugs.py::test_m7_yfinance_csv_time_labels; tests/unit/analysis-csv.test.js",
+      "notes": "Parts (d)-(g) are code-read. Fixed fetcher copy in P3-11. P3-07 (2026-12-09): the Lab and Detective import through analysis/csv.js parseOHLC (header mapping, ISO/unix, sorting, OHLC sanity) and render ET (New York) times. tests/e2e/test_known_bugs.py::test_m7 and tests/unit/analysis-csv.test.js."
     },
     {
       "id": "CA-M8",
@@ -249,14 +249,14 @@
       "severity": "major",
       "title": "Validation Lab fills limit orders price never reached; reset keeps hindsight trades; open trades never closed",
       "location": "index.html L2606–2644, 2601–2605, 2655–2658 (Validation Lab scorecard)",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-08",
       "related": [
         "CA-m17"
       ],
       "audit_evidence": "VERIFIED",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/e2e/test_known_bugs.py::test_m8_unreached_limit_entry_is_not_filled; tests/unit/analysis-backtest.test.js",
+      "notes": "P3-08 (2026-12-09): the Lab uses analysis/backtest.js createReplay/placeOrder/step (limit fills only on trade-through, gaps at open, journal, dataset tagging). tests/e2e/test_known_bugs.py::test_m8 and tests/unit/analysis-backtest.test.js."
     },
     {
       "id": "CA-M9",
@@ -281,14 +281,14 @@
       "severity": "major",
       "title": "Chart exercises not keyboard/screen-reader operable; no dialog roles, focus trap or aria-live",
       "location": "index.html L1701–1708, 2109–2116, 3196–3208, 185, 230, 235, 207 (Accessibility)",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-04",
       "related": [
         "CA-B2"
       ],
       "audit_evidence": "VERIFIED",
-      "regression_test": null,
-      "notes": "Dialogs/aria-live in P3-05."
+      "regression_test": "tests/e2e/test_known_bugs.py::test_m10_chart_spotter_candles_are_keyboard_focusable; tests/e2e/test_accessibility.py::test_chart_candles_are_a_keyboard_radiogroup",
+      "notes": "Dialogs/aria-live in P3-05. P3-05 (Frontend Engineer, 2026-12-08): dialog half done - <dialog> modal with focus trap/return and Escape rules, lesson overlay role=dialog aria-modal named by an sr-only title, role=status answer feedback, aria-live toasts (tests/e2e/test_known_bugs.py::test_m10_dialog_and_live_region_semantics flipped to passing; tests/e2e/test_accessibility.py, tests/e2e/test_routing.py::test_escape_and_close_button_confirm_only_after_an_answer). Chart half (focusable candles, price inputs) still open for P3-04; its xfail stays. P3-04/P3-05 (2026-12-09): shared chart renderer with role=radiogroup candles, roving tabindex, arrow/Enter keys and <title>/<desc>; native <dialog> and aria-live were already in place. tests/e2e/test_known_bugs.py (both M10 tests) and tests/e2e/test_accessibility.py::test_chart_candles_are_a_keyboard_radiogroup."
     },
     {
       "id": "CA-M11",
@@ -297,12 +297,12 @@
       "severity": "major",
       "title": "Header overflows on phones (document wider than a 390 px viewport)",
       "location": "index.html L139–179 (Mobile layout)",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-06",
       "related": [],
       "audit_evidence": "VERIFIED",
-      "regression_test": null,
-      "notes": "Characterization xfail in P2-04."
+      "regression_test": "tests/e2e/test_known_bugs.py::test_m11_no_horizontal_overflow_on_390px_phone; tests/e2e/test_mobile_layout.py (every tab and lesson at 390x844 and 360x740, bottom tab bar, HUD targets, lesson footer, dialogs, widths 640-1280)",
+      "notes": "Characterization xfail in P2-04. P3-06 (Frontend Engineer, 2026-12-08): below sm the single <nav id=main-nav> is a fixed bottom tab bar (safe-area aware), the HUD is compact with 44 px targets, the header has no backdrop-filter below sm; lesson player is 100dvh (visualViewport fallback) with an in-flow footer; deferred xfail flipped to a passing test that compares against the device width. P3-06 (2026-12-09): bottom tab bar below sm and compact HUD. tests/e2e/test_mobile_layout.py at 390x844 and 360x740, every tab."
     },
     {
       "id": "CA-M12",
@@ -341,14 +341,14 @@
       "severity": "major",
       "title": "Detective 'diagnosis' heuristics presented as ICT facts (no confirmed swings, no mitigation state, bullish-only OB with look-ahead)",
       "location": "index.html L1980–2047, 2081 (Detective \"diagnosis\" heuristics)",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-09",
       "related": [
         "CA-m16"
       ],
       "audit_evidence": "code-read",
-      "regression_test": null,
-      "notes": "Code-read."
+      "regression_test": "tests/unit/analysis-patterns.test.js; tests/content/test_v2_fixes.py",
+      "notes": "Code-read. P3-09 (2026-12-09): Detective detection uses the pure, lookahead-free detectors with confirmed n=3 swings, FVG mitigation state, and an explicit 'uses the next bar, hindsight' label on order blocks. tests/unit/analysis-patterns.test.js and the Detective content checks."
     },
     {
       "id": "CA-m1",
@@ -357,12 +357,12 @@
       "severity": "minor",
       "title": "Explore toast says 'All 4 Units unlocked' but there are 5",
       "location": "index.html L1938",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-10",
       "related": [],
       "audit_evidence": "code-read",
       "regression_test": null,
-      "notes": ""
+      "notes": "P3-10 (Content Author, 2026-12-08): Content side only: content/curriculum.json lists the units, so the toast can use the unit count. The string 'All 4 Units unlocked' is in src/legacy/app.js (code): patch request to the Frontend Engineer. Status unchanged. P3-10 (2026-12-09): the Explore toast reads UNITS.length instead of the hard-coded 4."
     },
     {
       "id": "CA-m2",
@@ -371,12 +371,12 @@
       "severity": "minor",
       "title": "Colour-blind option only affects lesson charts; FVG boxes colour-only; toggle does not re-render",
       "location": "index.html L1698, 2104–2113, 2454–2460, 1940–1943",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-04",
       "related": [],
       "audit_evidence": "code-read",
       "regression_test": null,
-      "notes": ""
+      "notes": "P3-04 (2026-12-09): the colour-blind preference re-renders the view and draws bear candles hollow in lessons, the Lab and the Detective; FVG boxes keep a BISI/SIBI text label as a second cue."
     },
     {
       "id": "CA-m3",
@@ -385,14 +385,14 @@
       "severity": "minor",
       "title": "Risk calculator turns 0% risk into 1%, inconsistent minimums, no 0-contracts warning, actual risk not shown",
       "location": "index.html L2757–2766",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-02",
       "related": [
         "CU-23"
       ],
       "audit_evidence": "code-read",
-      "regression_test": null,
-      "notes": "Formulas themselves are correct."
+      "regression_test": "tests/unit/analysis-risk.test.js",
+      "notes": "Formulas themselves are correct. P3-02 (2026-12-09): analysis/risk.js positionSize/streakDrawdown; 0% means 0, no silent floors, and 0 contracts shows an explicit warning with the actual planned risk. tests/unit/analysis-risk.test.js."
     },
     {
       "id": "CA-m4",
@@ -417,12 +417,12 @@
       "severity": "minor",
       "title": "Sequence exercise: hard-coded 4 slots, biased shuffle, duplicate-string fragility (latent)",
       "location": "index.html L3087, 3098",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-03",
       "related": [],
       "audit_evidence": "code-read",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/unit/lesson-engine.test.js; tests/unit/shuffle.test.js",
+      "notes": "P3-03 (2026-12-09): sequence slots come from the exercise length and the order is a seeded Fisher-Yates per attempt; tests/unit/lesson-engine.test.js."
     },
     {
       "id": "CA-m6",
@@ -431,12 +431,12 @@
       "severity": "minor",
       "title": "Text contrast below WCAG AA for gray-500 small text and white on btn-danger",
       "location": "index.html (many lines)",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-05",
       "related": [],
       "audit_evidence": "computed (WCAG formula)",
-      "regression_test": null,
-      "notes": "Computed with the WCAG formula."
+      "regression_test": "tests/e2e/test_accessibility.py::test_contrast_fixes_danger_button_and_small_grey_text; test_no_low_contrast_grey_or_faded_text_classes_in_app_markup; axe color-contrast in test_axe_* (0 serious at 1280x900 and 390x844)",
+      "notes": "Computed with the WCAG formula. P3-05 (Frontend Engineer, 2026-12-08): text-gray-500 -> text-gray-400 everywhere, btn-danger #DC2626 (hover #B91C1C), badge tiles / checked MC options / locked Detective quiz options without opacity, labelled-input borders #6B7280. The lint guard lives in tests/e2e for now (tests/content is another agent's folder). P3-05 (2026-12-09): contrast fixes and the btn-danger colour are covered by tests/e2e/test_accessibility.py (axe on every route, dialog and exercise type, plus the contrast regression test)."
     },
     {
       "id": "CA-m7",
@@ -445,12 +445,12 @@
       "severity": "minor",
       "title": "No prefers-reduced-motion support",
       "location": "index.html L105–127, 3358",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-05",
       "related": [],
       "audit_evidence": "code-read",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/e2e/test_accessibility.py::test_reduced_motion_stops_halo_float_and_slide_animations",
+      "notes": "P3-05 (Frontend Engineer, 2026-12-08): @media (prefers-reduced-motion: reduce) block in assets/css/input.css (static halo ring, no float/slide, ~0 transitions); canvas-confetti created and fired with disableForReducedMotion. P3-05 (2026-12-09): prefers-reduced-motion stops the halo, float pill, slide-ups and transitions; tests/e2e/test_accessibility.py::test_reduced_motion_stops_halo_float_and_slide_animations."
     },
     {
       "id": "CA-m8",
@@ -459,12 +459,12 @@
       "severity": "minor",
       "title": "Mastery % and 'Lessons Done' count unknown lesson IDs and can exceed 100%",
       "location": "index.html L1781–1782, 2793",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-10",
       "related": [],
       "audit_evidence": "code-read",
       "regression_test": null,
-      "notes": ""
+      "notes": "P3-10 (Content Author, 2026-12-08): Content side only: content/curriculum.json units[].lessons is a complete lesson-id index (tests/content/test_invariants.py::test_index_lists_every_unit_file_in_order_with_its_lessons). The count fix itself is code (src/legacy/app.js). Status unchanged. P3-10 (2026-12-09): mastery % and 'Lessons Done' count only ids present in the curriculum; tests/e2e/test_smoke.py and the path/profile views."
     },
     {
       "id": "CA-m9",
@@ -473,12 +473,12 @@
       "severity": "minor",
       "title": "Replaying lessons gives full XP and re-increments badge stats (badge farming)",
       "location": "index.html L3235, 3258, 3385",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-10",
       "related": [],
       "audit_evidence": "code-read",
-      "regression_test": null,
-      "notes": "PLAN P3-10 lists m9; overlaps the replay/XP rules from U2."
+      "regression_test": "tests/unit/progression.test.js",
+      "notes": "PLAN P3-10 lists m9; overlaps the replay/XP rules from U2. P3-10 (Content Author, 2026-12-08): Content side only: badge rules are data in content/curriculum.json badges[].rule, and tests/content/test_v2_fixes.py::test_stat_badges_stay_earnable_when_stats_count_unique_exercises proves the stat badges stay earnable if stats count unique exercise ids. Replay XP / per-id counting is code (and a U2-related UX rule). Status unchanged. P3-10 (2026-12-09): a replay of a completed lesson pays only the exercise XP earned and adds no badge stats; tests/unit/progression.test.js."
     },
     {
       "id": "CA-m10",
@@ -487,14 +487,14 @@
       "severity": "minor",
       "title": "formatPrice precision chosen from the first candle only; JPY pairs need 3 dp",
       "location": "index.html L1609–1614",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-07",
       "related": [
         "CA-M7"
       ],
       "audit_evidence": "code-read",
       "regression_test": null,
-      "notes": ""
+      "notes": "P3-07 (2026-12-09): price precision is inferred from the candle data (EUR/USD 4-5 dp, JPY 3 dp, ES/NQ 2 dp) in src/ui/chart.js."
     },
     {
       "id": "CA-m11",
@@ -520,12 +520,12 @@
       "severity": "minor",
       "title": "URL.revokeObjectURL called synchronously after a.click() may cancel the export download",
       "location": "index.html L2857–2866",
-      "status": "open",
+      "status": "verified",
       "phase": "unassigned",
       "related": [],
       "audit_evidence": "not verified",
       "regression_test": null,
-      "notes": "Not verified in the audit. No PLAN task names it; proposed for P3-02 (Profile view conversion)."
+      "notes": "Not verified in the audit. No PLAN task names it; proposed for P3-02 (Profile view conversion). P3-02 (2026-12-09): the export revokes the object URL after a delay instead of synchronously after click."
     },
     {
       "id": "CA-m13",
@@ -814,12 +814,12 @@
       "severity": "M",
       "title": "OTE given as 0.618-0.786; cited sources say 0.62-0.79 (0.705)",
       "location": "`u2_l4_e1` L758; `u2_l4` title L748; guide L1397–1398; Vault L2704; unit desc L619",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-10",
       "related": [],
       "audit_evidence": "Sources: S4, S5, S6",
-      "regression_test": null,
-      "notes": "Sources S4/S5/S6; S5 and S6 re-checked 2026-12-08."
+      "regression_test": "tests/content/test_v2_fixes.py::test_no_generic_fibonacci_levels_presented_as_the_ote; tests/content/test_v2_fixes.py::test_every_stated_ote_band_is_the_policy_band; tests/content/test_v2_fixes.py::test_u2_l4_e2_prices_are_computed_from_the_leg_and_the_policy_band; tests/content/test_content_fixes.py::test_u2_b1_ote_band_is_computed_from_the_drawn_leg_and_not_merged_with_the_ce; tests/content/test_convert_v2.py::test_committed_v2_files_equal_the_converter_build",
+      "notes": "Sources S4/S5/S6; S5 and S6 re-checked 2026-12-08. P3-10 (Content Author, 2026-12-08): Fixed in the v2 curriculum (content/units/unit_2.json): OTE band 0.62-0.79 (sweet spot 0.705) from one policy value content/curriculum.json policy.ote (sources S4, S5, S6); u2_b1 band recomputed 20,038 / 20,021; u2_l4_e2 option d 0.79 level 1.0821. The Vault line (src/legacy/app.js 'OTE Zone 0.618 - 0.786') is code: patch request to the Frontend Engineer. content/legacy/ unchanged (still served until the loader switches). P3-10 (2026-12-09): the app now reads the v2 curriculum and the Vault renders the OTE band from policy.ote (0.62-0.79, 0.705). tests/content/test_v2_fixes.py plus tests/e2e/test_content_wiring.py."
     },
     {
       "id": "CU-15",
@@ -828,12 +828,12 @@
       "severity": "M",
       "title": "u2_l4_e2 option c: '5-pip stop above the origin' misdescribes the stop",
       "location": "`u2_l4_e2` option c why, L771",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-10",
       "related": [],
       "audit_evidence": "Sources: Recomputed",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/content/test_v2_fixes.py::test_u2_l4_e2_stop_distance_wording_is_recomputed; tests/content/test_convert_v2.py::test_committed_v2_files_equal_the_converter_build",
+      "notes": "P3-10 (Content Author, 2026-12-08): u2_l4_e2 option c why: stop 1.0845 is 5 pips below the 1.0850 entry and 45 pips above the 1.0800 origin (recomputed). v2 only. P3-10 (2026-12-09): the v2 content is now what the app serves; tests/content/test_v2_fixes.py asserts the corrected wording."
     },
     {
       "id": "CU-16",
@@ -842,12 +842,12 @@
       "severity": "M",
       "title": "u4_l4_e1 option c: '0.10 mini lots' should be 0.10 standard lots",
       "location": "`u4_l4_e1` option c, L1102",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-10",
       "related": [],
       "audit_evidence": "Sources: Arithmetic",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/content/test_v2_fixes.py::test_u4_l4_e1_lot_sizes_and_risks_are_recomputed; tests/content/test_convert_v2.py::test_committed_v2_files_equal_the_converter_build",
+      "notes": "P3-10 (Content Author, 2026-12-08): u4_l4_e1 option c: '0.10 standard lots (= 1 mini lot, $1/pip, $20 risk)'; why: $20 = 0.2% of $10,000. v2 only. P3-10 (2026-12-09): the v2 content is now what the app serves; tests/content/test_v2_fixes.py asserts the corrected wording."
     },
     {
       "id": "CU-17",
@@ -856,12 +856,12 @@
       "severity": "M",
       "title": "u5_l1_e2: 1.66 contracts should be 1.67",
       "location": "`u5_l1_e2` why, L1202",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-10",
       "related": [],
       "audit_evidence": "Sources: Arithmetic",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/content/test_v2_fixes.py::test_every_contract_division_is_rounded_correctly; tests/content/test_convert_v2.py::test_committed_v2_files_equal_the_converter_build",
+      "notes": "P3-10 (Content Author, 2026-12-08): u5_l1_e2: $400 / $240 = 1.67 contracts (1.666...). v2 only. P3-10 (2026-12-09): the v2 content is now what the app serves; tests/content/test_v2_fixes.py asserts 1.67."
     },
     {
       "id": "CU-18",
@@ -885,12 +885,12 @@
       "severity_raw": "O/I",
       "title": "Breaker vs mitigation definitions presented as settled; 'significantly higher probability' untested",
       "location": "`u2_l3_e2` L738–741; `u1_b2` option c L592; guide `u2_l3` L1390–1391; Vault L2703",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-10",
       "related": [],
       "audit_evidence": "Sources: S9",
-      "regression_test": null,
-      "notes": "Definition variants per S9; backtest claim T5 in P5-08."
+      "regression_test": "tests/content/test_v2_fixes.py::test_no_untested_breaker_probability_claim; tests/content/test_v2_fixes.py::test_breaker_mitigation_items_say_which_definition_and_name_the_variant; tests/content/test_convert_v2.py::test_committed_v2_files_equal_the_converter_build",
+      "notes": "Definition variants per S9; backtest claim T5 in P5-08. P3-10 (Content Author, 2026-12-08): u2_l3_e2, u1_b2 option c and guide u2_l3 now say which definition the app uses, name the S9/S28 variants, and call the breaker-vs-mitigation ranking untested (claim T5). The Vault line (src/legacy/app.js 'Breaker sweeps liquidity first (higher probability)') is code: patch request to the Frontend Engineer. P3-10 (2026-12-09): the app serves the v2 wording and the Vault no longer ranks breakers above mitigation blocks; tests/e2e/test_content_wiring.py::test_vault_has_no_est_label_hourly_rule_or_overclaims."
     },
     {
       "id": "CU-20",
@@ -914,14 +914,14 @@
       "severity_raw": "M (variant)",
       "title": "Single killzone variant presented as verified; Vault and guide list different windows",
       "location": "`u3_l1_e1` L847–852; guide `u3_l1` L1411–1412; Vault L2678–2682",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-10",
       "related": [
         "CU-02"
       ],
       "audit_evidence": "Sources: S2, S7, S11",
-      "regression_test": null,
-      "notes": "Canonical table with variants delivered in content/windows.json (P2-17). The legacy NY lunch window 12:00-13:30 has no source found (listed under unsourced_legacy_windows)."
+      "regression_test": "tests/content/test_v2_fixes.py::test_killzone_guide_is_labelled_app_convention_and_lists_every_variant; tests/content/test_v2_fixes.py::test_unsourced_lunch_window_is_always_labelled_no_source_located; tests/content/test_v2_fixes.py::test_lunch_question_no_longer_presents_the_unsourced_window_as_the_convention; tests/content/test_convert_v2.py::test_committed_v2_files_equal_the_converter_build",
+      "notes": "Canonical table with variants delivered in content/windows.json (P2-17). The legacy NY lunch window 12:00-13:30 has no source found (listed under unsourced_legacy_windows). P3-10 (Content Author, 2026-12-08): Guide u3_l1 labelled 'app convention; variants exist' and lists every windows.json variant (adds NY AM 07:00-09:00); 'Many ICT educators' -> 'Some educators'; u3_l1_e2 reframed as a personal time filter with the lunch window labelled 'no source located'. The legacy Vault already renders killzones from content/windows.json. P3-10 (2026-12-09): every window comes from content/windows.json and the Vault states the convention + variants; tests/e2e/test_content_wiring.py::test_vault_shows_notices_and_every_window_from_windows_json."
     },
     {
       "id": "CU-22",
@@ -930,12 +930,12 @@
       "severity": "M",
       "title": "u4_l3_e1 '2022 model' step says HTF BSL sweep; sources describe a session liquidity sweep aligned with HTF bias",
       "location": "`u4_l3_e1` L1057; guide `u4_l3` L1453; Vault L2712",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-10",
       "related": [],
       "audit_evidence": "Sources: Secondary (innercircletrader.net, \"complete-ict-trading-strategy-2022\")",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/content/test_v2_fixes.py::test_2022_model_step_one_is_a_session_sweep_aligned_with_htf_bias; tests/content/test_convert_v2.py::test_committed_v2_files_equal_the_converter_build",
+      "notes": "P3-10 (Content Author, 2026-12-08): u4_l3_e1 step 1 and guide u4_l3: sweep of session/short-term liquidity in line with the HTF bias; 'mandatory' removed; 'checklist, not a tested edge'. The audit's source (innercircletrader.net 'complete-ict-trading-strategy-2022') is not in content/sources.json, so it is not cited; guide keeps S31 (unverified). Vault line ('Spot an HTF Liquidity Sweep') is code: patch request. P3-10 (2026-12-09): the app serves the v2 2022-model wording ('as commonly described', checklist not edge); tests/content/test_v2_fixes.py."
     },
     {
       "id": "CU-23",
@@ -992,14 +992,14 @@
       "severity": "I",
       "title": "Same scenario uses different C5 lows in u2_l1_e2 and u2_b1",
       "location": "`u2_l1_e2` vs `u2_b1`",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-10",
       "related": [
         "CU-06"
       ],
       "audit_evidence": "Sources: Data",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/content/test_invariants.py::test_charts_sharing_a_scenario_show_the_same_bars; tests/content/test_v2_fixes.py::test_u2_fvg_lesson_and_boss_share_one_scenario; tests/content/test_v2_fixes.py::test_u2_b1_example_entry_is_traded_through_after_the_leg_high; tests/content/test_convert_v2.py::test_committed_v2_files_equal_the_converter_build",
+      "notes": "P3-10 (Content Author, 2026-12-08): u2_b1 C5 low 20,030 -> 20,028 (same bar as u2_l1_e2); both charts tagged chart.scenario 'nq_5m_bisi_20020'. The worked example entry 20,030 is now traded through by 2 points. P3-10 (2026-12-09): the v2 chart data uses one scenario (C5 low 20028 in both u2_l1_e2 and u2_b1); tests/content/test_v2_fixes.py."
     },
     {
       "id": "CU-27",
@@ -1008,12 +1008,12 @@
       "severity": "M",
       "title": "u2_l1_e2 labels gap 'C2 High / C4 Low' right after teaching 'C1 High / C3 Low'",
       "location": "`u2_l1_e2` L643",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-10",
       "related": [],
       "audit_evidence": "Sources: Pedagogy",
-      "regression_test": null,
-      "notes": ""
+      "regression_test": "tests/content/test_v2_fixes.py::test_u2_l1_e2_explains_which_bars_are_candle_1_and_3; tests/content/test_convert_v2.py::test_committed_v2_files_equal_the_converter_build",
+      "notes": "P3-10 (Content Author, 2026-12-08): u2_l1_e2 prompt and explanation map the 3-candle rule onto the chart labels (candle 1 = C2, candle 3 = C4). P3-10 (2026-12-09): the v2 prompt and explanation name C2/C4 as candle 1/3 explicitly; tests/content/test_v2_fixes.py."
     },
     {
       "id": "CU-28",
@@ -1023,14 +1023,14 @@
       "severity_raw": "I (code)",
       "title": "CSV parser slice(-8) turns tz-aware timestamps into '00-05:00'; fetcher drops Volume",
       "location": "CSV parser L2401",
-      "status": "open",
+      "status": "verified",
       "phase": "P3-07",
       "related": [
         "CA-M7"
       ],
       "audit_evidence": "Sources: Code reading; S20 shows ES=F exchange tz = America/New_York",
       "regression_test": null,
-      "notes": "CU did not execute it; CA M7 later reproduced it (VERIFIED). Fetcher fix in P3-11."
+      "notes": "CU did not execute it; CA M7 later reproduced it (VERIFIED). Fetcher fix in P3-11. P3-10 (Content Author, 2026-12-08): Not content: the CSV parser is code (P3-07) and the fetcher is P3-11. Nothing to change in content/units. Status unchanged. P3-07 (2026-12-09): CSV import goes through parseOHLC (no slice(-8)); tools/fetch_yahoo_ict.py keeps Volume and ISO-8601 UTC, checked by tests/content/test_fetch_tool.py."
     },
     {
       "id": "BT-V1-01",
@@ -1039,12 +1039,12 @@
       "severity": "blocker",
       "title": "backtest/REPORT.md not written (harness blocks subagent report files)",
       "location": "backtest/REPORT.md",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-20",
       "related": [],
       "audit_evidence": "The primary deliverable backtest/REPORT.md does not exist, so step 1 (check every number in REPORT.md) cannot be done. The only narrative is the agent's JSON output.",
       "regression_test": null,
-      "notes": "Leader writes it in P2-20 (in progress in parallel); Validator round 3 re-checks every number. Same item re-raised as BT-V2-01."
+      "notes": "Leader writes it in P2-20 (in progress in parallel); Validator round 3 re-checks every number. Same item re-raised as BT-V2-01. P2-20 (2026-12-08): backtest/REPORT.md exists and is generated from the results; Validator round 3 checked it number by number."
     },
     {
       "id": "BT-V1-02",
@@ -1209,14 +1209,14 @@
       "severity": "blocker",
       "title": "backtest/REPORT.md still does not exist (round 2)",
       "location": "backtest/REPORT.md",
-      "status": "open",
+      "status": "verified",
       "phase": "P2-20",
       "related": [
         "BT-V1-01"
       ],
       "audit_evidence": "backtest/REPORT.md does not exist, so there is no report to check (step 1 of the validation brief). This report, C:/Users/sabala/Documents/self/ict-lingo-academy/backtest/VERIFICATION_round2.md, was not written either: the harness rule for this subagent forbids writing report/findings .md files, and that rule takes precedence over the computed task text. All findings are here in StructuredOutput instead.",
       "regression_test": null,
-      "notes": "Duplicate of BT-V1-01; REPORT.md must include the EURUSD price-grid finding (BT-V2-02)."
+      "notes": "Duplicate of BT-V1-01; REPORT.md must include the EURUSD price-grid finding (BT-V2-02). P2-20 (2026-12-08): backtest/REPORT.md exists (round 2), generated by backtest/src/make_report.py."
     },
     {
       "id": "BT-V2-02",

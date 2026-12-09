@@ -4,8 +4,8 @@
   actually links.
 * content/windows.json: every source id resolves in sources.json; variant windows point at
   a convention window; ids unique; no zero-length window.
-* content/legacy/guides.json: every guide source id resolves (once guides carry ``sources``);
-  every guide's sourceUrl is registered in sources.json.
+* v2 guides (embedded in content/units/*.json): every guide source id resolves; the guide's
+  link source is one of its sources. Exercise, notice, policy and badge source ids resolve.
 """
 import collections
 
@@ -86,16 +86,25 @@ def test_no_zero_length_windows():
     assert [w.get("id", w.get("window_id")) for w in every if w["start"] == w["end"]] == []
 
 
-# =============================================================================== guides
+# =============================================================================== guides (v2)
 
 def test_guide_source_ids_resolve():
-    """Vacuous until guides are linked to source ids (later phase); then every id must exist."""
     known = C.source_ids()
-    missing = [(lesson, sid) for lesson, g in GUIDES.items() for sid in g.get("sources", []) if sid not in known]
+    missing = [(lesson, sid) for lesson, g in GUIDES.items() for sid in g["sources"] if sid not in known]
     assert missing == []
 
 
-@pytest.mark.parametrize("lesson,guide", [param("guide_source_url_registered", k, k, g) for k, g in GUIDES.items()])
-def test_guide_source_url_registered(lesson, guide):
-    registry = C.registry_urls()
-    assert C.norm_url(guide["sourceUrl"]) in registry, f"{lesson}: {guide['sourceUrl']} not in content/sources.json"
+@pytest.mark.parametrize("lesson,guide", [param("guide_link_source_registered", k, k, g) for k, g in GUIDES.items()])
+def test_guide_link_source_registered(lesson, guide):
+    assert guide["link"]["source"] in C.source_ids(), f"{lesson}: link source not in content/sources.json"
+    assert guide["link"]["source"] in guide["sources"], f"{lesson}: link source not among the guide's sources"
+
+
+def test_every_source_id_in_the_v2_curriculum_resolves():
+    """Exercise sources, policy (OTE band, instruments), notices and guides."""
+    known = C.source_ids()
+    docs = [("curriculum.json", C.curriculum()), *((p.name, C.read_json(p)) for p in C.unit_files())]
+    missing = [(name, path, sid) for name, doc in docs for path, ids in C.walk_key(doc, "sources")
+               for sid in ids if sid not in known]
+    missing += [(name, path, sid) for name, doc in docs for path, sid in C.walk_key(doc, "source") if sid not in known]
+    assert missing == []

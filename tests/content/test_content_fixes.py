@@ -1,9 +1,11 @@
 """Regression tests for the P2-18 content fixes (CU #1-#13, #18, #20, #23, #24), the P2-16
-illustrative-chart provenance field and the P2-19 honesty-notice copy.
+illustrative-chart provenance field and the P2-19 honesty-notice copy. Since P3-10 they run
+against the schemaVersion 2 curriculum (content/curriculum.json + content/units/*.json), so
+every Phase 2 fix is proven to have survived the conversion.
 
 Like the rest of tests/content, nothing here hand-types a number from the content: chart
 levels come from the candles and overlays, window times from content/windows.json, the
-minimum R:R and instrument ticks from content/legacy/policy.json, and every statistic a
+minimum R:R, OTE band and instrument ticks from content/curriculum.json policy, and every statistic a
 lesson states (expectancy, confidence intervals, streak odds, the Turtle rule) is parsed
 out of the text and recomputed here.
 """
@@ -24,7 +26,9 @@ UNITS, GUIDES, BADGES = C.units(), C.guides(), C.badges()
 EX = {ex["id"]: ex for ex in C.exercises()}
 WIN, NOTICES, POLICY = C.windows(), C.notices(), C.policy()
 ETL = WIN["time_basis"]["display_label"]
-DOCS = {"units.json": UNITS, "guides.json": GUIDES, "badges.json": BADGES, "notices.json": NOTICES}
+# learner-facing v2 content (policy notes and file descriptions are not shown to learners)
+DOCS = {**{f"units/{p.name}": C.read_json(p) for p in C.unit_files()},
+        "curriculum.json#badges": BADGES, "curriculum.json#notices": NOTICES}
 CLOCK_RANGE = re.compile(r"(?<!\d)(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})(?!\d)")
 MINUS = "−"
 
@@ -49,21 +53,21 @@ def doc_strings():
 
 def ex_text(ex, include_wrong_options=True):
     """All user-facing strings of an exercise except candle labels."""
-    out = [ex["prompt"], ex.get("explanation", ""), ex.get("symbol", "")]
+    out = [ex["prompt"], ex.get("explanation", ""), C.symbol(ex) if "chart" in ex else ""]
     out += ex.get("correctOrder", [])
-    out += [o["label"] for o in ex.get("overlays", [])]
+    out += [o["label"] for o in C.overlays(ex)] if "chart" in ex else []
     for o in ex.get("options", []):
-        if include_wrong_options or o["isCorrect"]:
+        if include_wrong_options or C.is_correct(ex, o):
             out += [o["text"], o["why"]]
     return [s for s in out if s]
 
 
 def guide_text(g):
-    return [g["summary"], *g["rules"], g["invalidation"], g["sourceLabel"]]
+    return [g["summary"], *g["rules"], *g["invalidation"], g["link"]["label"]]
 
 
 def correct(ex):
-    return next(o for o in ex["options"] if o["isCorrect"])
+    return C.correct_option(ex)
 
 
 def fmt_signed(x: float) -> str:
@@ -144,7 +148,7 @@ def test_killzone_guide_lists_the_windows_json_convention():
 
 
 # =============================================================================== chart items (app rules)
-# Same rules as detectLabPatterns in src/legacy/app.js: strict 3-bar swings, strict
+# Same rules as detectLabPatterns in src/app/app.js: strict 3-bar swings, strict
 # 3-candle FVGs; plus the app's Unit 1 definition "Sweep = wick pierces the level, body
 # closes back inside".
 
@@ -171,7 +175,7 @@ def sweeps(c, level, side):
 @pytest.mark.ledger("CU-03")
 def test_u4_l3_e2_target_delivers_the_mss_close_and_is_the_middle_of_the_unique_sibi():
     ex = EX["u4_l3_e2"]
-    c, target = ex["candles"], ex["target"]["index"]
+    c, target = C.candles(ex), ex["target"]["index"]
     level = c[0]["l"]                                     # "C1's low"
     assert f"{level:.2f}" in ex["prompt"]
     first_close_below = next(i for i, b in enumerate(c) if b["c"] < level)
@@ -183,8 +187,8 @@ def test_u4_l3_e2_target_delivers_the_mss_close_and_is_the_middle_of_the_unique_
 @pytest.mark.ledger("CU-04")
 def test_u1_l2_e2_inducement_is_a_real_swing_low_just_above_the_ob_zone():
     ex = EX["u1_l2_e2"]
-    c, target = ex["candles"], ex["target"]["index"]
-    ob = sorted(o["price"] for o in ex["overlays"] if o["style"] == "ob")
+    c, target = C.candles(ex), ex["target"]["index"]
+    ob = sorted(o["price"] for o in C.overlays(ex) if o["style"] == "ob")
     assert len(ob) == 2, "the OB must be drawn as a zone (top and bottom)"
     bottom, top = ob
     assert f"{bottom:.4f}–{top:.4f}" in ex["prompt"]
@@ -208,20 +212,20 @@ def _sweep_spotters():
 @pytest.mark.parametrize("ex", _sweep_spotters())
 def test_sweep_target_wicks_beyond_and_closes_back_inside_uniquely(ex):
     side = "ssl" if re.search(r"SSL|Sell-Side", ex["prompt"]) else "bsl"
-    levels = [o["price"] for o in ex["overlays"] if o["style"] == side]
+    levels = [o["price"] for o in C.overlays(ex) if o["style"] == side]
     assert len(levels) == 1, f"expected one {side} overlay"
-    hits = sweeps(ex["candles"], levels[0], side)
+    hits = sweeps(C.candles(ex), levels[0], side)
     assert hits == [ex["target"]["index"]], f"candles that sweep {levels[0]}: {hits}"
 
 
 # =============================================================================== CU #6, #7 trade setups
 
 SETUPS = C.exercises("trade_setup")
-POLICY_RR = C.num(POLICY["risk"]["min_rr"])
+POLICY_RR = C.num(POLICY["risk"]["minRR"])
 
 
 def _instrument(ex):
-    sym = ex["symbol"].split()[0]
+    sym = ex["instrument"]
     assert sym in POLICY["instruments"], f"{ex['id']}: unknown instrument {sym}"
     return POLICY["instruments"][sym]
 
@@ -231,9 +235,9 @@ def _instrument(ex):
 @pytest.mark.parametrize("ex", [pytest.param(ex, id=ex["id"]) for ex in SETUPS])
 def test_trade_setup_prices_sit_on_the_instrument_tick(ex):
     tick = C.num(_instrument(ex)["tick"])
-    assert C.num(ex["tickSize"]) == tick, "UI step must equal the instrument tick (no off-grid clicks)"
+    assert C.ui_step(ex) == tick, "UI step must equal the instrument tick (no off-grid clicks)"
     vr = ex["validRanges"]
-    prices = [*vr["entry"], *vr["sl"], *vr["tp"], *(o["price"] for o in ex["overlays"])]
+    prices = [*vr["entry"], *vr["sl"], *vr["tp"], *(o["price"] for o in C.overlays(ex))]
     assert [p for p in prices if C.num(p) % tick] == []
 
 
@@ -241,7 +245,7 @@ def test_trade_setup_prices_sit_on_the_instrument_tick(ex):
 @pytest.mark.ledger("CU-07")
 @pytest.mark.parametrize("ex", [pytest.param(ex, id=ex["id"]) for ex in SETUPS])
 def test_trade_setup_min_rr_is_the_single_policy_value(ex):
-    assert C.num(ex["validRanges"]["minRR"]) == POLICY_RR
+    assert "minRR" not in ex["validRanges"], "v2: the minimum R:R is the policy value, not a per-item field"
     assert C.stated_min_rr(ex) == POLICY_RR, "the prompt must state the policy minimum (1:N)"
 
 
@@ -258,7 +262,7 @@ def test_trade_setup_explanation_ratios_are_correct_and_use_real_levels(ex):
     assert found, "explanation states no 'reward / risk = xR'"
     vr, long = ex["validRanges"], ex["direction"] == "long"
     stop = C.num(vr["sl"][1] if long else vr["sl"][0])
-    tick = C.num(ex["tickSize"])
+    tick = C.ui_step(ex)
     for reward, risk, rr in found:
         reward, risk = C.num(reward), C.num(risk)
         assert round(float(reward / risk), len(rr.split(".")[1])) == float(rr), f"{reward} / {risk} != {rr}"
@@ -278,7 +282,7 @@ def test_trade_setup_explanation_admits_when_the_worst_entry_misses_the_minimum(
     worst = C.num(vr["entry"][1] if long else vr["entry"][0])
     if abs(level - worst) / abs(worst - stop) >= POLICY_RR:
         return
-    tick = C.num(ex["tickSize"])
+    tick = C.ui_step(ex)
     need_tp = worst + POLICY_RR * (worst - stop)
     max_entry = (level + POLICY_RR * stop) / (1 + POLICY_RR)
     max_entry = (max_entry // tick) * tick if long else -((-max_entry) // tick) * tick
@@ -475,11 +479,11 @@ def test_guide_links_registered_sources_and_labels_third_party_sites(lesson):
     registry = {s["id"]: s for s in C.sources()["sources"]}
     assert g.get("sources"), "guide lists no source ids"
     assert [i for i in g["sources"] if i not in registry] == []
-    link_id = C.registry_urls().get(C.norm_url(g["sourceUrl"]))
-    assert link_id in g["sources"], f"sourceUrl's source {link_id} not in {g['sources']}"
+    link_id = g["link"]["source"]
+    assert link_id in g["sources"], f"link source {link_id} not in {g['sources']}"
     if registry[link_id]["kind"] == "third-party":
-        assert "not affiliated" in g["sourceLabel"]
-    assert "medium.com" not in g["sourceUrl"]
+        assert "not affiliated" in g["link"]["label"]
+    assert "medium.com" not in registry[link_id]["url"]
 
 
 # =============================================================================== P2-16 provenance
@@ -487,29 +491,29 @@ def test_guide_links_registered_sources_and_labels_third_party_sites(lesson):
 @pytest.mark.ledger("CA-M9")
 @pytest.mark.parametrize("ex", [pytest.param(ex, id=ex["id"]) for ex in C.charted_exercises()])
 def test_every_hand_authored_chart_is_labelled_illustrative(ex):
-    assert ex.get("dataProvenance") == "illustrative"
+    assert ex["chart"]["dataProvenance"] == {"kind": "illustrative"}
 
 
 @pytest.mark.ledger("CA-M9")
 def test_illustrative_label_copy_exists():
-    assert "not real market data" in NOTICES["notices"]["illustrative_chart_label"]["text"]
+    assert "not real market data" in NOTICES["illustrative_chart_label"]["text"]
 
 
 def test_units_validate_once_the_requested_schema_patch_is_applied():
     """Applies the P2-18 schema patch request in memory (dataProvenance on chartSpotter and
-    tradeSetup) and proves it is the only schema change units.json needs. A no-op once the
-    patch has landed."""
+    tradeSetup) and proves it is the only schema change legacy units.json needs. A no-op once
+    the patch has landed. (Legacy file: still served until the loader switches to v2.)"""
     root = copy.deepcopy(C.schema("legacy-units.schema.json"))
     for name in ("chartSpotter", "tradeSetup"):
         root["$defs"][name]["properties"].setdefault("dataProvenance", {"enum": ["illustrative", "real"]})
     registry = Registry().with_resource(root["$id"], Resource.from_contents(root))
     v = jsonschema.Draft202012Validator(root, registry=registry)
-    assert [f"{'/'.join(map(str, e.absolute_path))}: {e.message}" for e in v.iter_errors(UNITS)] == []
+    assert [f"{'/'.join(map(str, e.absolute_path))}: {e.message}" for e in v.iter_errors(C.legacy_units())] == []
 
 
 # =============================================================================== P2-19 honesty notice
 
-ONBOARD = {p["id"]: p for p in NOTICES["notices"]["onboarding_honesty"]["points"]}
+ONBOARD = {p["id"]: p for p in NOTICES["onboarding_honesty"]["points"]}
 
 
 @pytest.mark.parametrize("pid,needles,source", [
@@ -542,22 +546,22 @@ def test_quoted_source_text_is_copied_verbatim_from_the_registry():
 
 
 def _notice_items():
-    for key, n in NOTICES["notices"].items():
+    for key, n in NOTICES.items():
         yield key, n
         for p in n.get("points", []):
             yield f"{key}.{p['id']}", p
 
 
 def test_own_backtest_claims_are_qualitative_and_exclude_eurusd():
-    texts = [ONBOARD["own_backtests"]["text"], NOTICES["notices"]["vault_banner"]["text"],
-             NOTICES["notices"]["footer"]["text"]]
+    texts = [ONBOARD["own_backtests"]["text"], NOTICES["vault_banner"]["text"],
+             NOTICES["footer"]["text"]]
     assert [t for t in texts if re.search(r"\d", t)] == []
     assert [t for t in texts if re.search(r"(?i)eur\s*/?\s*usd", t)] == []
 
 
 def test_footer_and_vault_banner_carry_the_disclaimers():
     for key in ("footer", "vault_banner"):
-        t = NOTICES["notices"][key]["text"]
+        t = NOTICES[key]["text"]
         assert "not financial advice" in t.lower() and "not affiliated" in t.lower()
 
 
@@ -566,7 +570,7 @@ def test_footer_and_vault_banner_carry_the_disclaimers():
 @pytest.mark.ledger("CU-07")
 def test_badge_copy_follows_the_policy():
     b = next(b for b in BADGES if b["id"] == "precision_rr")
-    assert POLICY["risk"]["min_rr_label"] in b["desc"]
+    assert POLICY["risk"]["minRRLabel"] in b["desc"]
     assert "2022" not in b["title"], "the badge can be earned on a non-2022-model setup (CU #7)"
 
 
@@ -577,15 +581,17 @@ def _fmt_price(x: float) -> str:
 
 
 @pytest.mark.ledger("CU-06")
+@pytest.mark.ledger("CU-14")
 def test_u2_b1_ote_band_is_computed_from_the_drawn_leg_and_not_merged_with_the_ce():
-    """OTE = the 0.618-0.786 retracement of the drawn leg (OB origin -> BSL target). The CE
-    overlay must not be called OTE unless its price is inside that band (CU #6b)."""
+    """OTE = the policy OTE band (0.62-0.79 since CU #14) of the drawn leg (OB origin -> BSL
+    target). The CE overlay must not be called OTE unless its price is inside that band (CU #6b)."""
     ex = EX["u2_b1"]
-    by_style = {o["style"]: o for o in ex["overlays"]}
+    by_style = {o["style"]: o for o in C.overlays(ex)}
     low, high = by_style["ob"]["price"], by_style["bsl"]["price"]
-    ote_hi, ote_lo = high - 0.618 * (high - low), high - 0.786 * (high - low)
+    band = POLICY["ote"]
+    ote_hi, ote_lo = high - band["low"] * (high - low), high - band["high"] * (high - low)
     assert _fmt_price(ote_hi) in ex["prompt"] and _fmt_price(ote_lo) in ex["prompt"], (ote_hi, ote_lo)
-    for o in ex["overlays"]:
+    for o in C.overlays(ex):
         if "OTE" in o["label"]:
             assert ote_lo <= o["price"] <= ote_hi, f"overlay {o['label']!r} is outside the OTE band"
     assert "BISI / OTE zone" not in ex["prompt"]
@@ -603,7 +609,7 @@ def test_u3_l2_e2_asian_high_named_in_the_explanation_is_the_range_top():
 
 @pytest.mark.ledger("CU-10")
 def test_guide_u5_l2_sample_size_claim_is_tied_to_a_computed_system():
-    t = GUIDES["u5_l2"]["invalidation"]
+    t = " ".join(GUIDES["u5_l2"]["invalidation"])
     assert "usually" not in t, "no general claim that was not computed"
     m = re.search(r"(\d+)%-win, \+(\d*\.?\d+)R/−(\d*\.?\d+)R system.*? (\d+) trades .*?includes zero", t)
     assert m, t

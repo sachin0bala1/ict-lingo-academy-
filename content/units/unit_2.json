@@ -1,0 +1,455 @@
+{
+  "schemaVersion": 2,
+  "unit": {
+    "id": "unit_2",
+    "number": 2,
+    "title": "PD Arrays & Institutional Price Delivery",
+    "level": "Intermediate",
+    "color": "sky",
+    "description": "Learn the ICT vocabulary for Fair Value Gaps (BISI/SIBI), 50% Consequent Encroachment, Inversion FVGs, Order vs. Breaker Blocks, and the 0.62–0.79 OTE zone."
+  },
+  "lessons": [
+    {
+      "id": "u2_l1",
+      "kind": "standard",
+      "title": "FVGs, BISI, SIBI & 50% CE",
+      "icon": "📊",
+      "xpReward": 25,
+      "guide": {
+        "summary": "A Fair Value Gap (FVG) is a 3-candle price imbalance where the wicks of Candle 1 and Candle 3 do not overlap. Bullish FVGs are BISI (C1 High to C3 Low); Bearish FVGs are SIBI (C1 Low to C3 High). Consequent Encroachment (CE) is the exact 50% midpoint.",
+        "rules": [
+          "CE = (FVG Top + FVG Bottom) / 2.",
+          "Wick touches into CE are high-probability entries; body closes show acceptance."
+        ],
+        "invalidation": [
+          "A full candle body closing decisively through 50% CE or the far boundary invalidates the FVG for continuation."
+        ],
+        "link": {
+          "source": "S21",
+          "label": "SozAI transcript of a TTrades video: FVGs & CE (third-party, not affiliated with ICT)"
+        },
+        "sources": [
+          "S21"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u2_l1_e1",
+          "type": "multiple_choice",
+          "prompt": "How is a Bullish Fair Value Gap (BISI) defined across a 3-candle sequence?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The distance from Candle 2's Low to Candle 2's High",
+              "why": "That is simply the range of Candle 2; you must check for non-overlapping wicks between C1 and C3."
+            },
+            {
+              "id": "b",
+              "text": "Any two consecutive green candles",
+              "why": "If C1 High and C3 Low overlap, there is no Fair Value Gap."
+            },
+            {
+              "id": "c",
+              "text": "The gap between Friday's close and Sunday's open only",
+              "why": "That is a New Week Opening Gap (NWOG), not a standard 3-candle FVG."
+            },
+            {
+              "id": "d",
+              "text": "The empty price gap between Candle 1's High and Candle 3's Low (no wick overlap)",
+              "why": "Correct! BISI = Buy-Side Imbalance, Sell-Side Inefficiency, bounded by C1 High and C3 Low."
+            }
+          ],
+          "correct": "d"
+        },
+        {
+          "id": "u2_l1_e2",
+          "type": "chart_spotter",
+          "prompt": "The 3-candle FVG rule compares candle 1's high with candle 3's low. On this chart the three candles that form the gap are C2, C3 and C4, so candle 1 = C2 and candle 3 = C4. Tap the middle displacement candle (C3) that creates the BISI between C2 High (20,020) and C4 Low (20,060).",
+          "chart": {
+            "symbol": "NQ · 5M",
+            "candles": [
+              {"t": "C1", "o": 20018, "h": 20020, "l": 20000, "c": 20006},
+              {"t": "C2", "o": 20006, "h": 20020, "l": 20004, "c": 20018},
+              {"t": "C3", "o": 20018, "h": 20068, "l": 20016, "c": 20064},
+              {"t": "C4", "o": 20064, "h": 20100, "l": 20060, "c": 20094},
+              {"t": "C5", "o": 20094, "h": 20096, "l": 20028, "c": 20042},
+              {"t": "C6", "o": 20042, "h": 20088, "l": 20040, "c": 20084}
+            ],
+            "overlays": [
+              {"label": "BISI Top (20,060)", "price": 20060, "style": "fvg"},
+              {"label": "50% CE (20,040)", "price": 20040, "style": "eqh"},
+              {"label": "BISI Bottom (20,020)", "price": 20020, "style": "fvg"}
+            ],
+            "dataProvenance": {"kind": "illustrative"},
+            "scenario": "nq_5m_bisi_20020"
+          },
+          "target": {"kind": "candle", "index": 2},
+          "statKey": "fvgsSpotted",
+          "explanation": "C3 creates the 40-point BISI between C2 High (20,020) and C4 Low (20,060): here C2 plays the role of candle 1 and C4 of candle 3. Its 50% Consequent Encroachment (CE) is 20,040, which C5 respects by closing at 20,042."
+        },
+        {
+          "id": "u2_l1_e3",
+          "type": "multiple_choice",
+          "prompt": "If a BISI spans from 20,020 to 20,060, what is its Consequent Encroachment (CE), and what invalidates it?",
+          "options": [
+            {
+              "id": "a",
+              "text": "20,050; invalidated by any single wick touch",
+              "why": "Wick touches into CE are normal entries; body closes through the zone invalidate it."
+            },
+            {
+              "id": "b",
+              "text": "20,040; invalidated when a candle body closes decisively below 20,040 / 20,020",
+              "why": "Spot on! CE is the exact 50% midpoint ((20,060 + 20,020)/2 = 20,040). A body close through CE signals weakness."
+            },
+            {"id": "c", "text": "20,030; never invalidated", "why": "20,030 is 25%, not 50% CE."},
+            {
+              "id": "d",
+              "text": "20,060; invalidated only on Friday close",
+              "why": "20,060 is the FVG high, not the 50% CE."
+            }
+          ],
+          "correct": "b"
+        }
+      ]
+    },
+    {
+      "id": "u2_l2",
+      "kind": "standard",
+      "title": "Inversion FVGs (IFVG)",
+      "icon": "🔄",
+      "xpReward": 25,
+      "guide": {
+        "summary": "An Inversion FVG (IFVG) occurs when price closes a candle body decisively through an existing FVG, flipping its polarity—a failed Bearish SIBI becomes Bullish support, and a failed Bullish BISI becomes Bearish resistance.",
+        "rules": [
+          "Wait for a decisive body close through the FVG.",
+          "Enter on the retest of the inverted zone."
+        ],
+        "invalidation": [
+          "Closing back inside in the original direction voids the inversion."
+        ],
+        "link": {
+          "source": "S21",
+          "label": "SozAI transcript of a TTrades video: Inversion FVGs (third-party, not affiliated with ICT)"
+        },
+        "sources": [
+          "S21"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u2_l2_e1",
+          "type": "multiple_choice",
+          "prompt": "When does a Bearish FVG (SIBI) transform into a Bullish Inversion FVG (IFVG)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "When a wick pokes 1 tick into the SIBI and rejects downward",
+              "why": "A wick rejection respects the SIBI as bearish resistance; it does not invert it."
+            },
+            {
+              "id": "b",
+              "text": "When the Asian session opens",
+              "why": "Session opens do not invert FVGs; a decisive body close through the gap does."
+            },
+            {
+              "id": "c",
+              "text": "Whenever two Dojis form side-by-side",
+              "why": "Dojis do not create or invert FVGs."
+            },
+            {
+              "id": "d",
+              "text": "When price closes a candle body decisively above the SIBI, flipping it from resistance to support",
+              "why": "Correct! A failed SIBI that gets closed above acts as a bullish IFVG on the retest."
+            }
+          ],
+          "correct": "d"
+        },
+        {
+          "id": "u2_l2_e2",
+          "type": "chart_spotter",
+          "prompt": "A Bearish SIBI sits between 1.0840 and 1.0850. Tap the candle that invalidates the SIBI and converts it into a Bullish IFVG.",
+          "chart": {
+            "symbol": "EUR/USD · 5M",
+            "candles": [
+              {"t": "09:00", "o": 1.0858, "h": 1.086, "l": 1.085, "c": 1.0851},
+              {"t": "09:05", "o": 1.0851, "h": 1.0852, "l": 1.0836, "c": 1.0838},
+              {"t": "09:10", "o": 1.0838, "h": 1.084, "l": 1.0828, "c": 1.0832},
+              {"t": "09:15", "o": 1.0832, "h": 1.0858, "l": 1.0831, "c": 1.0856},
+              {"t": "09:20", "o": 1.0856, "h": 1.0857, "l": 1.0844, "c": 1.0853},
+              {"t": "09:25", "o": 1.0853, "h": 1.0872, "l": 1.0852, "c": 1.087}
+            ],
+            "overlays": [
+              {"label": "SIBI Top (1.0850)", "price": 1.085, "style": "fvg"},
+              {"label": "SIBI Bottom (1.0840)", "price": 1.084, "style": "fvg"}
+            ],
+            "dataProvenance": {"kind": "illustrative"}
+          },
+          "target": {"kind": "candle", "index": 3},
+          "statKey": "fvgsSpotted",
+          "explanation": "The 09:15 candle displaces and closes at 1.0856 (above 1.0850), converting the SIBI into a Bullish IFVG that 09:20 retests before rallying."
+        }
+      ]
+    },
+    {
+      "id": "u2_l3",
+      "kind": "standard",
+      "title": "Order Blocks, Breakers & Mitigation",
+      "icon": "🧱",
+      "xpReward": 25,
+      "guide": {
+        "summary": "In ICT terminology, an Order Block (OB) is the final opposing candle before energetic displacement that breaks structure. In this app's definition, a Breaker Block is a failed OB whose swing swept liquidity first; a Mitigation Block is a failed swing that did not sweep liquidity. Educators define these terms differently: S9 calls a mitigation block an old order block retested for continuation, and S28 calls a breaker an order block that failed and flipped direction.",
+        "rules": [
+          "Mark the OB body (Open-to-Close) as the primary zone.",
+          "ICT teaching often ranks Breaker Blocks (with a sweep) above Mitigation Blocks (no sweep). That ranking is untested, so treat both as vocabulary for describing a chart, not as signals."
+        ],
+        "invalidation": [
+          "A candle body closing beyond the outer extreme of the Order Block invalidates it."
+        ],
+        "link": {
+          "source": "S28",
+          "label": "theinnercircletraders.com: Order Blocks (third-party, not affiliated with ICT)"
+        },
+        "sources": [
+          "S28",
+          "S9"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u2_l3_e1",
+          "type": "multiple_choice",
+          "prompt": "Which candle defines a Bullish Order Block (OB)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The largest green candle in the middle of an uptrend",
+              "why": "Large green candles are displacement/expansion, not the Order Block itself."
+            },
+            {
+              "id": "b",
+              "text": "Any candle with a long upper wick",
+              "why": "Upper wicks at highs are often rejection/sweeps, not bullish OBs."
+            },
+            {
+              "id": "c",
+              "text": "The final down-close (bearish) candle before an energetic bullish displacement that breaks structure",
+              "why": "Correct! Institutions accumulate/mitigate on that last opposing down-close candle before driving price up."
+            },
+            {
+              "id": "d",
+              "text": "The first candle after market close",
+              "why": "Order blocks are defined by opposing close + displacement + BOS/MSS."
+            }
+          ],
+          "correct": "c"
+        },
+        {
+          "id": "u2_l3_e2",
+          "type": "multiple_choice",
+          "prompt": "In the definition this app uses (educators define these terms differently), what separates a Breaker Block from a Mitigation Block?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Breaker Blocks only work on Crypto; Mitigation Blocks only work on Forex",
+              "why": "Both apply across indices, FX, futures, and crypto."
+            },
+            {
+              "id": "b",
+              "text": "A Breaker Block forms after price sweeps liquidity beyond the prior swing and then shifts structure; a Mitigation Block forms from a failed swing that did not sweep liquidity",
+              "why": "Correct for this app's definition. It is a naming convention, not a quality ranking: whether breakers react better than mitigation blocks has not been tested (it is on this project's list of claims to backtest). Other definitions exist: S9 describes a mitigation block as an old order block retested for continuation, and S28 calls a breaker an order block that failed and flipped direction."
+            },
+            {
+              "id": "c",
+              "text": "A Mitigation Block is proven to react more reliably than a Breaker Block",
+              "why": "No such proof exists for either block. The opposite claim common in ICT teaching (breakers are higher probability) is untested too. In this app's definition the difference is whether liquidity was swept."
+            },
+            {
+              "id": "d",
+              "text": "They are identical terms for the same pattern",
+              "why": "In this app's definition, the presence or absence of a prior liquidity sweep distinguishes them (definitions vary between educators)."
+            }
+          ],
+          "correct": "b",
+          "sources": [
+            "S9",
+            "S28"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u2_l4",
+      "kind": "standard",
+      "title": "Premium, Discount & OTE (0.62–0.79)",
+      "icon": "📏",
+      "xpReward": 25,
+      "guide": {
+        "summary": "Anchor a Fibonacci retracement across an impulse dealing range (0.0 at impulse end, 1.0 at origin). 50% is Equilibrium: ICT teaches buying only in Discount (<50%) and selling only in Premium (>50%). Optimal Trade Entry (OTE) is the 0.62–0.79 retracement band (sweet spot 0.705), as the cited third-party sources give it. It is a convention, not a tested edge.",
+        "rules": [
+          "Bullish OTE = Discount (<50%) between the 0.62 and 0.79 retracements.",
+          "Stop-loss belongs beyond the 1.0 swing origin, not inside the 0.62–0.79 band."
+        ],
+        "invalidation": [
+          "Price closing beyond the 1.0 swing origin invalidates the impulse leg."
+        ],
+        "link": {"source": "S5", "label": "ChartingLens: ICT OTE (third-party, not affiliated with ICT)"},
+        "sources": [
+          "S5",
+          "S4",
+          "S6"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u2_l4_e1",
+          "type": "multiple_choice",
+          "prompt": "In a bullish dealing range, where should you look for longs and what is the Optimal Trade Entry (OTE) zone?",
+          "options": [
+            {
+              "id": "a",
+              "text": "In Premium (above 50% Equilibrium) near the 0.236 retracement",
+              "why": "Buying in Premium is chasing price; institutions sell in Premium and buy in Discount."
+            },
+            {
+              "id": "b",
+              "text": "Exactly at the 0.500 Equilibrium with stop-loss at 0.55",
+              "why": "0.500 is the boundary of Discount/Premium; OTE is deeper at 0.62–0.79, and SL belongs beyond 1.0."
+            },
+            {
+              "id": "c",
+              "text": "In Discount (below 50% Equilibrium), specifically inside the 0.62–0.79 retracement (sweet spot 0.705)",
+              "why": "Correct in ICT terms: ICT teaches buying in Discount (<50%), with the OTE band between the 0.62 and 0.79 retracements (S4, S5, S6). A convention, not a tested edge."
+            },
+            {
+              "id": "d",
+              "text": "Above the 100% swing high on a breakout",
+              "why": "Chasing breakouts above 100% exposes you to Buy-Side Liquidity sweeps."
+            }
+          ],
+          "correct": "c",
+          "sources": [
+            "S4",
+            "S5",
+            "S6"
+          ]
+        },
+        {
+          "id": "u2_l4_e2",
+          "type": "multiple_choice",
+          "prompt": "For a bullish impulse leg from 1.0800 (1.0 origin) to 1.0900 (0.0 high), what is the 0.705 OTE sweet-spot price, and where does the structural Stop-Loss belong?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Entry: 1.08705 | Stop-Loss: at 1.0850",
+              "why": "1.08705 is in Premium (29.5% retracement), not Discount OTE."
+            },
+            {
+              "id": "b",
+              "text": "Entry: 1.08295 | Stop-Loss: below 1.0800 (the 1.0 swing origin)",
+              "why": "Exact math! 1.0900 - (0.705 × 0.0100) = 1.08295, and SL sits beyond the 1.0 origin at 1.0800."
+            },
+            {
+              "id": "c",
+              "text": "Entry: 1.08500 | Stop-Loss: at 1.0845",
+              "why": "1.08500 is the 50% Equilibrium, not the OTE, and a stop at 1.0845 sits only 5 pips below that entry: inside the retracement and 45 pips above the 1.0800 origin, so ordinary noise can stop you out before the origin is ever tested."
+            },
+            {
+              "id": "d",
+              "text": "Entry: 1.08295 | Stop-Loss: at 1.0825",
+              "why": "A stop at 1.0825 sits inside the OTE band (the 0.79 level is 1.0821) and above the 1.0800 origin, so an ordinary retracement through the band can stop you out before the setup is invalidated."
+            }
+          ],
+          "correct": "b"
+        }
+      ]
+    },
+    {
+      "id": "u2_boss",
+      "kind": "checkpoint",
+      "title": "Unit 2 Boss: OB + BISI + OTE Trade Setup",
+      "icon": "👑",
+      "xpReward": 65,
+      "guide": {
+        "summary": "Combine Order Blocks, BISI/SIBI, and the 0.62–0.79 OTE band in Discount/Premium to plan practice trade setups with structural invalidation and at least the app's 1:2 minimum R:R.",
+        "rules": [
+          "Enter inside Discount FVG/OTE.",
+          "Place SL beyond the 1.0 OB origin and target opposing BSL/SSL for >= 1:2 R:R."
+        ],
+        "invalidation": [
+          "Closing beyond the 1.0 OB origin voids the setup."
+        ],
+        "link": {
+          "source": "S6",
+          "label": "LuxAlgo Library: Optimal Trade Entry (third-party, not affiliated with ICT)"
+        },
+        "sources": [
+          "S6",
+          "S5"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u2_b1",
+          "type": "trade_setup",
+          "prompt": "Place a LONG Trade Setup: 1) Entry inside the BISI, from its edge up to its 50% CE (20,020–20,040); the OTE band (0.62–0.79 of the 20,000→20,100 leg) is 20,038 down to 20,021, so entries at 20,038 or lower sit in both, 2) Stop-Loss below the 20,000 Bullish OB origin, 3) Take Profit at/above the 20,100 Swing High (min 1:2 R:R).",
+          "direction": "long",
+          "instrument": "NQ",
+          "chart": {
+            "symbol": "NQ · 5M (BISI + OTE Confluence)",
+            "candles": [
+              {"t": "C1", "o": 20018, "h": 20020, "l": 20000, "c": 20006},
+              {"t": "C2", "o": 20006, "h": 20020, "l": 20004, "c": 20018},
+              {"t": "C3", "o": 20018, "h": 20068, "l": 20016, "c": 20064},
+              {"t": "C4", "o": 20064, "h": 20100, "l": 20060, "c": 20094},
+              {"t": "C5", "o": 20094, "h": 20096, "l": 20028, "c": 20042}
+            ],
+            "overlays": [
+              {"label": "BSL Target (20,100)", "price": 20100, "style": "bsl"},
+              {"label": "50% CE (20,040)", "price": 20040, "style": "fvg"},
+              {"label": "OB Origin (20,000)", "price": 20000, "style": "ob"}
+            ],
+            "dataProvenance": {"kind": "illustrative"},
+            "scenario": "nq_5m_bisi_20020"
+          },
+          "uiStep": 0.25,
+          "validRanges": {
+            "entry": [20020, 20040],
+            "sl": [19980, 19999.75],
+            "tp": [20100, 20130]
+          },
+          "statKey": "setupsCompleted",
+          "explanation": "Example: entry 20,030 (a 0.70 retracement of the 20,000→20,100 leg), stop 19,999.75 (one 0.25 tick below the OB origin), target 20,100: reward / risk = 70 / 30.25 = 2.31R. Entering at the CE (20,040) with the same stop risks 40.25 points, so a 20,100 target gives only 60 / 40.25 = 1.49R: you need a target of at least 20,120.50 for 1:2, or an entry at 20,033 or lower. A deeper entry improves R:R but is filled less often."
+        },
+        {
+          "id": "u2_b2",
+          "type": "multiple_choice",
+          "prompt": "Boss Check: Why is buying at 50% CE inside Discount superior to buying at 20% retracement?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Brokers pay rebates on Discount orders",
+              "why": "It is purely about institutional pricing and R:R."
+            },
+            {
+              "id": "b",
+              "text": "It eliminates the need for a stop-loss",
+              "why": "Every ICT trade requires a hard structural stop-loss."
+            },
+            {
+              "id": "c",
+              "text": "You get institutional Discount pricing, tighter structural risk, and higher R:R to opposing liquidity",
+              "why": "Correct! Better entry price in Discount directly improves Risk-to-Reward and keeps you aligned with Smart Money."
+            },
+            {
+              "id": "d",
+              "text": "Price never returns to 50% CE",
+              "why": "Price routinely rebalances to 50% CE and OTE."
+            }
+          ],
+          "correct": "c"
+        }
+      ]
+    }
+  ]
+}

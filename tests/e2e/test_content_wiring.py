@@ -18,7 +18,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 CONTENT = REPO / "content"
-APP_JS = REPO / "src" / "legacy" / "app.js"
+APP_JS = REPO / "src" / "app" / "app.js"
 ACK_KEY = "ictlingo:v2:honesty-ack"
 
 
@@ -26,9 +26,15 @@ def _json(rel):
     return json.loads((CONTENT / rel).read_text(encoding="utf-8"))
 
 
-NOTICES = _json("legacy/notices.json")["notices"]
+NOTICES = _json("curriculum.json")["notices"]["items"]
 WINDOWS = _json("windows.json")
-POLICY = _json("legacy/policy.json")
+_INDEX = _json("curriculum.json")
+POLICY = {
+    "risk": {
+        "min_rr": _INDEX["policy"]["risk"]["minRR"],
+        "min_rr_label": _INDEX["policy"]["risk"]["minRRLabel"],
+    },
+}
 SOURCES = {s["id"]: s for s in _json("sources.json")["sources"]}
 
 
@@ -60,15 +66,15 @@ def test_first_run_shows_the_honesty_notice_until_acknowledged(make_app):
     assert app.page.evaluate("document.getElementById('app-main').inert") is True
     assert app.page.evaluate("localStorage.getItem('%s')" % ACK_KEY) is None
 
-    # small screen: the backdrop scrolls, so the button is reachable
+    # small screen: the dialog scrolls inside the visual viewport, so the button is reachable
     app.page.locator("#honesty-ack-btn").click()
-    assert not app.page.locator("#modal-backdrop").is_visible()
+    assert not app.page.locator("#app-dialog").is_visible()
     assert app.page.evaluate("document.getElementById('app-main').inert") is False
     assert app.page.evaluate("localStorage.getItem('%s')" % ACK_KEY) == "1"
 
     app.reload()
     app.page.wait_for_timeout(200)
-    assert not app.page.locator("#modal-backdrop").is_visible(), "acknowledged once, not on every visit"
+    assert not app.page.locator("#app-dialog").is_visible(), "acknowledged once, not on every visit"
     assert app.errors() == []
 
 
@@ -84,15 +90,17 @@ def test_honesty_notice_strings_are_escaped_text(make_app):
 
 def test_vault_about_button_reopens_the_notice(app):
     app.goto()
-    assert not app.page.locator("#modal-backdrop").is_visible()
+    assert not app.page.locator("#app-dialog").is_visible()
     app.tab("vault")
     app.page.locator("#vault-about-btn").click()
     app.wait_modal(NOTICES["onboarding_honesty"]["title"])
     app.page.locator("#honesty-ack-btn").click()
-    assert not app.page.locator("#modal-backdrop").is_visible()
-    # other modals are centred again afterwards (scroll classes swapped back)
-    cls = app.page.get_attribute("#modal-backdrop", "class")
-    assert "items-center" in cls and "overflow-y-auto" not in cls
+    assert not app.page.locator("#app-dialog").is_visible()
+    # once acknowledged, Escape closes the re-opened notice (it has a dismiss button now)
+    app.page.locator("#vault-about-btn").click()
+    app.wait_modal(NOTICES["onboarding_honesty"]["title"])
+    app.page.keyboard.press("Escape")
+    assert not app.page.locator("#app-dialog").is_visible()
 
 
 # =========================================================================== footer

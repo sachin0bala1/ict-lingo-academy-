@@ -1,0 +1,19 @@
+{
+  "description": "Test-only third-party code (never shipped to users; index.html does not load it). Injected into pages by tests/e2e/test_accessibility.py, which checks the sha256 below before use. Do not edit these files; replace them with a new pinned version and update the hashes.",
+  "packages": {
+    "axe-core": {
+      "version": "4.14.1",
+      "license": "MPL-2.0",
+      "license_file": "axe-core-4.14.1.LICENSE",
+      "third_party_license_file": "axe-core-4.14.1.LICENSE-3RD-PARTY.txt",
+      "file": "axe-core-4.14.1.min.js",
+      "file_source": "package/axe.min.js inside the npm tarball (byte-identical copy, unmodified)",
+      "tarball": "https://registry.npmjs.org/axe-core/-/axe-core-4.14.1.tgz",
+      "tarball_integrity": "sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==",
+      "sha256": "29348999450cdf2849a8e70b7912fc2da85a849da39c0d0d5394f51d4a9ed95c",
+      "license_sha256": "af175b9d96ee93c21a036152e1b905b0b95304d4ae8c2c921c7609100ba8df7e",
+      "retrieved": "2026-12-08",
+      "notes": "MPL-2.0 is file-level copyleft: redistributing the unmodified file with its licence text is allowed. The file is kept unmodified; the licence and third-party notices from the tarball sit next to it."
+    }
+  }
+}

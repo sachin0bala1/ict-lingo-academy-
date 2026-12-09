@@ -1,0 +1,55 @@
+// ICT Lingo boot (PLAN §3.1 main.js, P3-01).
+//
+//   1. load the content bundle through the content-loader interface (core/content.js)
+//   2. build the shell: nav, HUD, <dialog> modal, live-region toasts (ui/shell.js)
+//   3. mount the views (src/app/app.js) with the
+//      store (core/store.js) created inside the legacy module from the same storage
+//   4. start the hash router (core/router.js): #/learn #/vault #/lab #/detective #/profile
+//      #/lesson/<id>; deep links and the back button go through the same onRoute path
+// <html data-app-boot> becomes "done" once boot has run ("error" if content failed to load),
+// which the E2E suite waits for.
+import { loadContent } from './core/content.js';
+import { createRouter } from './core/router.js';
+import { createShell } from './ui/shell.js';
+
+const root = document.documentElement;
+
+async function boot() {
+  let content;
+  try {
+    content = await loadContent();
+  } catch (err) {
+    const main = document.getElementById('app-main');
+    if (main) {
+      main.textContent = `Could not load the lesson content (${err && err.message ? err.message : err}). ` +
+        'Check your connection and reload the page.';
+    }
+    root.dataset.appBoot = 'error';
+    throw err;
+  }
+
+  try {
+    let router = null;
+    const shell = createShell({ onNavigate: (name) => router && router.navigate({ name, params: {} }) });
+    const { mountLegacyApp } = await import('./app/app.js');
+    const views = mountLegacyApp({
+      content,
+      shell,
+      navigate: (target, opts) => router.navigate(target, opts),
+      leaveLessonRoute: () => {
+        const cur = router.current();
+        if (!cur || cur.name !== 'lesson') return;
+        // Back to the entry that opened the lesson when it is ours; otherwise (deep link)
+        // replace the lesson entry so Back does not reopen it.
+        if (!router.silentBack()) router.navigate({ name: 'learn', params: {} }, { replace: true });
+      },
+    });
+    router = createRouter({ onRoute: (route, info) => views.showRoute(route, info) });
+    router.start();
+    views.afterFirstRender();
+  } finally {
+    root.dataset.appBoot = 'done';
+  }
+}
+
+boot();

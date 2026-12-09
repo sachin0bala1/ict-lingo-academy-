@@ -1,0 +1,400 @@
+{
+  "schemaVersion": 2,
+  "unit": {
+    "id": "unit_4",
+    "number": 4,
+    "title": "Pro Execution: 2022 Model, SMT & Risk",
+    "level": "Professional",
+    "color": "violet",
+    "description": "Synthesize Top-Down IRL↔ERL Daily Bias, SMT Divergence, the complete ICT 2022 Model, and institutional 1% risk management."
+  },
+  "lessons": [
+    {
+      "id": "u4_l1",
+      "kind": "standard",
+      "title": "Daily Bias (IRL ↔ ERL)",
+      "icon": "🧭",
+      "xpReward": 30,
+      "guide": {
+        "summary": "Daily Bias tracks Higher Timeframe (Daily/4H) delivery between Internal Range Liquidity (IRL: FVGs/OBs) and External Range Liquidity (ERL: Swing Highs/Lows, PDH/PDL).",
+        "rules": [
+          "Sweeping HTF ERL + LTF MSS shifts the draw toward opposing IRL/ERL.",
+          "Align 4H/1H structure with 5M/1M execution."
+        ],
+        "invalidation": [
+          "If price is stuck mid-range between IRL and ERL, wait for a clear sweep or tap."
+        ],
+        "link": {
+          "source": "S29",
+          "label": "theinnercircletraders.com: IRL & ERL (third-party, not affiliated with ICT)"
+        },
+        "sources": [
+          "S29"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u4_l1_e1",
+          "type": "multiple_choice",
+          "prompt": "How does price continuously deliver in the ICT IRL ↔ ERL framework?",
+          "options": [
+            {
+              "id": "a",
+              "text": "From Internal Range Liquidity (FVGs/OBs) to External Range Liquidity (Swing Highs/Lows, PDH/PDL) and back",
+              "why": "Correct! Once price sweeps ERL and shifts, it targets IRL; once it taps IRL in Discount/Premium, it targets opposing ERL."
+            },
+            {
+              "id": "b",
+              "text": "Randomly without any reference to prior highs or lows",
+              "why": "Algorithmic delivery is engineered around liquidity pools and imbalances."
+            },
+            {
+              "id": "c",
+              "text": "Only from 1-minute FVGs to 1-minute highs",
+              "why": "Daily Bias relies on Higher Timeframe (Daily / 4H) IRL and ERL."
+            },
+            {"id": "d", "text": "Strictly along 200-EMA trendlines", "why": "EMAs are not part of IRL/ERL."}
+          ],
+          "correct": "a"
+        },
+        {
+          "id": "u4_l1_e2",
+          "type": "multiple_choice",
+          "prompt": "On the Daily chart, price just swept Previous Day Low (ERL) and closed back inside with a 1H Bullish MSS. What is your next likely Draw on Liquidity?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Opposing Internal FVG or Previous Day High (PDH) / opposing ERL",
+              "why": "Spot on! Sweeping PDL + LTF MSS shifts the draw upward toward opposing imbalances and PDH."
+            },
+            {
+              "id": "b",
+              "text": "Short immediately because PDL was touched",
+              "why": "Shorting into a swept PDL after a Bullish MSS fights the institutional reversal."
+            },
+            {
+              "id": "c",
+              "text": "Stay bearish until Weekly High breaks",
+              "why": "Waiting for Weekly High misses the entire daily expansion."
+            },
+            {
+              "id": "d",
+              "text": "Nothing—PDL sweeps end trading for the week",
+              "why": "PDL sweeps are prime intraday catalysts."
+            }
+          ],
+          "correct": "a"
+        }
+      ]
+    },
+    {
+      "id": "u4_l2",
+      "kind": "standard",
+      "title": "SMT Divergence",
+      "icon": "🔀",
+      "xpReward": 30,
+      "guide": {
+        "summary": "SMT (Smart Money Technique) Divergence compares correlated pairs (ES & NQ, EUR/USD & GBP/USD, or inverse EUR/USD & DXY). When one sweeps a high/low and the correlated pair fails to confirm, institutional manipulation is exposed.",
+        "rules": [
+          "Bullish SMT: Asset A makes a Lower Low while Asset B holds a Higher Low.",
+          "SMT is a confirmation layer—always pair with Killzone + MSS."
+        ],
+        "invalidation": [
+          "If the lagging pair subsequently breaks its own extreme, the SMT is invalidated."
+        ],
+        "link": {
+          "source": "S30",
+          "label": "theinnercircletraders.com: SMT Divergence (third-party, not affiliated with ICT)"
+        },
+        "sources": [
+          "S30"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u4_l2_e1",
+          "type": "multiple_choice",
+          "prompt": "ES makes a Lower Low (sweeping SSL) during NY AM, while NQ holds a Higher Low. What is this, and how do you use it?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Bearish SMT—short both ES and NQ immediately",
+              "why": "Lower Low vs. Higher Low at support is Bullish SMT, not Bearish."
+            },
+            {
+              "id": "b",
+              "text": "Bullish SMT Divergence—confirming the ES sweep is manipulation; pair with a Killzone MSS to long (preferring stronger NQ)",
+              "why": "Correct! SMT is a confirmation layer proving accumulation/manipulation between correlated pairs."
+            },
+            {
+              "id": "c",
+              "text": "A data feed error from your broker",
+              "why": "Correlated divergence at key levels is a deliberate institutional footprint."
+            },
+            {
+              "id": "d",
+              "text": "A standalone entry signal that needs no MSS or Killzone",
+              "why": "SMT is never a standalone entry; always pair it with Time and an MSS/FVG."
+            }
+          ],
+          "correct": "b"
+        },
+        {
+          "id": "u4_l2_e2",
+          "type": "multiple_choice",
+          "prompt": "How do you spot Bearish SMT between inversely correlated EUR/USD and DXY (US Dollar Index)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Both EUR/USD and DXY rally together",
+              "why": "They are inversely correlated; a crack in inverse symmetry signals SMT."
+            },
+            {
+              "id": "b",
+              "text": "DXY is closed during London session",
+              "why": "DXY trades during London and NY."
+            },
+            {
+              "id": "c",
+              "text": "EUR/USD and DXY have identical tick prices",
+              "why": "They trade on completely different price scales."
+            },
+            {
+              "id": "d",
+              "text": "EUR/USD makes a Lower High while DXY makes a Lower Low (or EUR makes a Higher High while DXY holds a Higher Low)",
+              "why": "Exactly! When inversely correlated assets fail to mirror each other at a key high/low, Smart Money divergence is present."
+            }
+          ],
+          "correct": "d"
+        }
+      ]
+    },
+    {
+      "id": "u4_l3",
+      "kind": "standard",
+      "title": "ICT 2022 & Silver Bullet Models",
+      "icon": "🏆",
+      "xpReward": 35,
+      "guide": {
+        "summary": "The ICT 2022 Model, as commonly described, combines four steps: (1) a sweep of session/short-term liquidity inside a Killzone, taken in line with the higher-timeframe (HTF) bias → (2) LTF Displacement + MSS → (3) Retracement into FVG in Premium/Discount → (4) Target opposing ERL.",
+        "rules": [
+          "In the model as described, all 4 steps must be present. It is a checklist, not a tested edge.",
+          "Silver Bullet adds a one-hour clock window in ET (New York)."
+        ],
+        "invalidation": [
+          "Missing any of the 4 steps voids the model."
+        ],
+        "link": {
+          "source": "S31",
+          "label": "FundingPips blog: ICT 2022 Model (third-party, not affiliated with ICT)"
+        },
+        "sources": [
+          "S31"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u4_l3_e1",
+          "type": "sequence",
+          "prompt": "Sequence the 4 steps of a Bearish ICT 2022 Model, as it is commonly described:",
+          "correctOrder": [
+            "Sweep of session/short-term Buy-Side Liquidity (BSL) during a Killzone, in line with a bearish HTF bias",
+            "LTF Bearish Displacement & Market Structure Shift (MSS)",
+            "Retracement into the Bearish FVG (SIBI) in Premium",
+            "Target opposing Sell-Side Liquidity (SSL)"
+          ],
+          "explanation": "As the model is commonly described: sweep of short-term BSL (with a bearish higher-timeframe bias) → Displacement + MSS → SIBI entry in Premium → Target SSL. It is a checklist for describing a setup, not a tested edge."
+        },
+        {
+          "id": "u4_l3_e2",
+          "type": "chart_spotter",
+          "prompt": "C2 swept the 5900.00 PDH. Tap the displacement candle that delivers the Bearish MSS: the first body close below C1's low (5892.00). It is also the middle candle of the SIBI.",
+          "chart": {
+            "symbol": "ES · 5M · 10:05 ET (New York), Silver Bullet window",
+            "candles": [
+              {"t": "C1", "o": 5894, "h": 5899.5, "l": 5892, "c": 5898.5},
+              {"t": "C2", "o": 5898.5, "h": 5904, "l": 5895, "c": 5896},
+              {"t": "C3", "o": 5896, "h": 5896.5, "l": 5885, "c": 5886},
+              {"t": "C4", "o": 5886, "h": 5889, "l": 5880, "c": 5881.5},
+              {"t": "C5", "o": 5881.5, "h": 5892.5, "l": 5881, "c": 5884},
+              {"t": "C6", "o": 5884, "h": 5884.5, "l": 5874.5, "c": 5875.5}
+            ],
+            "overlays": [
+              {"label": "PDH / BSL (5900)", "price": 5900, "style": "bsl"},
+              {"label": "SIBI (5889–5895)", "price": 5892, "style": "fvg"},
+              {"label": "MSS Level (5892)", "price": 5892, "style": "ssl"}
+            ],
+            "dataProvenance": {"kind": "illustrative"}
+          },
+          "target": {"kind": "candle", "index": 2},
+          "statKey": "fvgsSpotted",
+          "explanation": "C3 opens at 5896.00 and closes at 5886.00, the first body close below C1's low (5892.00), so C3 delivers the Bearish MSS. It is also the middle (displacement) candle of the SIBI: once C4 prints, C2's low (5895.00) stays above C4's high (5889.00), leaving a 6-point SIBI from 5889.00 to 5895.00."
+        }
+      ]
+    },
+    {
+      "id": "u4_l4",
+      "kind": "standard",
+      "title": "Risk, Partials & Journaling",
+      "icon": "🛡️",
+      "xpReward": 30,
+      "guide": {
+        "summary": "Professional execution caps risk at 0.5%–1% per trade, uses fixed-fractional sizing, scales partials at 1:1–1:2 or opposing liquidity, and logs every setup with HTF bias, session, PD array, and R-multiple.",
+        "rules": [
+          "Position Size = (Account × Risk%) / (SL Distance × Value per Unit).",
+          "Never widen a Stop-Loss once placed."
+        ],
+        "invalidation": [
+          "Moving a stop past structural invalidation destroys expectancy."
+        ],
+        "link": {"source": "S14", "label": "JournalPlus (trading-journal vendor): Expectancy & Journaling"},
+        "sources": [
+          "S14"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u4_l4_e1",
+          "type": "multiple_choice",
+          "prompt": "You have a $10,000 account and risk 1% ($100) per trade on EUR/USD with a 20-pip Stop-Loss ($10/pip per 1.00 standard lot). What is your exact position size?",
+          "options": [
+            {
+              "id": "a",
+              "text": "0.50 standard lots ($5/pip × 20 pips = $100 risk)",
+              "why": "Exact math! Position Size = Risk $ / (SL pips × Pip Value) = $100 / (20 × $10) = 0.50 lots."
+            },
+            {
+              "id": "b",
+              "text": "1.00 standard lot ($200 risk)",
+              "why": "1.00 lot with a 20-pip SL risks $200 (2%), doubling your planned risk."
+            },
+            {
+              "id": "c",
+              "text": "0.10 standard lots (= 1 mini lot, $1/pip, $20 risk)",
+              "why": "0.10 standard lots (1 mini lot) at $1/pip × 20 pips risks only $20 (0.2% of the account), a fifth of the planned $100."
+            },
+            {
+              "id": "d",
+              "text": "5.00 standard lots",
+              "why": "5.00 lots would risk $1,000 (10%) on a 20-pip stop!"
+            }
+          ],
+          "correct": "a"
+        },
+        {
+          "id": "u4_l4_e2",
+          "type": "multiple_choice",
+          "prompt": "Price moves 90% of the way toward your Stop-Loss. What is the professional institutional rule?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Widen the Stop-Loss by 30 pips to give it room",
+              "why": "Widening a stop after invalidation is an emotional mistake."
+            },
+            {
+              "id": "b",
+              "text": "Remove the Stop-Loss completely",
+              "why": "Removing stops exposes the entire account to tail risk."
+            },
+            {
+              "id": "c",
+              "text": "Triple your position size to average down",
+              "why": "Martingale averaging into a losing trade violates risk management."
+            },
+            {
+              "id": "d",
+              "text": "Accept the structural invalidation—never widen your Stop-Loss",
+              "why": "Correct! Widening stops breaks your R:R math and turns controlled 1% losses into account blowups."
+            }
+          ],
+          "correct": "d"
+        }
+      ]
+    },
+    {
+      "id": "u4_boss",
+      "kind": "checkpoint",
+      "title": "Unit 4 Final Boss: Bearish 2022 Model Execution",
+      "icon": "👑",
+      "xpReward": 100,
+      "guide": {
+        "summary": "Final Boss: plan a complete Bearish 2022 Model short on ES 5M during the 10:00–11:00 ET (New York) Silver Bullet: limit entry in the upper half of the SIBI (CE 5892 to top 5895), SL above the 5904 sweep high, TP at/below the 5866 PDL.",
+        "rules": [
+          "Short from the upper half of the SIBI after the BSL sweep + Bearish MSS. Here the SIBI CE (5892) equals the 5904–5880 dealing-range equilibrium, so only fills above 5892 are in premium.",
+          "Verify at least 1:2 R:R (the app's single minimum) before submitting."
+        ],
+        "invalidation": [
+          "Closing above the sweep high invalidates the bearish model."
+        ],
+        "link": {
+          "source": "S31",
+          "label": "FundingPips blog: ICT 2022 Model (third-party, not affiliated with ICT)"
+        },
+        "sources": [
+          "S31"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "u4_b1",
+          "type": "trade_setup",
+          "prompt": "Final Boss: C2 swept the 5900 PDH (BSL) to 5904, and C3–C4 left a SIBI (5889–5895). Place a SHORT limit setup: 1) Entry in the upper half of the SIBI, from its 50% CE (5892) to its top (5895); 2) Stop-Loss above the C2 sweep high (5904); 3) Take Profit at/below the 5866 Previous Day Low (SSL). Minimum 1:2 R:R.",
+          "direction": "short",
+          "instrument": "ES",
+          "chart": {
+            "symbol": "ES · 5M · 10:05 ET (New York), Silver Bullet window",
+            "candles": [
+              {"t": "C1", "o": 5894, "h": 5899.5, "l": 5892, "c": 5898.5},
+              {"t": "C2", "o": 5898.5, "h": 5904, "l": 5895, "c": 5896},
+              {"t": "C3", "o": 5896, "h": 5896.5, "l": 5885, "c": 5886},
+              {"t": "C4", "o": 5886, "h": 5889, "l": 5880, "c": 5881.5},
+              {"t": "C5", "o": 5881.5, "h": 5892.5, "l": 5881, "c": 5884}
+            ],
+            "overlays": [
+              {"label": "C2 Sweep High (5904)", "price": 5904, "style": "bsl"},
+              {"label": "SIBI 50% CE (5892)", "price": 5892, "style": "fvg"},
+              {"label": "PDL / SSL Target (5866)", "price": 5866, "style": "ssl"}
+            ],
+            "dataProvenance": {"kind": "illustrative"}
+          },
+          "uiStep": 0.25,
+          "validRanges": {
+            "entry": [5892, 5895],
+            "sl": [5904.25, 5908],
+            "tp": [5860, 5866]
+          },
+          "statKey": "setupsCompleted",
+          "explanation": "Short 5892 (SIBI CE) with the stop one 0.25 tick above the sweep high (5904.25) and the target at the 5866 PDL: reward / risk = 26 / 12.25 = 2.12R. A fill at the SIBI top (5895) with the same stop gives 29 / 9.25 = 3.14R. Note: the SIBI CE (5892) is also the equilibrium of the 5904–5880 dealing range, so only fills above 5892 are in premium."
+        },
+        {
+          "id": "u4_b2",
+          "type": "multiple_choice",
+          "prompt": "Final Check: Which list belongs in every post-trade journal entry?",
+          "options": [
+            {
+              "id": "a",
+              "text": "HTF Bias, Session/Killzone, PD Array used, R-multiple & annotated chart screenshots",
+              "why": "Correct. A consistent record of bias, session, PD array, R-multiple and an annotated screenshot lets you measure whether you have an edge; journaling does not create one."
+            },
+            {
+              "id": "b",
+              "text": "Only whether the trade made or lost dollars",
+              "why": "Dollar P&L alone hides process errors and luck."
+            },
+            {
+              "id": "c",
+              "text": "Your mood and favorite indicator color",
+              "why": "Focus on objective HTF bias, session, PD array, and R-multiple."
+            },
+            {
+              "id": "d",
+              "text": "Nothing—only journal losing trades",
+              "why": "Journaling winners and losers builds your playbook."
+            }
+          ],
+          "correct": "a"
+        }
+      ]
+    }
+  ]
+}

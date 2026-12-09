@@ -3,7 +3,7 @@
 * deep equality: content/legacy/{units,guides,badges}.json == UNITS / LESSON_GUIDES /
   BADGES evaluated from ``git show v0-legacy:index.html`` in headless Edge (same code
   path as tools/extract_content.py), and every BADGES ``check`` function is present
-  verbatim in src/legacy/app.js;
+  verbatim in src/app/app.js;
 * counts: 24 lessons / 53 exercises (37 multiple_choice, 9 chart_spotter, 5 sequence,
   2 trade_setup);
 * the running app renders the lessons from the JSON.
@@ -90,7 +90,7 @@ def test_json_differs_from_v0_legacy_only_where_intended(legacy, name):
 
 
 def test_badge_check_functions_copied_verbatim(legacy):
-    app_js = (REPO / "src" / "legacy" / "app.js").read_text(encoding="utf-8")
+    app_js = (REPO / "src" / "app" / "app.js").read_text(encoding="utf-8")
     assert [bid for bid, _ in legacy["checks"]] == [b["id"] for b in load("badges")]
     missing = extract_content.missing_checks(legacy["checks"], app_js)
     assert sorted(missing) == sorted(INTENDED_CHECK_CHANGES)
@@ -113,15 +113,17 @@ def test_app_renders_lessons_from_json(app):
     app.page.on("request", lambda r: requested.append(r.url))
     app.goto()
     assert app.page.evaluate("document.documentElement.dataset.appBoot") == "done"
-    for name in ("units", "guides", "badges"):
-        assert any(u.endswith(f"/content/legacy/{name}.json") for u in requested), name
+    assert any(u.endswith("/content/curriculum.json") for u in requested), "the v2 index was not fetched"
+    assert any("/content/units/unit_" in u and u.endswith(".json") for u in requested), "no v2 unit file was fetched"
+    index = json.loads((REPO / "content" / "curriculum.json").read_text(encoding="utf-8"))
     ids = app.page.eval_on_selector_all("[data-lesson-id]", "els => els.map(e => e.dataset.lessonId)")
-    assert ids == [lesson["id"] for unit in load("units") for lesson in unit["lessons"]]
+    expected = [lid for unit in index["units"] for lid in unit["lessons"]]
+    assert ids == expected
     assert app.errors() == []
 
 
 def test_app_shows_message_when_content_fails_to_load(app):
-    app.page.route("**/content/legacy/units.json", lambda route: route.fulfill(status=404, body=""))
+    app.page.route("**/content/curriculum.json", lambda route: route.fulfill(status=404, body=""))
     app.goto()
     assert app.page.evaluate("document.documentElement.dataset.appBoot") == "error"
     assert "Could not load the lesson content" in app.main_text()

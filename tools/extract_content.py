@@ -10,7 +10,7 @@ headless Microsoft Edge (Playwright, ``channel="msedge"``) and serialised with
     content/legacy/badges.json   <- BADGES without the ``check`` functions
 
 ``BADGES[*].check`` are functions, which JSON cannot hold. They stay in code
-(``BADGE_CHECKS`` in src/legacy/app.js); ``--check`` and the E2E test
+(``BADGE_CHECKS`` in src/app/app.js); ``--check`` and the E2E test
 ``tests/e2e/test_legacy_content.py`` verify each one is copied there verbatim.
 Any other value JSON would silently change (functions, undefined, NaN/Infinity,
 non-plain objects) aborts the extraction.
@@ -36,7 +36,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO_ROOT / "content" / "legacy"
-APP_JS = REPO_ROOT / "src" / "legacy" / "app.js"
+APP_JS = REPO_ROOT / "src" / "app" / "app.js"
 DEFAULT_REF = "v0-legacy"
 NAMES = (("units", "UNITS"), ("guides", "LESSON_GUIDES"), ("badges", "BADGES"))
 
@@ -159,10 +159,10 @@ def main(argv: list[str] | None = None) -> int:
     if APP_JS.exists():
         missing = missing_checks(res["checks"], APP_JS.read_text(encoding="utf-8"))
         if missing:
-            print(f"BADGE_CHECKS in src/legacy/app.js missing or changed for: {', '.join(missing)}")
+            print(f"BADGE_CHECKS in src/app/app.js missing or changed for: {', '.join(missing)}")
             status |= 1 if args.check else 0
         else:
-            print(f"BADGE_CHECKS: all {len(res['checks'])} check functions present verbatim in src/legacy/app.js")
+            print(f"BADGE_CHECKS: all {len(res['checks'])} check functions present verbatim in src/app/app.js")
     return status
 
 

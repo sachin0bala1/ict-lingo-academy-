@@ -1,0 +1,428 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "content/schemas/curriculum-v2.schema.json",
+  "title": "ICT Lingo curriculum, schemaVersion 2 (content/curriculum.json)",
+  "description": "Strict v2 shape (PLAN §3.2, task P3-10). The root validates the index content/curriculum.json; $defs/unitDocument validates each content/units/unit_N.json. Every object is closed (additionalProperties false). Cross-item invariants (unique ids, index = unit files, OHLC sanity, target ranges, trade-setup consistency, source ids resolving, answer-position balance) are checked in tests/content. Content is data only: no Tailwind classes, no HTML.",
+  "type": "object",
+  "required": ["schemaVersion", "description", "generatedBy", "units", "policy", "badges", "notices"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {"const": 2},
+    "description": {"$ref": "#/$defs/nonEmpty"},
+    "generatedBy": {"$ref": "#/$defs/nonEmpty"},
+    "units": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/indexUnit"}},
+    "policy": {"$ref": "#/$defs/policy"},
+    "badges": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/badge"}},
+    "notices": {"$ref": "#/$defs/notices"}
+  },
+  "$defs": {
+    "nonEmpty": {"type": "string", "minLength": 1, "pattern": "\\S"},
+    "unitId": {"type": "string", "pattern": "^unit_[0-9]+$"},
+    "lessonId": {"type": "string", "pattern": "^u[0-9]+_(l[0-9]+|boss)$"},
+    "exerciseId": {"type": "string", "pattern": "^u[0-9]+_(l[0-9]+_e|b)[0-9]+$"},
+    "sourceId": {"type": "string", "pattern": "^S[0-9]+$"},
+    "sourceIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/sourceId"}},
+    "price": {"type": "number", "exclusiveMinimum": 0},
+    "share": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+    "range": {
+      "type": "array",
+      "prefixItems": [{"$ref": "#/$defs/price"}, {"$ref": "#/$defs/price"}],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "statKey": {"enum": ["liquiditySpotted", "fvgsSpotted", "setupsCompleted"]},
+    "colorToken": {
+      "enum": ["emerald", "sky", "amber", "violet", "rose"],
+      "description": "Unit colour token. The view layer maps it to classes (the legacy strings were from-{t}-600/25 to-{t}-900/10 border-{t}-500/40 and text-{t}-400)."
+    },
+    "evidenceLevel": {"enum": ["convention", "testable_untested", "tested", "established"]},
+
+    "indexUnit": {
+      "type": "object",
+      "required": ["id", "number", "file", "lessons"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/unitId"},
+        "number": {"type": "integer", "minimum": 1},
+        "file": {"type": "string", "pattern": "^units/unit_[0-9]+\\.json$"},
+        "lessons": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/lessonId"}}
+      }
+    },
+
+    "policy": {
+      "type": "object",
+      "required": ["risk", "pass", "instruments", "ote"],
+      "additionalProperties": false,
+      "properties": {
+        "risk": {
+          "type": "object",
+          "required": ["minRR", "minRRLabel", "appliesTo", "notes"],
+          "additionalProperties": false,
+          "properties": {
+            "minRR": {"type": "number", "exclusiveMinimum": 0},
+            "minRRLabel": {"type": "string", "pattern": "^1:[0-9]+(\\.[0-9]+)?$"},
+            "appliesTo": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/nonEmpty"}},
+            "notes": {"$ref": "#/$defs/nonEmpty"}
+          }
+        },
+        "pass": {
+          "type": "object",
+          "required": ["standard", "checkpoint", "basis", "belowThreshold"],
+          "additionalProperties": false,
+          "properties": {
+            "standard": {"$ref": "#/$defs/share"},
+            "checkpoint": {"$ref": "#/$defs/share"},
+            "basis": {"$ref": "#/$defs/nonEmpty"},
+            "belowThreshold": {"$ref": "#/$defs/nonEmpty"}
+          }
+        },
+        "ote": {
+          "type": "object",
+          "required": ["low", "high", "sweetSpot", "sources", "note"],
+          "additionalProperties": false,
+          "properties": {
+            "low": {"$ref": "#/$defs/share"},
+            "high": {"$ref": "#/$defs/share"},
+            "sweetSpot": {"$ref": "#/$defs/share"},
+            "sources": {"$ref": "#/$defs/sourceIds"},
+            "note": {"$ref": "#/$defs/nonEmpty"}
+          }
+        },
+        "instruments": {
+          "type": "object",
+          "required": ["notes"],
+          "properties": {"notes": {"$ref": "#/$defs/nonEmpty"}},
+          "patternProperties": {
+            "^[A-Z]{2,4}$": {
+              "type": "object",
+              "required": ["name", "tick", "point_value_usd", "sources"],
+              "additionalProperties": false,
+              "properties": {
+                "name": {"$ref": "#/$defs/nonEmpty"},
+                "tick": {"type": "number", "exclusiveMinimum": 0},
+                "point_value_usd": {"type": "number", "exclusiveMinimum": 0},
+                "sources": {"$ref": "#/$defs/sourceIds"}
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+
+    "badgeCondition": {
+      "type": "object",
+      "required": ["path"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"type": "string", "pattern": "^(stats|progression|profile)\\.[A-Za-z]+$"},
+        "gte": {
+          "oneOf": [
+            {"type": "number", "minimum": 0},
+            {"type": "object", "required": ["policy"], "additionalProperties": false,
+             "properties": {"policy": {"enum": ["minRR"]}}}
+          ]
+        },
+        "countGte": {"type": "integer", "minimum": 1}
+      },
+      "oneOf": [{"required": ["gte"]}, {"required": ["countGte"]}]
+    },
+    "badge": {
+      "type": "object",
+      "required": ["id", "icon", "title", "desc", "rule"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "icon": {"$ref": "#/$defs/nonEmpty"},
+        "title": {"$ref": "#/$defs/nonEmpty"},
+        "desc": {"$ref": "#/$defs/nonEmpty"},
+        "rule": {
+          "type": "object",
+          "required": ["all"],
+          "additionalProperties": false,
+          "properties": {"all": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/badgeCondition"}}}
+        }
+      }
+    },
+
+    "noticePoint": {
+      "type": "object",
+      "required": ["id", "heading", "text", "sources"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "heading": {"$ref": "#/$defs/nonEmpty"},
+        "text": {"$ref": "#/$defs/nonEmpty"},
+        "sources": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/sourceId"}}
+      }
+    },
+    "notice": {
+      "type": "object",
+      "required": ["placement"],
+      "additionalProperties": false,
+      "properties": {
+        "placement": {"$ref": "#/$defs/nonEmpty"},
+        "title": {"$ref": "#/$defs/nonEmpty"},
+        "text": {"$ref": "#/$defs/nonEmpty"},
+        "kicker": {"$ref": "#/$defs/nonEmpty"},
+        "warning": {"$ref": "#/$defs/nonEmpty"},
+        "points": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/noticePoint"}},
+        "acknowledge_button": {"$ref": "#/$defs/nonEmpty"},
+        "sources": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/sourceId"}}
+      },
+      "anyOf": [{"required": ["text"]}, {"required": ["points"]}, {"required": ["warning"]}]
+    },
+    "notices": {
+      "type": "object",
+      "required": ["lastReviewed", "rules", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "lastReviewed": {"type": "string", "format": "date"},
+        "rules": {"$ref": "#/$defs/nonEmpty"},
+        "items": {
+          "type": "object",
+          "required": ["onboarding_honesty", "vault_banner", "vault_subtitle", "risk_calculator", "footer",
+                       "illustrative_chart_label", "time_label"],
+          "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+          "additionalProperties": {"$ref": "#/$defs/notice"}
+        }
+      }
+    },
+
+    "unitDocument": {
+      "title": "One unit file (content/units/unit_N.json)",
+      "type": "object",
+      "required": ["schemaVersion", "unit", "lessons"],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {"const": 2},
+        "unit": {
+          "type": "object",
+          "required": ["id", "number", "title", "level", "color", "description"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"$ref": "#/$defs/unitId"},
+            "number": {"type": "integer", "minimum": 1},
+            "title": {"$ref": "#/$defs/nonEmpty"},
+            "level": {"$ref": "#/$defs/nonEmpty"},
+            "color": {"$ref": "#/$defs/colorToken"},
+            "description": {"$ref": "#/$defs/nonEmpty"}
+          }
+        },
+        "lessons": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/lesson"}}
+      }
+    },
+
+    "guide": {
+      "type": "object",
+      "required": ["summary", "rules", "invalidation", "link", "sources"],
+      "additionalProperties": false,
+      "properties": {
+        "summary": {"$ref": "#/$defs/nonEmpty"},
+        "rules": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/nonEmpty"}},
+        "invalidation": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/nonEmpty"}},
+        "link": {
+          "type": "object",
+          "required": ["source", "label"],
+          "additionalProperties": false,
+          "description": "The guide's 'read more' link: URL = content/sources.json url of 'source'; 'label' is the link text.",
+          "properties": {
+            "source": {"$ref": "#/$defs/sourceId"},
+            "label": {"$ref": "#/$defs/nonEmpty"}
+          }
+        },
+        "sources": {"$ref": "#/$defs/sourceIds"}
+      }
+    },
+
+    "lesson": {
+      "type": "object",
+      "required": ["id", "kind", "title", "icon", "xpReward", "guide", "exercises"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/lessonId"},
+        "kind": {"enum": ["standard", "checkpoint"], "description": "checkpoint = the unit's boss lesson (legacy type 'boss')."},
+        "title": {"$ref": "#/$defs/nonEmpty"},
+        "icon": {"$ref": "#/$defs/nonEmpty"},
+        "xpReward": {"type": "integer", "minimum": 1},
+        "guide": {"$ref": "#/$defs/guide"},
+        "exercises": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/exercise"}}
+      }
+    },
+
+    "exercise": {
+      "type": "object",
+      "required": ["id", "type", "prompt"],
+      "properties": {
+        "id": {"$ref": "#/$defs/exerciseId"},
+        "type": {"enum": ["multiple_choice", "chart_spotter", "sequence", "trade_setup"]},
+        "prompt": {"$ref": "#/$defs/nonEmpty"}
+      },
+      "allOf": [
+        {"if": {"properties": {"type": {"const": "multiple_choice"}}}, "then": {"$ref": "#/$defs/multipleChoice"}},
+        {"if": {"properties": {"type": {"const": "chart_spotter"}}}, "then": {"$ref": "#/$defs/chartSpotter"}},
+        {"if": {"properties": {"type": {"const": "sequence"}}}, "then": {"$ref": "#/$defs/sequence"}},
+        {"if": {"properties": {"type": {"const": "trade_setup"}}}, "then": {"$ref": "#/$defs/tradeSetup"}}
+      ]
+    },
+    "commonOptional": {
+      "description": "Optional fields every exercise may carry (G1): evidence level and source ids.",
+      "properties": {
+        "evidence": {"$ref": "#/$defs/evidenceLevel"},
+        "sources": {"$ref": "#/$defs/sourceIds"},
+        "tags": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}}
+      }
+    },
+
+    "multipleChoice": {
+      "type": "object",
+      "required": ["id", "type", "prompt", "options", "correct"],
+      "additionalProperties": false,
+      "properties": {
+        "id": true, "type": true, "prompt": true,
+        "evidence": {"$ref": "#/$defs/evidenceLevel"},
+        "sources": {"$ref": "#/$defs/sourceIds"},
+        "tags": {"$ref": "#/$defs/commonOptional/properties/tags"},
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": ["id", "text", "why"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type": "string", "pattern": "^[a-f]$"},
+              "text": {"$ref": "#/$defs/nonEmpty"},
+              "why": {"$ref": "#/$defs/nonEmpty"}
+            }
+          }
+        },
+        "correct": {"type": "string", "pattern": "^[a-f]$", "description": "Id of the one correct option. The app shuffles options at runtime and grades by id."}
+      }
+    },
+
+    "candle": {
+      "type": "object",
+      "required": ["t", "o", "h", "l", "c"],
+      "additionalProperties": false,
+      "properties": {
+        "t": {"$ref": "#/$defs/nonEmpty", "description": "Display label of the bar (illustrative charts use clock or C1..Cn labels)."},
+        "o": {"$ref": "#/$defs/price"},
+        "h": {"$ref": "#/$defs/price"},
+        "l": {"$ref": "#/$defs/price"},
+        "c": {"$ref": "#/$defs/price"}
+      }
+    },
+    "overlay": {
+      "type": "object",
+      "required": ["label", "price", "style"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {"$ref": "#/$defs/nonEmpty"},
+        "price": {"$ref": "#/$defs/price"},
+        "style": {"enum": ["bsl", "ssl", "fvg", "ob", "eqh"]}
+      }
+    },
+    "dataProvenance": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"const": "illustrative", "description": "Hand-authored candles; the UI shows notices.items.illustrative_chart_label."}
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "episode"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"const": "real"},
+            "episode": {"type": "string", "pattern": "^[a-z0-9_.-]+$", "description": "Reserved for Phase 5: id in content/episodes/manifest.json (PLAN §3.3)."}
+          }
+        }
+      ]
+    },
+    "chart": {
+      "type": "object",
+      "required": ["symbol", "candles", "overlays", "dataProvenance"],
+      "additionalProperties": false,
+      "properties": {
+        "symbol": {"$ref": "#/$defs/nonEmpty"},
+        "candles": {"type": "array", "minItems": 2, "maxItems": 60, "items": {"$ref": "#/$defs/candle"}},
+        "overlays": {"type": "array", "items": {"$ref": "#/$defs/overlay"}},
+        "dataProvenance": {"$ref": "#/$defs/dataProvenance"},
+        "scenario": {"type": "string", "pattern": "^[a-z0-9_]+$", "description": "Charts that share a scenario id show the same bars (CU #26); checked in tests/content."}
+      }
+    },
+
+    "chartSpotter": {
+      "type": "object",
+      "required": ["id", "type", "prompt", "chart", "target", "explanation"],
+      "additionalProperties": false,
+      "properties": {
+        "id": true, "type": true, "prompt": true,
+        "evidence": {"$ref": "#/$defs/evidenceLevel"},
+        "sources": {"$ref": "#/$defs/sourceIds"},
+        "tags": {"$ref": "#/$defs/commonOptional/properties/tags"},
+        "chart": {"$ref": "#/$defs/chart"},
+        "target": {
+          "type": "object",
+          "required": ["kind", "index"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"const": "candle"},
+            "index": {"type": "integer", "minimum": 0}
+          }
+        },
+        "statKey": {"$ref": "#/$defs/statKey"},
+        "explanation": {"$ref": "#/$defs/nonEmpty"}
+      }
+    },
+
+    "sequence": {
+      "type": "object",
+      "required": ["id", "type", "prompt", "correctOrder", "explanation"],
+      "additionalProperties": false,
+      "properties": {
+        "id": true, "type": true, "prompt": true,
+        "evidence": {"$ref": "#/$defs/evidenceLevel"},
+        "sources": {"$ref": "#/$defs/sourceIds"},
+        "tags": {"$ref": "#/$defs/commonOptional/properties/tags"},
+        "correctOrder": {"type": "array", "minItems": 2, "maxItems": 6, "uniqueItems": true, "items": {"$ref": "#/$defs/nonEmpty"}},
+        "explanation": {"$ref": "#/$defs/nonEmpty"}
+      }
+    },
+
+    "tradeSetup": {
+      "type": "object",
+      "required": ["id", "type", "prompt", "direction", "instrument", "chart", "uiStep", "validRanges", "explanation"],
+      "additionalProperties": false,
+      "properties": {
+        "id": true, "type": true, "prompt": true,
+        "evidence": {"$ref": "#/$defs/evidenceLevel"},
+        "sources": {"$ref": "#/$defs/sourceIds"},
+        "tags": {"$ref": "#/$defs/commonOptional/properties/tags"},
+        "direction": {"enum": ["long", "short"]},
+        "instrument": {"type": "string", "pattern": "^[A-Z]{2,4}$", "description": "Key of policy.instruments (tick, point value)."},
+        "chart": {"$ref": "#/$defs/chart"},
+        "uiStep": {"type": "number", "exclusiveMinimum": 0, "description": "Click/arrow-key step of the price inputs; must be a multiple of the instrument tick (CU #6e, #7c)."},
+        "validRanges": {
+          "type": "object",
+          "required": ["entry", "sl", "tp"],
+          "additionalProperties": false,
+          "description": "Accepted price ranges. The minimum R:R is policy.risk.minRR (one app-wide value), not a per-item field.",
+          "properties": {
+            "entry": {"$ref": "#/$defs/range"},
+            "sl": {"$ref": "#/$defs/range"},
+            "tp": {"$ref": "#/$defs/range"}
+          }
+        },
+        "statKey": {"$ref": "#/$defs/statKey"},
+        "explanation": {"$ref": "#/$defs/nonEmpty"}
+      }
+    }
+  }
+}
