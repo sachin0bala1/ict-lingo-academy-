@@ -19,7 +19,7 @@ Expected: unit 252, E2E 169 (no known xfails), content 533. CI runs the content 
 
 | Area | Check | Status |
 |---|---|---|
-| Deploy | GitHub Pages shows the app at the repo URL; no 404s; manifest and icons load | Pending |
+| Deploy | Enable Pages once (Settings → Pages → Source: GitHub Actions), then the deploy workflow runs | Pending (workflow ready; Pages not enabled) |
 | Install | Chrome/Edge "Install app" or iOS "Add to Home Screen" works | Pending |
 | Offline | Reload with the network off after one visit; lesson opens | Pending (automated on Edge) |
 | Desktop | Chrome, Edge, Firefox: learn, Vault, Lab, Detective, Profile, lesson | Pending |

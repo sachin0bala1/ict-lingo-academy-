@@ -97,9 +97,11 @@ Known bugs from `docs/audit/code_audit.md` are strict expected failures in `test
 GitHub Pages on every push to `main` (or manually via **Actions → Deploy to GitHub Pages →
 Run workflow**).
 
-1. Repository **Settings → Pages → Build and deployment → Source: GitHub Actions**. The
-   workflow asks GitHub to enable Pages if it is not on yet.
-2. Push to `main`. The site appears at `https://<user>.github.io/<repo>/`.
+1. Repository **Settings → Pages → Build and deployment → Source: GitHub Actions**. This is a
+   one-time manual step: the default Actions token can run the deploy but cannot create the
+   Pages site, so the workflow's configure step fails until Pages is enabled.
+2. Push to `main` (or re-run the workflow from the Actions tab). The site appears at
+   `https://<user>.github.io/<repo>/`.
 3. Run the manual checks in `docs/RELEASE_CHECKLIST.md` (real phone, screen reader, live
    Supabase sign-in/reset/delete) before inviting testers.
 
