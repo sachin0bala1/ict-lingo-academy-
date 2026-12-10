@@ -68,6 +68,18 @@ def install_routes(app, *, saves=None, token_status=200, token_body=None, user_i
         if "/auth/v1/logout" in url:
             route.fulfill(status=204, headers=CORS, body="")
             return
+        if "/auth/v1/recover" in url or "/auth/v1/resend" in url:
+            route.fulfill(status=200, headers=headers, body="{}")
+            return
+        if "/auth/v1/user" in url:
+            if method == "PUT":
+                route.fulfill(status=200, headers=headers, body=json.dumps(SESSION["user"]))
+            else:
+                route.fulfill(status=200, headers=headers, body=json.dumps(SESSION["user"]))
+            return
+        if "/rest/v1/rpc/delete_my_account" in url:
+            route.fulfill(status=204, headers=CORS, body="")
+            return
         if "/rest/v1/saves" in url:
             if method == "GET":
                 rows = [{"state": s, "updated_at": "2026-12-09T10:00:00Z"} for s in (saves or [])]
@@ -206,4 +218,74 @@ def test_create_account_with_confirmation_on_asks_for_the_email(app):
     assert "new@example.com" in app.page.locator("#cloud-card").inner_text()
     # no account row is created before the email is confirmed
     assert app.page.evaluate("localStorage.getItem('ictlingo:v2:auth')") is None
+    assert app.errors() == []
+
+
+def test_forgot_password_sends_a_reset_link_without_leaking_whether_the_account_exists(app):
+    pushes, calls = install_routes(app)
+    app.goto()
+    open_account(app)
+    app.page.locator("#cloud-email").fill("trader@example.com")
+    app.page.locator("#cloud-forgot").click()
+    app.page.locator("#cloud-status", has_text="reset link").wait_for(state="visible")
+    assert any("/auth/v1/recover" in url for _, url in calls)
+    assert app.page.locator("#cloud-card").get_attribute("data-cloud-status") == "signed-out"
+    assert app.errors() == []
+
+
+def test_resend_confirmation_is_offered_after_signup(app):
+    pushes, calls = install_routes(app)
+    app.goto()
+    open_account(app)
+    app.page.locator("#cloud-email").fill("new@example.com")
+    app.page.locator("#cloud-password").fill("secret123")
+    app.page.locator("#cloud-signup-btn").click()
+    app.page.locator('#cloud-card[data-cloud-status="confirm-email"]').wait_for(state="visible")
+    app.page.locator("#cloud-resend").click()
+    app.page.locator("#cloud-status", has_text="sent again").wait_for(state="visible")
+    assert any("/auth/v1/resend" in url for _, url in calls)
+    assert app.errors() == []
+
+
+def test_privacy_notice_is_readable_and_closes(app):
+    app.goto()
+    open_account(app)
+    app.page.locator("#cloud-privacy").click()
+    dialog = app.page.locator("#app-dialog")
+    dialog.get_by_text("Privacy and your data").wait_for(state="visible")
+    assert "localStorage" in dialog.inner_text()
+    app.page.locator("#privacy-close").click()
+    assert not dialog.is_visible()
+    assert app.errors() == []
+
+
+def test_delete_account_removes_the_cloud_account_and_signs_out(app):
+    pushes, calls = install_routes(app)
+    app.goto()
+    open_account(app)
+    app.page.evaluate("""(session) => localStorage.setItem('ictlingo:v2:auth', JSON.stringify(session))""",
+                      {**{k: SESSION[k] for k in ("access_token", "refresh_token", "user")},
+                       "expires_at": 9_999_999_999_999})
+    app.reload()
+    app.wait_booted()
+    app.tab("badges")
+    app.page.locator('#cloud-card[data-cloud-status="synced"]').wait_for(state="visible")
+    app.page.locator("#cloud-delete").click()
+    app.page.locator("#modal-delete-account").click()
+    app.page.locator('#cloud-card[data-cloud-status="signed-out"]').wait_for(state="visible")
+    assert any("/rest/v1/rpc/delete_my_account" in url for _, url in calls)
+    assert app.page.evaluate("localStorage.getItem('ictlingo:v2:auth')") is None
+    assert app.errors() == []
+
+
+def test_recovery_link_opens_set_password_then_syncs(app):
+    pushes, calls = install_routes(app)
+    app.page.goto(f"{app.index}#access_token=rc-at&refresh_token=rc-rt&expires_in=3600&type=recovery")
+    app.wait_booted()
+    app.page.locator("#recovery-password").wait_for(state="visible")
+    assert "access_token" not in app.page.url, "the recovery token must be removed from the URL"
+    app.page.locator("#recovery-password").fill("new-secret")
+    app.page.locator("#recovery-save").click()
+    app.page.locator('#cloud-card[data-cloud-status="synced"]').wait_for(state="visible")
+    assert any(method == "PUT" and url.endswith("/auth/v1/user") for method, url in calls)
     assert app.errors() == []

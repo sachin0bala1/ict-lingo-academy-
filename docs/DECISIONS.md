@@ -13,9 +13,10 @@ silently reverse them. Each entry: date, decision, scope, source.
 | D6 | 2026-12-08 | Minimum reward-to-risk 1:2 app-wide; NY lunch window shown as "no source located"; failed attempts still earn XP for correct answers. | Phase 2 defaults (confirmed) |
 | D7 | 2026-12-08 | Hearts: keep them, but as a risk budget in checkpoints and boss tests only, refilled by review. Normal lessons do not lose hearts. | Engagement plan, Phase 4.5 |
 | D8 | 2026-12-09 | Market data: use Binance's free public data (BTC/ETH/SOL) for the live/“try it live” surface. Yahoo stays a personal, local-only export (no public feed). A paid source can be added later behind a premium tier. | Engagement plan + Ask-the-Chart, Phase 5 |
-| D9 | 2026-12-09 | Hosting: use a free tier (GitHub Pages for the static app; a free edge/serverless tier if a server is ever needed). No paid infrastructure for now. | Phase 4 |
-| D10 | 2026-12-09 | Accounts and persistence: login with a free database so stats and progress survive across devices. **Implemented 2026-12-09** with Supabase Auth (email + password) and one `public.saves` row per user under RLS; see `docs/CLOUD_SYNC.md`. The app stays fully usable without an account; the feature is off until `src/auth-config.js` is filled. | Phase 4.5 (delivered early) |
+| D9 | 2026-12-09 | Hosting: use a free tier (GitHub Pages for the static app; a free edge/serverless tier if a server is ever needed). No paid infrastructure for now. **Delivered 2026-12-09:** `.github/workflows/deploy.yml` runs the content/PWA checks and deploys to Pages; Pages must be enabled in repository settings. | Phase 4 |
+| D10 | 2026-12-09 | Accounts and persistence: login with a free database so stats and progress survive across devices. **Implemented 2026-12-09** with Supabase Auth (email + password) and one `public.saves` row per user under RLS; see `docs/CLOUD_SYNC.md`. Password reset, resend confirmation, in-app deletion and a privacy notice are included. The app stays fully usable without an account; the feature is off until `src/auth-config.js` is filled. | Phase 4.5 (delivered early) |
 | D11 | 2026-12-09 | Name/branding: keep "ICT Lingo" for now; revisit the name before the public v1.0 launch. | Phase 4 |
+| D12 | 2026-12-09 | Beta feedback goes to the repository's GitHub Issues (`FEEDBACK_URL` in `src/config.js`); no analytics or third-party tracking. | Phase 4 |
 
 ## Constraints that follow from these decisions
 

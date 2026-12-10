@@ -552,12 +552,12 @@
       "severity": "minor",
       "title": "favicon.ico 404 on every load (console error)",
       "location": "index.html",
-      "status": "open",
+      "status": "verified",
       "phase": "P4-01",
       "related": [],
       "audit_evidence": "VERIFIED",
-      "regression_test": null,
-      "notes": "PLAN lists m14 under both P3-10 and P4-01; icons are created in P4-01."
+      "regression_test": "tests/e2e/test_known_bugs.py::test_m14_favicon_resolves; tests/content/test_pwa.py",
+      "notes": "PLAN lists m14 under both P3-10 and P4-01; icons are created in P4-01. P4-01 (2026-12-09): the page links assets/icons/favicon-32.png (and an apple-touch-icon), the manifest ships 192/512/maskable icons, and tests/content/test_pwa.py checks they exist and resolve. tests/e2e/test_known_bugs.py::test_m14_favicon_resolves is now a regular test."
     },
     {
       "id": "CA-m15",

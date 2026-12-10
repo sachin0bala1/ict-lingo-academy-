@@ -26,11 +26,11 @@
 import { create as createConfetti } from '../../vendor/canvas-confetti-1.9.3.mjs';
 import { html, raw, safeUrl, setHtml } from '../core/dom.js';
 import { localISODate } from '../core/dates.js';
-import { buildCurriculumIndex, createDefaultState } from '../core/schema.js';
+import { buildCurriculumIndex, createDefaultState, validateAndMigrate } from '../core/schema.js';
 import { checkSaveFileSize, parseImportedSave } from '../core/persistence.js';
 import { createPersistentStore } from '../core/store.js';
 import { NY_TIME_LABEL, formatNyTime } from '../core/nytime.js';
-import { DETECTIVE_QUIZ_XP, HONESTY_NOTICE, MARKET_FEED, MAX_SAVE_BYTES, REFILL_DRILL } from '../config.js';
+import { DETECTIVE_QUIZ_XP, FEEDBACK_URL, HONESTY_NOTICE, MARKET_FEED, MAX_SAVE_BYTES, REFILL_DRILL } from '../config.js';
 import { activeLessonId, applyLessonResult, correctNeededToPass, isLessonUnlocked as lessonUnlockedFor } from '../gamification/progression.js';
 import { effectiveStreak } from '../gamification/streak.js';
 import { comboMultiplier, exerciseXp } from '../gamification/xp.js';
@@ -48,6 +48,7 @@ import { cloudConfig, isCloudConfigured } from '../auth-config.js';
 import { createAuthClient } from '../data/auth.js';
 import { loadCloudSave, saveCloudSave } from '../data/cloud-save.js';
 import { createCloudSync } from './cloud-sync.js';
+import { PRIVACY_NOTICE } from '../privacy.js';
 
 // P3-01: src/main.js loads the content (core/content.js), builds the shell (ui/shell.js) and
 // the router (core/router.js), then calls mountLegacyApp(). The views below render into the
@@ -142,12 +143,25 @@ export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leave
         state = next;
         saveState();
       },
+      validateState: (next) => validateAndMigrate(next, CURRICULUM_INDEX),
       onChange: () => {
         if (currentTab === 'badges') renderProfileView(document.getElementById('app-main'));
       },
     });
     // Any local progress change is pushed to the account (debounced in the controller).
     STORE.subscribe(() => cloud.schedulePush());
+
+    // A password-recovery link arrives as #access_token=...&type=recovery (implicit flow).
+    // Consume it before the router starts so the token never stays in the URL or becomes a
+    // route, then show the "set a new password" dialog after the first render.
+    const BOOT_RECOVERY = cloudAuth.consumeRecoveryHash();
+    if (BOOT_RECOVERY && BOOT_RECOVERY.session) {
+      try {
+        history.replaceState(null, '', `${location.pathname}${location.search}#/profile`);
+      } catch {
+        // Older browsers: the token remains in the URL until the next navigation.
+      }
+    }
 
     // Web Audio API synth for tactile Duolingo-like chimes
     let audioCtx = null;
@@ -1473,13 +1487,15 @@ export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leave
     }
 
     function cloudStatusText(s) {
+      if (s.error) return s.error;
+      if (s.notice) return s.notice;
       switch (s.status) {
         case 'unconfigured': return 'Cloud sync is not configured in this build. Your progress is saved in this browser.';
-        case 'signed-out': return s.error || 'Sign in to keep your progress in your account and sync it to your other devices.';
+        case 'signed-out': return 'Sign in to keep your progress in your account and sync it to your other devices.';
         case 'confirm-email': return `Check ${s.email || 'your inbox'} to confirm the account, then sign in.`;
         case 'syncing': return 'Syncing your progress…';
         case 'synced': return s.lastSyncAt ? `Last synced ${new Date(s.lastSyncAt).toLocaleString()}` : 'Your progress is synced.';
-        case 'error': return s.error || 'Cloud sync failed. Your progress is still saved in this browser.';
+        case 'error': return 'Cloud sync failed. Your progress is still saved in this browser.';
         default: return 'Your progress is saved in this browser.';
       }
     }
@@ -1488,8 +1504,9 @@ export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leave
       const s = cloud.getState();
       const signedIn = Boolean(s.email) && s.status !== 'signed-out' && s.status !== 'confirm-email';
       const isError = s.status === 'error' || Boolean(s.error);
+      const isNotice = !isError && Boolean(s.notice);
       const tone = isError ? 'border-rose-500/40' : s.status === 'synced' ? 'border-emerald-500/40' : 'border-[#262F40]';
-      const message = html`<p id="cloud-status" role="status" aria-live="polite" class="text-xs ${isError ? 'text-rose-300' : 'text-gray-300'}">${cloudStatusText(s)}</p>`;
+      const message = html`<p id="cloud-status" role="status" aria-live="polite" class="text-xs ${isError ? 'text-rose-300' : isNotice ? 'text-emerald-300' : 'text-gray-300'}">${cloudStatusText(s)}</p>`;
       const body = s.status === 'unconfigured' ? html`
         <p class="text-xs text-gray-400 leading-relaxed">An account is optional. To turn it on, fill <code class="text-sky-300">src/auth-config.js</code> (see <code class="text-sky-300">docs/CLOUD_SYNC.md</code>). Everything else in the app already works without it.</p>
       ` : signedIn ? html`
@@ -1504,7 +1521,8 @@ export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leave
           </div>
         </div>
         ${message}
-        <p class="text-[11px] text-gray-400 leading-relaxed">Signing in on another device merges both saves: completed lessons, badges, XP and stats are kept, never overwritten.</p>
+        <p class="text-[11px] text-gray-400 leading-relaxed">Every sync merges both saves: completed lessons, badges, XP and stats are kept, never overwritten by a device that synced later.</p>
+        <button id="cloud-delete" type="button" class="text-[11px] font-semibold text-rose-300 hover:underline" ${s.busy ? 'disabled' : ''}>Delete account and cloud save</button>
       ` : html`
         <form id="cloud-form" class="space-y-3" novalidate>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1522,6 +1540,10 @@ export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leave
           <div class="flex flex-wrap gap-2">
             <button id="cloud-signin-btn" type="submit" class="btn-3d btn-primary px-4 py-2.5 rounded-xl text-xs font-bold" ${s.busy ? 'disabled' : ''}>Sign in</button>
             <button id="cloud-signup-btn" type="button" class="btn-3d btn-neutral px-4 py-2.5 rounded-xl text-xs font-bold" ${s.busy ? 'disabled' : ''}>Create account</button>
+            <button id="cloud-forgot" type="button" class="btn-3d btn-neutral px-4 py-2.5 rounded-xl text-xs font-bold" ${s.busy ? 'disabled' : ''}>Forgot password?</button>
+            ${s.status === 'confirm-email' && s.email ? html`
+              <button id="cloud-resend" type="button" class="btn-3d btn-neutral px-4 py-2.5 rounded-xl text-xs font-bold" ${s.busy ? 'disabled' : ''}>Resend confirmation</button>
+            ` : ''}
           </div>
           ${message}
           <p class="text-[11px] text-gray-400 leading-relaxed">The password goes only to the account service; this app stores a session token in your browser. You can keep using the app without an account.</p>
@@ -1534,6 +1556,11 @@ export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leave
             <span class="text-[10px] font-mono uppercase ${isError ? 'text-rose-400' : s.status === 'synced' ? 'text-emerald-400' : 'text-gray-400'}">${s.status}</span>
           </div>
           ${body}
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#262F40]">
+            <button id="cloud-privacy" type="button" class="text-[11px] font-semibold text-sky-300 hover:underline">Privacy and your data</button>
+            <a id="feedback-link" href="${FEEDBACK_URL}" target="_blank" rel="noopener noreferrer"
+               class="text-[11px] font-semibold text-sky-300 hover:underline">Send feedback</a>
+          </div>
         </section>
       `;
     }
@@ -1684,12 +1711,28 @@ export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leave
           showToast('Enter your email and a password of at least 6 characters.', 'error');
           return;
         }
+        // Help password managers treat this as a new secret, not the current one.
+        document.getElementById('cloud-password')?.setAttribute('autocomplete', 'new-password');
         const result = await cloud.signUp(email, password);
         if (result.ok && result.needsConfirmation) {
           showToast('Account created. Check your email to confirm it, then sign in.', 'info');
         } else if (result.ok) {
           showToast('Account created. Your progress is synced.', 'success');
         }
+      });
+
+      document.getElementById('cloud-forgot')?.addEventListener('click', async () => {
+        const email = cloudEmail();
+        if (!email) {
+          showToast('Enter your email address first, then choose Forgot password.', 'error');
+          return;
+        }
+        await cloud.requestPasswordReset(email);
+      });
+
+      document.getElementById('cloud-resend')?.addEventListener('click', async () => {
+        const email = cloud.getState().email;
+        if (email) await cloud.resendConfirmation(email);
       });
 
       document.getElementById('cloud-sync-now')?.addEventListener('click', async () => {
@@ -1701,6 +1744,27 @@ export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leave
         await cloud.signOut();
         showToast('Signed out. Progress stays on this device.', 'info');
       });
+
+      document.getElementById('cloud-delete')?.addEventListener('click', () => {
+        showModal(html`
+          <div class="text-center">
+            <h3 class="text-xl font-extrabold text-white">Delete your account?</h3>
+            <p class="text-sm text-gray-300 mt-2">This deletes the account and the cloud save. Progress on this device stays until you also choose Reset Progress.</p>
+            <div class="flex flex-col gap-2.5 mt-5">
+              <button id="modal-delete-cancel" data-dialog-dismiss type="button" class="btn-3d btn-primary w-full py-3 rounded-xl font-bold text-sm">Keep my account</button>
+              <button id="modal-delete-account" type="button" class="btn-3d btn-neutral w-full py-2.5 rounded-xl font-bold text-sm text-rose-300">Delete account</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('modal-delete-cancel').onclick = closeModal;
+        document.getElementById('modal-delete-account').onclick = async () => {
+          closeModal();
+          const result = await cloud.deleteAccount();
+          if (result.ok) showToast('Account deleted.', 'success');
+        };
+      });
+
+      document.getElementById('cloud-privacy')?.addEventListener('click', showPrivacyNotice);
     }
 
     // =========================================================================
@@ -2461,7 +2525,65 @@ export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leave
       };
     }
 
-    // Nav buttons are wired by the shell (ui/shell.js) to the router.
+    // Privacy notice (D10): short, specific, and reachable from the account card.
+    function showPrivacyNotice() {
+      const n = PRIVACY_NOTICE;
+      showModal(html`
+        <div class="text-left flex flex-col flex-1 min-h-0" data-notice="privacy" aria-labelledby="privacy-title">
+          <h3 id="privacy-title" tabindex="-1" data-autofocus class="shrink-0 text-xl font-extrabold text-white leading-snug focus:outline-none">${n.title}</h3>
+          <p class="text-xs text-gray-400 mt-1">Last updated ${n.updated}</p>
+          <div class="modal-body flex-1 min-h-0 overflow-y-auto overscroll-contain mt-3 pr-1 space-y-2 text-sm" tabindex="0" role="region" aria-labelledby="privacy-title">
+            <p class="text-gray-300 leading-relaxed">${n.intro}</p>
+            ${n.sections.map((section) => html`
+              <section>
+                <h4 class="font-bold text-amber-200 mt-3">${section.heading}</h4>
+                <p class="text-gray-300 leading-relaxed mt-0.5">${section.body}</p>
+              </section>
+            `)}
+            <p class="text-xs text-gray-400 mt-3">${n.contact}</p>
+          </div>
+          <div class="modal-actions shrink-0 pt-4">
+            <button id="privacy-close" type="button" data-dialog-dismiss class="btn-3d btn-primary w-full py-3 min-h-[48px] rounded-xl font-bold text-sm">Close</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('privacy-close').onclick = closeModal;
+    }
+
+    // Password recovery: the Supabase email link lands here with recovery tokens. The learner
+    // sets a new password, then the normal sync resumes.
+    function showRecoveryModal() {
+      showModal(html`
+        <div class="text-left" aria-labelledby="recovery-title">
+          <h3 id="recovery-title" tabindex="-1" data-autofocus class="text-xl font-extrabold text-white focus:outline-none">Set a new password</h3>
+          <p class="text-sm text-gray-300 mt-2">Choose a new password of at least 6 characters.</p>
+          <label class="block mt-4">
+            <span class="text-[10px] font-mono uppercase text-gray-400">New password</span>
+            <input id="recovery-password" type="password" autocomplete="new-password" minlength="6" required
+                   class="mt-1 w-full p-2.5 rounded-xl bg-[#0B0E14] border border-[#6B7280] text-white text-sm" />
+          </label>
+          <div class="modal-actions pt-4 flex flex-col gap-2.5">
+            <button id="recovery-save" type="button" class="btn-3d btn-primary w-full py-3 rounded-xl font-bold text-sm">Save password</button>
+            <button data-dialog-dismiss type="button" class="btn-3d btn-neutral w-full py-2.5 rounded-xl font-bold text-sm">Cancel</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('recovery-save').onclick = async () => {
+        const password = document.getElementById('recovery-password').value;
+        if (password.length < 6) {
+          showToast('Use at least 6 characters.', 'error');
+          return;
+        }
+        try {
+          await cloudAuth.updatePassword(password);
+          closeModal();
+          showToast('Password updated. Syncing your progress…', 'success');
+          await cloud.syncNow();
+        } catch (err) {
+          showToast(err && err.message ? err.message : 'Could not update the password.', 'error');
+        }
+      };
+    }
     document.getElementById('hud-hearts-btn').addEventListener('click', openPracticeRefill);
     document.getElementById('sound-toggle-btn').addEventListener('click', () => {
       state.profile.soundEnabled = !state.profile.soundEnabled;
@@ -2516,14 +2638,30 @@ export function mountLegacyApp({ content: LEGACY_CONTENT, shell, navigate, leave
         if (firstRenderDone) return;
         firstRenderDone = true;
         shell.setFooterText(NOTICES.footer.text);
-        if (!honestyAcknowledged()) showHonestyNotice();
+        if (!honestyAcknowledged() && !(BOOT_RECOVERY && BOOT_RECOVERY.session)) showHonestyNotice();
         if (BOOT_LOAD.recovered) {
           showToast('Saved progress could not be read, so the app started fresh. A copy of the old save was kept in this browser.', 'error');
+        }
+        if (BOOT_RECOVERY && BOOT_RECOVERY.error) {
+          showToast(`The password reset link did not work: ${BOOT_RECOVERY.error}`, 'error');
+        } else if (BOOT_RECOVERY && BOOT_RECOVERY.session) {
+          cloudAuth.loadUser().catch(() => {});
+          showRecoveryModal();
         }
         // Restore the account session and pull the cloud save (no-op when unconfigured or
         // signed out). Never blocks the first render: the local save is already on screen.
         cloud.init().catch(() => {});
-        window.addEventListener('online', () => { cloud.schedulePush(); });
+        window.addEventListener('online', () => {
+          cloud.refresh().then(() => cloud.flush()).catch(() => {});
+        });
+        // Coming back to the tab: merge anything the other device saved while we were away.
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') cloud.refresh().catch(() => {});
+        });
+        // A newer service worker is installed and waiting; reloading picks it up.
+        window.addEventListener('ictlingo:update-ready', () => {
+          showToast('A new version is ready. Reload to update.', 'info');
+        });
       },
     };
 }

@@ -3,6 +3,8 @@
 // REST calls only, with the signed-in user's access token. Row Level Security on the table is
 // what keeps one learner's save away from another; this module also filters by user_id so a
 // misconfigured policy cannot accidentally read someone else's row.
+import { MAX_SAVE_BYTES } from '../config.js';
+
 const TABLE = '/rest/v1/saves';
 
 export class CloudError extends Error {
@@ -80,12 +82,19 @@ export async function saveCloudSave({ url, key, session, state, fetchImpl = (...
     state,
     updated_at: now().toISOString(),
   };
+  const payload = JSON.stringify(body);
+  if (payload.length > MAX_SAVE_BYTES) {
+    throw new CloudError(
+      `This save is too large to sync (${Math.round(payload.length / 1024)} KB; limit ${Math.round(MAX_SAVE_BYTES / 1024)} KB).`,
+      { code: 'too-large' },
+    );
+  }
   const res = await fetchImpl(`${url}${TABLE}`, {
     method: 'POST',
     headers: authHeaders(key, session.access_token, {
       Prefer: 'resolution=merge-duplicates,return=minimal',
     }),
-    body: JSON.stringify(body),
+    body: payload,
   });
   if (!res.ok) throw parseError(res, await readJson(res));
   return { updatedAt: body.updated_at };

@@ -10,7 +10,8 @@ tagged with their ``ca`` marker): B1 (P2-12), B2 (P2-13), B3 and M4 (P2-10), B4 
 (P2-06), B5 and M6 (P2-15), M1, M2, M3, M5 (P2-14; M2 hardened in Fixes Gate round 1, see
 test_qa_gate_findings.py).
 Phase 3 fixed M11 (P3-06), M7 (P3-07), M8 (P3-08) and the chart half of M10 (P3-04); those
-are regular tests now too. Only m14 (favicon) stays a strict xfail for Phase 4.
+are regular tests now too. P4-01 fixed m14 (favicon); every repro in this file is now a
+regular test.
 """
 import datetime as dt
 import json
@@ -481,7 +482,8 @@ def test_m10_chart_spotter_candles_are_keyboard_focusable(app):
     assert n > 0
 
 
-@known_bug("m14", "no favicon (404 on /favicon.ico and no <link rel=icon>)", deferred=True)
+# Fixed in P4-01 (was a strict xfail: no favicon).
+@pytest.mark.ca("m14")
 def test_m14_favicon_resolves(app):
     app.goto()
     hrefs = app.page.eval_on_selector_all("link[rel~='icon']", "els => els.map(e => e.href)")

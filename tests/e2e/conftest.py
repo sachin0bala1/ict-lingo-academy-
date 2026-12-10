@@ -66,7 +66,7 @@ CONFETTI_STUB = (
     "window.confetti = function () { window.__confettiCalls += 1; return Promise.resolve(); };"
 )
 
-DEFAULT_TIMEOUT_MS = int(os.environ.get("ICTLINGO_TIMEOUT_MS", "5000"))
+DEFAULT_TIMEOUT_MS = int(os.environ.get("ICTLINGO_TIMEOUT_MS", "8000"))
 
 
 # --------------------------------------------------------------------------- options

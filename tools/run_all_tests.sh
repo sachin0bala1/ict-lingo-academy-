@@ -6,8 +6,8 @@
 #   bash tools/run_all_tests.sh --fast     # skip the run_unit.py self-test (~45 s)
 #
 # Tiers (PLAN §3.4):
-#   unit      tests/run_unit.py           (tests/unit/*.test.js in headless Edge)
 #   selftest  pytest tests/harness_selftest (proves run_unit.py fails when it should)
+#   unit      tests/run_unit.py           (tests/unit/*.test.js in headless Edge)
 #   e2e       pytest tests/e2e            (Playwright + Edge; known bugs are strict xfail)
 #   content   pytest tests/content        (only if that folder has test_*.py files)
 # Extra pytest flags can be passed through PYTEST_ADDOPTS, e.g.
@@ -66,10 +66,12 @@ step() {  # step <name> <command...>
   fi
 }
 
-step unit "$PY" tests/run_unit.py
+# Runner self-test first: it launches two extra Edge processes, and running it right after
+# the full unit suite was slow enough to hit its subprocess timeout on a busy machine.
 if [ "$FAST" = 0 ]; then
   step selftest "${PYTEST[@]}" tests/harness_selftest
 fi
+step unit "$PY" tests/run_unit.py
 step e2e "${PYTEST[@]}" tests/e2e
 if compgen -G "tests/content/test_*.py" >/dev/null || compgen -G "tests/content/**/test_*.py" >/dev/null; then
   step content "${PYTEST[@]}" tests/content

@@ -46,6 +46,10 @@ export const MARKET_FEED = Object.freeze({
 export const DISPLAY_TIME_ZONE = 'America/New_York';
 export const DISPLAY_TIME_ZONE_LABEL = 'ET (New York)';
 
+// Feedback channel for the beta (PLAN D9). GitHub Issues on the project repo; enable Issues
+// in the repository settings. Opening it from the app sends no data by itself.
+export const FEEDBACK_URL = 'https://github.com/sachin0bala1/ict-lingo-academy-/issues/new';
+
 // The label for hand-made charts (P2-16, CA-M9, CU-25) is content, not config: its single
 // source is content/legacy/notices.json notices.illustrative_chart_label.text.
 

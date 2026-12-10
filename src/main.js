@@ -14,6 +14,15 @@ import { createShell } from './ui/shell.js';
 
 const root = document.documentElement;
 
+// Frame-busting (the meta CSP cannot carry frame-ancestors). A hosting-level
+// Content-Security-Policy / X-Frame-Options header is the proper control; see
+// docs/RELEASE_CHECKLIST.md. This is a best-effort fallback for static hosts.
+try {
+  if (window.top !== window.self) window.top.location = window.self.location.href;
+} catch {
+  // Cross-origin top: the browser may refuse the navigation.
+}
+
 async function boot() {
   let content;
   try {
@@ -53,3 +62,28 @@ async function boot() {
 }
 
 boot();
+
+// Offline + installable (P4-02). Under automation (navigator.webdriver) the worker is not
+// registered automatically, so E2E tests never see a cache in front of the dev server; the
+// offline test registers it explicitly.
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator) || navigator.webdriver) return;
+  navigator.serviceWorker.register('sw.js').then((registration) => {
+    const announce = (worker) => {
+      worker.addEventListener('statechange', () => {
+        if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+          window.dispatchEvent(new CustomEvent('ictlingo:update-ready'));
+        }
+      });
+    };
+    if (registration.waiting) window.dispatchEvent(new CustomEvent('ictlingo:update-ready'));
+    registration.addEventListener('updatefound', () => {
+      if (registration.installing) announce(registration.installing);
+    });
+  }).catch(() => {
+    // Offline support is an enhancement; the app works without it.
+  });
+}
+
+if (document.readyState === 'complete') registerServiceWorker();
+else window.addEventListener('load', registerServiceWorker);

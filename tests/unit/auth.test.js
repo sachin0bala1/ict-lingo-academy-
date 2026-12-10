@@ -163,3 +163,80 @@ test('a garbage stored session is ignored', () => {
   });
   assert.eq(auth.getSession(), null);
 });
+
+test('password reset posts a recover request with the app redirect URL', async () => {
+  const calls = [];
+  const auth = createAuthClient({
+    url: 'https://proj.supabase.co', key: 'k'.repeat(30), storage: memoryStorage(),
+    redirectTo: 'https://app.example/ict-lingo/index.html',
+    fetchImpl: async (url, opts) => { calls.push({ url, opts }); return reply(200, {}); },
+  });
+  await auth.requestPasswordReset('trader@example.com');
+  assert.eq(calls[0].url, 'https://proj.supabase.co/auth/v1/recover');
+  assert.deepEq(JSON.parse(calls[0].opts.body), {
+    email: 'trader@example.com', redirect_to: 'https://app.example/ict-lingo/index.html',
+  });
+});
+
+test('resend confirmation uses the signup type and the email', async () => {
+  const calls = [];
+  const auth = createAuthClient({
+    url: 'https://proj.supabase.co', key: 'k'.repeat(30), storage: memoryStorage(),
+    fetchImpl: async (url, opts) => { calls.push({ url, opts }); return reply(200, {}); },
+  });
+  await auth.resendConfirmation('new@example.com');
+  assert.eq(calls[0].url, 'https://proj.supabase.co/auth/v1/resend');
+  assert.deepEq(JSON.parse(calls[0].opts.body), { type: 'signup', email: 'new@example.com' });
+});
+
+test('recovery hash: tokens are adopted and error links are reported', () => {
+  const storage = memoryStorage();
+  const auth = createAuthClient({
+    url: 'https://proj.supabase.co', key: 'k'.repeat(30), storage, now: () => 1000,
+  });
+  const ok = auth.consumeRecoveryHash('#access_token=at&refresh_token=rt&expires_in=3600&type=recovery');
+  assert.eq(ok.session.access_token, 'at');
+  assert.eq(ok.session.expires_at, 1000 + 3600_000);
+  assert.eq(JSON.parse(storage.getItem(AUTH_STORAGE_KEY)).refresh_token, 'rt');
+  const err = auth.consumeRecoveryHash('#error_description=Email+link+is+invalid+or+has+expired&type=recovery');
+  assert.ok(/invalid/.test(err.error));
+  assert.eq(auth.consumeRecoveryHash('#/learn'), null);
+});
+
+test('loadUser fills the missing user and updatePassword uses PUT with the token', async () => {
+  const storage = memoryStorage({
+    [AUTH_STORAGE_KEY]: JSON.stringify({ access_token: 'at', refresh_token: 'r', expires_at: 9_999_999_999_999, user: null }),
+  });
+  const calls = [];
+  const auth = createAuthClient({
+    url: 'https://proj.supabase.co', key: 'k'.repeat(30), storage,
+    fetchImpl: async (url, opts) => {
+      calls.push({ url, opts });
+      if (url.endsWith('/auth/v1/user') && opts.method === 'PUT') return reply(200, {});
+      return reply(200, { id: 'user-9', email: 'recover@example.com' });
+    },
+  });
+  const user = await auth.loadUser();
+  assert.eq(user.email, 'recover@example.com');
+  assert.eq(JSON.parse(storage.getItem(AUTH_STORAGE_KEY)).user.id, 'user-9');
+  await auth.updatePassword('new-secret');
+  const put = calls.find((c) => c.opts.method === 'PUT');
+  assert.eq(put.url, 'https://proj.supabase.co/auth/v1/user');
+  assert.eq(put.opts.headers.Authorization, 'Bearer at');
+  assert.deepEq(JSON.parse(put.opts.body), { password: 'new-secret' });
+});
+
+test('deleteAccount calls the SECURITY DEFINER RPC with the session token', async () => {
+  const storage = memoryStorage({
+    [AUTH_STORAGE_KEY]: JSON.stringify({ access_token: 'at', refresh_token: 'r', user: { id: 'u' } }),
+  });
+  const calls = [];
+  const auth = createAuthClient({
+    url: 'https://proj.supabase.co', key: 'k'.repeat(30), storage,
+    fetchImpl: async (url, opts) => { calls.push({ url, opts }); return reply(204, null); },
+  });
+  await auth.deleteAccount();
+  assert.eq(calls[0].url, 'https://proj.supabase.co/rest/v1/rpc/delete_my_account');
+  assert.eq(calls[0].opts.method, 'POST');
+  assert.eq(calls[0].opts.headers.Authorization, 'Bearer at');
+});

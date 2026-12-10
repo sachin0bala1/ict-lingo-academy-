@@ -105,3 +105,15 @@ test('no session never reaches the network', async () => {
   assert.eq(err.code, 'no-session');
   assert.eq(calls, 0);
 });
+
+test('an oversized save is refused before it reaches the network', async () => {
+  const huge = { schemaVersion: 2, profile: {}, progression: {}, blob: 'x'.repeat(300_000) };
+  let calls = 0;
+  let err = null;
+  try {
+    await saveCloudSave({ ...CONFIG, session: SESSION, state: huge, fetchImpl: async () => { calls++; return reply(201, null); } });
+  } catch (e) { err = e; }
+  assert.ok(err instanceof CloudError);
+  assert.eq(err.code, 'too-large');
+  assert.eq(calls, 0);
+});

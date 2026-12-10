@@ -78,6 +78,8 @@ def test_index_has_the_content_security_policy():
     assert directives["style-src"] == ["'self'"], "no 'unsafe-inline' styles"
     assert directives["object-src"] == ["'none'"]
     assert directives["base-uri"] == ["'none'"]
+    # frame-ancestors is ignored in a meta CSP (browsers log an error), so it is not used here;
+    # the app frame-busts in src/main.js and hosting headers are a deploy-time concern.
     # Optional account sync (D10) adds a per-project Supabase host; nothing else is allowed.
     assert set(directives["connect-src"]) == {
         "'self'", "https://data-api.binance.vision", "https://api.binance.com",

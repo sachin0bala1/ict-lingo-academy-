@@ -4,11 +4,14 @@
   <meta charset="UTF-8" />
   <!-- viewport-fit=cover: env(safe-area-inset-*) is non-zero on notched phones (bottom tab bar, lesson footer); interactive-widget: Chromium shrinks the layout viewport for the on-screen keyboard (P3-06). No maximum-scale: pinch zoom stays available. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-  <!-- Content Security Policy (CA-M12, PLAN P2-11): scripts, styles, fonts and workers only from this site; no script blocks in the page and no style attributes; network access only to this site, the public market-data feed and an optional Supabase project for account sync (D10). -->
+  <!-- Content Security Policy (CA-M12, PLAN P2-11): scripts, styles, fonts and workers only from this site; no script blocks in the page and no style attributes; network access only to this site, the public market-data feed and an optional Supabase project for account sync (D10). frame-ancestors cannot be delivered in a meta tag; frame-busting is handled in src/main.js and hosting-level headers are noted in docs/RELEASE_CHECKLIST.md. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://data-api.binance.vision https://api.binance.com https://*.supabase.co https://*.supabase.in; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <meta name="theme-color" content="#0B0E14" />
   <title>ICT Lingo — Smart Money Concepts &amp; Trading Academy</title>
   <link rel="stylesheet" href="assets/css/app.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
 </head>
 <body class="min-h-screen flex flex-col overflow-x-clip">
   <a href="#app-main" id="skip-link" class="skip-link">Skip to content</a>

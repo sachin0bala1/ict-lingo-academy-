@@ -63,6 +63,7 @@ export function createAuthClient({
   storage = (typeof window !== 'undefined' ? window.localStorage : null),
   storageKey = AUTH_STORAGE_KEY,
   now = () => Date.now(),
+  redirectTo = (typeof location !== 'undefined' ? `${location.origin}${location.pathname}` : undefined),
 } = {}) {
   function readSession() {
     try {
@@ -99,6 +100,17 @@ export function createAuthClient({
       method: 'POST',
       headers: headers(token),
       body: JSON.stringify(body),
+    });
+    const json = await readJson(res);
+    if (!res.ok) throw parseError(res.status, json);
+    return json;
+  }
+
+  async function send(method, path, body, token = null) {
+    const res = await fetchImpl(`${url}${path}`, {
+      method,
+      headers: headers(token),
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
     const json = await readJson(res);
     if (!res.ok) throw parseError(res.status, json);
@@ -160,6 +172,64 @@ export function createAuthClient({
     }
   }
 
+  async function requestPasswordReset(email) {
+    await post('/auth/v1/recover', {
+      email,
+      ...(redirectTo ? { redirect_to: redirectTo } : {}),
+    });
+  }
+
+  async function resendConfirmation(email) {
+    await post('/auth/v1/resend', { type: 'signup', email });
+  }
+
+  async function loadUser() {
+    const session = readSession();
+    if (!session) throw new AuthError('Not signed in.', { code: 'no-session' });
+    const res = await fetchImpl(`${url}/auth/v1/user`, { headers: headers(session.access_token) });
+    const json = await readJson(res);
+    if (!res.ok) throw parseError(res.status, json);
+    const user = json ? { id: json.id, email: json.email } : null;
+    if (user) writeSession({ ...session, user });
+    return user;
+  }
+
+  async function updatePassword(password) {
+    const session = readSession();
+    if (!session) throw new AuthError('Not signed in.', { code: 'no-session' });
+    const body = await send('PUT', '/auth/v1/user', { password }, session.access_token);
+    return body;
+  }
+
+  // The recovery email link arrives as #access_token=...&type=recovery (implicit flow).
+  // Store those tokens so the app can set a new password, and let the caller clean the URL.
+  function consumeRecoveryHash(hash = (typeof location !== 'undefined' ? location.hash : '')) {
+    if (!hash || hash.length < 2) return null;
+    const params = new URLSearchParams(hash.replace(/^#/, ''));
+    if (params.get('error_description') || params.get('error')) {
+      return { error: String(params.get('error_description') || params.get('error')) };
+    }
+    if (params.get('type') !== 'recovery') return null;
+    const accessToken = params.get('access_token');
+    if (!accessToken) return null;
+    const session = {
+      access_token: accessToken,
+      refresh_token: params.get('refresh_token') || null,
+      expires_at: params.get('expires_in') ? now() + Number(params.get('expires_in')) * 1000 : null,
+      user: null,
+    };
+    writeSession(session);
+    return { session };
+  }
+
+  // Deletes the signed-in user through a Postgres SECURITY DEFINER function (see
+  // docs/CLOUD_SYNC.md). The anon key cannot delete an auth user on its own.
+  async function deleteAccount() {
+    const session = readSession();
+    if (!session) throw new AuthError('Not signed in.', { code: 'no-session' });
+    await send('POST', '/rest/v1/rpc/delete_my_account', {}, session.access_token);
+  }
+
   return {
     getSession: readSession,
     signUp,
@@ -168,5 +238,11 @@ export function createAuthClient({
     ensureSession,
     signOut,
     clear: () => writeSession(null),
+    requestPasswordReset,
+    resendConfirmation,
+    loadUser,
+    updatePassword,
+    consumeRecoveryHash,
+    deleteAccount,
   };
 }

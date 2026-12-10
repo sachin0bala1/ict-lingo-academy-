@@ -14,10 +14,17 @@ offline path never blocked.
   lessons, badges, XP, stats and unlocked units are unioned; per lesson the best score and
   most attempts win; counters take the larger value so repeated syncs cannot farm XP.
 - **Device preferences stay local:** sound, colour-blind mode and Explore mode are not synced.
-- **After every change:** the save is pushed after a short debounce (about 1.5 s).
-- **Boot with a session:** the stored token is refreshed if needed, the cloud save is pulled
-  and merged, then pushed back. A failure only changes the status shown on Profile; the local
-  save is never overwritten.
+- **After every change:** the save is pushed after a short debounce (about 1.5 s). Every push
+  first pulls the account row and merges it, so a device that synced later cannot erase a
+  lesson finished on another device. Pushes are serialized; a change made during a push is
+  pushed next, never dropped.
+- **Boot with a session, and when the tab becomes visible again:** the cloud save is pulled and
+  merged. A failure only changes the status shown on Profile; the local save is never
+  overwritten.
+- **Forgot password:** the app asks Supabase to email a recovery link. Opening that link lands
+  on the app, which asks for a new password, then resumes syncing.
+- **Delete account:** removes the auth user and the cloud save (cascade); local progress stays
+  until the learner uses Reset Progress.
 - **Sign out:** the session token is deleted locally. The cloud copy stays.
 
 There is no real-time collaboration and no server-side progression logic: the server stores
@@ -54,14 +61,40 @@ one JSON document per user, and Row Level Security keeps rows private.
      using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
    grant select, insert, update on public.saves to authenticated;
+
+   -- In-app account deletion. SECURITY DEFINER lets the signed-in user delete only themself;
+   -- the auth user delete cascades to public.saves.
+   create or replace function public.delete_my_account()
+   returns void
+   language sql
+   security definer
+   set search_path = public
+   as $$
+     delete from auth.users where id = auth.uid();
+   $$;
+
+   revoke all on function public.delete_my_account() from public;
+   grant execute on function public.delete_my_account() to authenticated;
    ```
+
+   The function must be owned by a role allowed to delete `auth.users` (the SQL editor's
+   `postgres` role is). If your project blocks that, delete users from
+   **Authentication → Users** instead and the save row follows. Run the script again after
+   upgrading an older project: it is written to be re-runnable.
 
 5. **Authentication → Providers → Email**: enabled by default. Decide on confirmation:
    - **Confirm email ON** (default): the app says "check your email", then the learner signs
-     in. Safer, but the free email sender is rate-limited and may land in spam.
+     in. The form also offers **Resend confirmation**.
    - **Confirm email OFF** (Authentication → Settings): "Create account" signs in immediately.
      Fine for a personal or classroom deployment; anyone can then register.
-6. Rebuild the CSS only if you changed classes (`bash tools/build-css.sh`), then reload.
+6. **Authentication → URL Configuration** (needed for password reset):
+   - **Site URL**: the app's public URL (for local testing, `http://127.0.0.1:8080`).
+   - **Redirect URLs**: add the same URL (and the GitHub Pages URL once deployed), including
+     the exact path if the app is under `/<repo>/`.
+   - **Auth Flow**: the app reads the recovery tokens from the URL fragment, so use the
+     **implicit** flow. With PKCE the link carries a `code` that this client does not exchange;
+     reset links would fail.
+7. Rebuild the CSS only if you changed classes (`bash tools/build-css.sh`), then reload.
    Profile now shows **Account & cloud sync**.
 
 If `src/auth-config.js` is empty, the card says cloud sync is not configured and nothing else
@@ -77,10 +110,14 @@ changes.
   a server session.
 - The Content Security Policy allows `connect-src https://*.supabase.co`, so any Supabase
   project URL works without editing `index.html`.
-- Saves are validated on load and on import before they reach the app; a crafted cloud save
-  is held to the same rules as a local file.
-- To delete an account: delete its row in `public.saves`, then delete the user under
-  Authentication → Users. Progress on the device remains until the learner resets it.
+- Saves are validated on load, on import and when pulled from the cloud before they reach the
+  app; a crafted cloud save is held to the same rules as a local file. Oversized saves are
+  refused before they are sent.
+- **Delete account** in the app calls `delete_my_account()` and removes the auth user and the
+  cloud save. If the function is missing, delete the user under Authentication → Users.
+- The in-app **Privacy and your data** notice matches what this code stores; `docs/PRIVACY.md`
+  is the same text for hosting review.
+- Feedback links to the repository's GitHub Issues; enable Issues in Settings if they are off.
 
 ## Admin and cost
 
@@ -91,6 +128,7 @@ changes.
 
 ## Testing
 
-Unit tests cover the merge rules, the auth client (with a fake `fetch`) and the save client.
-The E2E test sets `window.__ICT_CLOUD__ = { url, key }` before boot and intercepts the three
-Supabase endpoints with Playwright, so the real project is not needed in CI.
+Unit tests cover the merge rules, the auth client (with a fake `fetch`), the save client and
+the sync controller (including merge-before-push, serialized pushes, pull-on-focus, reset,
+resend and delete). The E2E test sets `window.__ICT_CLOUD__ = { url, key }` before boot and
+intercepts the Supabase endpoints with Playwright, so the real project is not needed in CI.
